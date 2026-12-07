@@ -1,0 +1,28 @@
+name: sync
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: pull build
+        run: |
+          curl -fsSL "https://mywoiqqlloatxgtdsvgl.supabase.co/storage/v1/object/public/game/index.html" -o /tmp/app.html
+          if [ -f index.html ] && cmp -s /tmp/app.html index.html; then
+            echo "no change"
+            exit 0
+          fi
+          cp /tmp/app.html index.html
+          git config user.name "instinct-sync"
+          git config user.email "sync@users.noreply.github.com"
+          git add index.html
+          git commit -m "sync $(date -u +%FT%TZ)"
+          git push
