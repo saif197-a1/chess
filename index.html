@@ -981,6 +981,44 @@ body.fx-on .fx-canvas{opacity:1}
 .fr-sub{font-size:11px;color:var(--muted);margin:10px 0 2px}
 
 
+/* ---- draw ending: two equal circles, a calm blue, no crown ---- */
+.endscreen.draw .end-glow{background:radial-gradient(circle,rgba(120,160,255,.26),rgba(120,160,255,0) 68%);
+  animation:drawPulse 3.4s ease-in-out infinite}
+.endscreen.draw .end-rays{opacity:.05;
+  background:conic-gradient(from 0deg,transparent 0 8deg,rgba(150,180,255,.5) 8deg 10deg,transparent 10deg 20deg);
+  animation:drawSpin 26s linear infinite}
+.endscreen.draw .end-card{border-color:rgba(140,170,255,.32);box-shadow:0 0 42px rgba(120,160,255,.16)}
+.endscreen.draw .end-badge{width:92px;height:92px;color:#9FB6FF;
+  background:radial-gradient(circle at 50% 34%,rgba(96,140,255,.40),rgba(24,34,74,.55));
+  border-color:rgba(140,170,255,.46);box-shadow:0 0 30px rgba(120,160,255,.32);
+  animation:drawIn .7s cubic-bezier(.2,.9,.25,1) both}
+.endscreen.draw .end-badge svg.drawsign{width:64px;height:64px;overflow:visible}
+.endscreen.draw .end-badge svg .dr-a{animation:drA .9s cubic-bezier(.2,.9,.25,1) both}
+.endscreen.draw .end-badge svg .dr-b{animation:drB .9s cubic-bezier(.2,.9,.25,1) both}
+.endscreen.draw .end-title{color:#C9D6FF;text-shadow:0 0 20px rgba(140,170,255,.34)}
+@keyframes drawIn{from{opacity:0;transform:scale(.62)}to{opacity:1;transform:scale(1)}}
+@keyframes drA{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
+@keyframes drB{from{opacity:0;transform:translateX(-15px)}to{opacity:.55;transform:translateX(0)}}
+@keyframes drawPulse{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes drawSpin{to{transform:rotate(360deg)}}
+
+/* ---- an invite arrives in the corner, above everything ---- */
+.invite{position:fixed;top:14px;right:14px;z-index:120;width:min(282px,calc(100vw - 28px));
+  background:linear-gradient(160deg,#1A1030,#120A22);border:1px solid rgba(167,139,250,.38);
+  border-radius:16px;padding:12px 14px;box-shadow:0 18px 46px rgba(0,0,0,.55);
+  transform:translateY(-14px);opacity:0;transition:transform .22s ease,opacity .22s ease}
+.invite.in{transform:none;opacity:1}
+.invite-top{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.06em;
+  text-transform:uppercase;color:#C4B5FD;font-weight:700}
+.invite-dot{width:7px;height:7px;border-radius:50%;background:#7CE38B;box-shadow:0 0 10px #7CE38B}
+.invite-name{font-size:16px;font-weight:800;color:var(--ivory);margin:6px 0 2px}
+.invite-meta{font-size:12.5px;color:var(--muted)}
+.invite-btns{display:flex;gap:8px;margin-top:10px}
+.invite-btns button{flex:1;height:38px;border-radius:11px;border:1px solid transparent;
+  font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.invite-yes{background:#1F8A4C;color:#fff;border-color:rgba(124,227,139,.5)}
+.invite-no{background:rgba(224,87,107,.16);color:#E0576B;border-color:rgba(224,87,107,.42)}
+
 </style>
 </head>
 <body>
@@ -1607,7 +1645,7 @@ const I18N = {
     start:'ابدأ', cancel:'إلغاء',
     onTitle:'العب مع صاحبك', onPick:'تحب تعمل إيه؟', onCreate:'أعمل غرفة', onJoin:'أنضم بكود', onCode:'الكود', onGo:'يلا',
     onRoomTitle:'غرفة اللعب', onShare:'ابعت الكود لصاحبك وهو يدخله في "أنضم بكود".',
-    acct:'الحساب', acctOff:'مش مسجل', acctSignIn:'تسجيل الدخول', acctSignUp:'حساب جديد', acctEmail:'الإيميل', acctPass:'الباسورد', acctGoogle:'الدخول بجوجل', acctOut:'خروج', acctSignedAs:'مسجل باسم', acctConfirm:'راجع إيميلك لتأكيد الحساب وبعدها سجّل دخول', acctErr:'حصلت مشكلة، جرب تاني', acctNeed:'اكتب الإيميل والباسورد', acctShort:'الباسورد لازم ٦ حروف على الأقل', acctSynced:'اتزامنت', acctCloudOn:'حسابك متزامن مع السحابة', authTagIn:'سجّل دخولك عشان تلعب أونلاين وملفك ومبارياتك يتحفظوا معاك في أي جهاز.', authTagUp:'اعمل حساب في ثانية، وكل حاجة تتحفظ على السيرفر.', authSwapUp:'معنديش حساب — أعمل حساب جديد', authSwapIn:'عندي حساب بالفعل — تسجيل الدخول', homeLogin:'تسجيل الدخول', friends:'الأصدقاء', frAdd:'أضف صديق باليوزر نيم أو الـ ID', frSearchPh:'اسم اللاعب أو الـ ID', frFind:'بحث', frRequests:'طلبات صداقة', frList:'أصدقائي', frEmpty:'لسه مفيش أصدقاء. ابحث بالـ ID وابعت طلب.', frSend:'إضافة', frSent:'الطلب اتبعت', frAccept:'قبول', frReject:'رفض', frRemove:'حذف', frPending:'في انتظار الموافقة', frNoRes:'مفيش نتائج', frYourId:'الـ ID بتاعك', frCopy:'نسخ', frCopied:'اتنسخ', frErr:'حصلت مشكلة، جرب تاني', frAdded:'بقيتوا أصدقاء', frDeclined:'اترفض', frRemoved:'اتشال', frOutgoing:'طلبات بعتتها', frChallenge:'تحدي', frShare:'شارك', frShareLine:'ضيفني في الشطرنج — الـ ID:', frShared:'اللينك اتنسخ', guestMerged:'تقدمك القديم اتزامن مع حسابك', frNoStats:'لسه مفيش مباريات', frRate:'التقييم', pfRecord:'سجلك حسب الوقت', pfLast:'آخر المباريات', pfAch:'الإنجازات', frOnline:'متصل الآن', frSeen:'آخر ظهور', minUnit:'دقيقة', unlimited:'بدون وقت', achFirst:'أول فوز', ach10:'10 مباريات', ach50:'50 مباراة', achStreak3:'3 كسب ورا بعض', achStreak5:'5 كسب ورا بعض', ach1400:'تقييم 1400', guestPlay:'العب كضيف', guestNote:'بلا حساب — ملفك ومبارياتك هيتحفظوا على الجهاز بس', guestCta:'سجّل دخولك عشان ملفك ومبارياتك يفضلوا معاك في أي جهاز', authGateFoot:'سجّل دخولك الأول عشان تفتح اللعبة وتفضل معاك على أي جهاز.', acctSettings:'إعدادات الحساب', acctChangePass:'تغيير كلمة السر', acctChangeEmail:'تغيير الإيميل', acctNewPass:'كلمة السر الجديدة', acctNewMail:'الإيميل الجديد', acctSaved:'اتحفظ ✅', acctMailSent:'راجع إيميلك الجديد لتأكيد التغيير', acctPassShort:'كلمة السر لازم ٦ حروف على الأقل', acctSame:'دي نفس كلمة السر القديمة، اكتب واحدة جديدة',
+    acct:'الحساب', acctOff:'مش مسجل', acctSignIn:'تسجيل الدخول', acctSignUp:'حساب جديد', acctEmail:'الإيميل', acctPass:'الباسورد', acctGoogle:'الدخول بجوجل', acctOut:'خروج', acctSignedAs:'مسجل باسم', acctConfirm:'راجع إيميلك لتأكيد الحساب وبعدها سجّل دخول', acctErr:'حصلت مشكلة، جرب تاني', acctNeed:'اكتب الإيميل والباسورد', acctShort:'الباسورد لازم ٦ حروف على الأقل', acctSynced:'اتزامنت', acctCloudOn:'حسابك متزامن مع السحابة', authTagIn:'سجّل دخولك عشان تلعب أونلاين وملفك ومبارياتك يتحفظوا معاك في أي جهاز.', authTagUp:'اعمل حساب في ثانية، وكل حاجة تتحفظ على السيرفر.', authSwapUp:'معنديش حساب — أعمل حساب جديد', authSwapIn:'عندي حساب بالفعل — تسجيل الدخول', homeLogin:'تسجيل الدخول', friends:'الأصدقاء', frAdd:'أضف صديق باليوزر نيم أو الـ ID', frSearchPh:'اسم اللاعب أو الـ ID', frFind:'بحث', frRequests:'طلبات صداقة', frList:'أصدقائي', frEmpty:'لسه مفيش أصدقاء. ابحث بالـ ID وابعت طلب.', frSend:'إضافة', frSent:'الطلب اتبعت', frAccept:'قبول', frReject:'رفض', frRemove:'حذف', frPending:'في انتظار الموافقة', frNoRes:'مفيش نتائج', frYourId:'الـ ID بتاعك', frCopy:'نسخ', frCopied:'اتنسخ', frErr:'حصلت مشكلة، جرب تاني', frAdded:'بقيتوا أصدقاء', frDeclined:'اترفض', frRemoved:'اتشال', frOutgoing:'طلبات بعتتها', frChallenge:'تحدي', frChalTo:'هتحدي صديقك', onDrawDeclined:'صاحبك رفض التعادل', frSendChal:'ابعت التحدي', frChalSent:'التحدي اتبعت — مستني قبوله', frChalFail:'مش قادر أبعت التحدي دلوقتي', frChalDeclined:'صاحبك رفض التحدي', invTitle:'Invite request', invDeclined:'رفضت الدعوة', frShare:'شارك', frShareLine:'ضيفني في الشطرنج — الـ ID:', frShared:'اللينك اتنسخ', guestMerged:'تقدمك القديم اتزامن مع حسابك', frNoStats:'لسه مفيش مباريات', frRate:'التقييم', pfRecord:'سجلك حسب الوقت', pfLast:'آخر المباريات', pfAch:'الإنجازات', frOnline:'متصل الآن', frSeen:'آخر ظهور', minUnit:'دقيقة', unlimited:'بدون وقت', achFirst:'أول فوز', ach10:'10 مباريات', ach50:'50 مباراة', achStreak3:'3 كسب ورا بعض', achStreak5:'5 كسب ورا بعض', ach1400:'تقييم 1400', guestPlay:'العب كضيف', guestNote:'بلا حساب — ملفك ومبارياتك هيتحفظوا على الجهاز بس', guestCta:'سجّل دخولك عشان ملفك ومبارياتك يفضلوا معاك في أي جهاز', authGateFoot:'سجّل دخولك الأول عشان تفتح اللعبة وتفضل معاك على أي جهاز.', acctSettings:'إعدادات الحساب', acctChangePass:'تغيير كلمة السر', acctChangeEmail:'تغيير الإيميل', acctNewPass:'كلمة السر الجديدة', acctNewMail:'الإيميل الجديد', acctSaved:'اتحفظ ✅', acctMailSent:'راجع إيميلك الجديد لتأكيد التغيير', acctPassShort:'كلمة السر لازم ٦ حروف على الأقل', acctSame:'دي نفس كلمة السر القديمة، اكتب واحدة جديدة',
     playTitle:'العب', pickAi:'مع الحاسوب', pickAiSub:'اختار المستوى والساعة', pickOnline:'مع صاحبك', pickOnlineSub:'غرفة بكود أو لينك دعوة',
     onShareLink:'شارك اللينك', onLinkCopied:'لينك الدعوة اتنسخ', onLinkHint:'أو ابعت الكود اللي فوق وهو يكتبه بنفسه',
     onWaiting:'مستنيين صاحبك يدخل…', onHere:'صاحبك معاك', onConnecting:'بنتوصل…', onReconnecting:'الاتصال اتقطع، بحاول أرجع…', onError:'مش قادرين نوصل',
@@ -1681,7 +1719,7 @@ const I18N = {
     start:'Start', cancel:'Cancel',
     onTitle:'Play a friend', onPick:'What do you want to do?', onCreate:'Create a room', onJoin:'Join with a code', onCode:'Room code', onGo:'Go',
     onRoomTitle:'Game room', onShare:'Send the code to your friend to enter under "Join with a code".',
-    acct:'Account', acctOff:'Not signed in', acctSignIn:'Sign in', acctSignUp:'Create account', acctEmail:'Email', acctPass:'Password', acctGoogle:'Continue with Google', acctOut:'Sign out', acctSignedAs:'Signed in as', acctConfirm:'Check your email to confirm, then sign in', acctErr:'Something went wrong, try again', acctNeed:'Enter your email and password', acctShort:'Password needs 6 characters or more', acctSynced:'Synced', acctCloudOn:'Your account is synced to the cloud', authTagIn:'Sign in so your profile and games follow you on any device.', authTagUp:'Create an account in seconds, everything saved to the server.', authSwapUp:'No account yet? Create one', authSwapIn:'Already have an account? Sign in', homeLogin:'Sign in', friends:'Friends', frAdd:'Add a friend by username or ID', frSearchPh:'Player name or ID', frFind:'Search', frRequests:'Friend requests', frList:'My friends', frEmpty:'No friends yet. Search an ID and send a request.', frSend:'Add', frSent:'Request sent', frAccept:'Accept', frReject:'Decline', frRemove:'Remove', frPending:'Request pending', frNoRes:'No results', frYourId:'Your ID', frCopy:'Copy', frCopied:'Copied', frErr:'Something went wrong, try again', frAdded:'You are friends now', frDeclined:'Declined', frRemoved:'Removed', frOutgoing:'Sent requests', frChallenge:'Challenge', frShare:'Share', frShareLine:'Add me on Chess — ID:', frShared:'Link copied', guestMerged:'Your earlier progress is now on your account', frNoStats:'No games yet', frRate:'Rating', pfRecord:'Record by time', pfLast:'Recent games', pfAch:'Achievements', frOnline:'Online now', frSeen:'Last seen', minUnit:'min', unlimited:'No clock', achFirst:'First win', ach10:'10 games', ach50:'50 games', achStreak3:'3 wins in a row', achStreak5:'5 wins in a row', ach1400:'Rating 1400', guestPlay:'Play as guest', guestNote:'No account — profile and games stay on this device', guestCta:'Sign in to keep your profile and games on any device', authGateFoot:'Sign in first to unlock the game and keep your progress on any device.', acctSettings:'Account settings', acctChangePass:'Change password', acctChangeEmail:'Change email', acctNewPass:'New password', acctNewMail:'New email', acctSaved:'Saved', acctMailSent:'Check your new email to confirm the change', acctPassShort:'Password needs 6 characters or more', acctSame:'That is the same as your old password, pick a new one',
+    acct:'Account', acctOff:'Not signed in', acctSignIn:'Sign in', acctSignUp:'Create account', acctEmail:'Email', acctPass:'Password', acctGoogle:'Continue with Google', acctOut:'Sign out', acctSignedAs:'Signed in as', acctConfirm:'Check your email to confirm, then sign in', acctErr:'Something went wrong, try again', acctNeed:'Enter your email and password', acctShort:'Password needs 6 characters or more', acctSynced:'Synced', acctCloudOn:'Your account is synced to the cloud', authTagIn:'Sign in so your profile and games follow you on any device.', authTagUp:'Create an account in seconds, everything saved to the server.', authSwapUp:'No account yet? Create one', authSwapIn:'Already have an account? Sign in', homeLogin:'Sign in', friends:'Friends', frAdd:'Add a friend by username or ID', frSearchPh:'Player name or ID', frFind:'Search', frRequests:'Friend requests', frList:'My friends', frEmpty:'No friends yet. Search an ID and send a request.', frSend:'Add', frSent:'Request sent', frAccept:'Accept', frReject:'Decline', frRemove:'Remove', frPending:'Request pending', frNoRes:'No results', frYourId:'Your ID', frCopy:'Copy', frCopied:'Copied', frErr:'Something went wrong, try again', frAdded:'You are friends now', frDeclined:'Declined', frRemoved:'Removed', frOutgoing:'Sent requests', frChallenge:'Challenge', frChalTo:'Challenge', onDrawDeclined:'Your opponent declined the draw', frSendChal:'Send challenge', frChalSent:'Challenge sent — waiting for their answer', frChalFail:'Could not send the challenge', frChalDeclined:'Your friend declined the challenge', invTitle:'Invite request', invDeclined:'Invite declined', frShare:'Share', frShareLine:'Add me on Chess — ID:', frShared:'Link copied', guestMerged:'Your earlier progress is now on your account', frNoStats:'No games yet', frRate:'Rating', pfRecord:'Record by time', pfLast:'Recent games', pfAch:'Achievements', frOnline:'Online now', frSeen:'Last seen', minUnit:'min', unlimited:'No clock', achFirst:'First win', ach10:'10 games', ach50:'50 games', achStreak3:'3 wins in a row', achStreak5:'5 wins in a row', ach1400:'Rating 1400', guestPlay:'Play as guest', guestNote:'No account — profile and games stay on this device', guestCta:'Sign in to keep your profile and games on any device', authGateFoot:'Sign in first to unlock the game and keep your progress on any device.', acctSettings:'Account settings', acctChangePass:'Change password', acctChangeEmail:'Change email', acctNewPass:'New password', acctNewMail:'New email', acctSaved:'Saved', acctMailSent:'Check your new email to confirm the change', acctPassShort:'Password needs 6 characters or more', acctSame:'That is the same as your old password, pick a new one',
     playTitle:'Play', pickAi:'Against the computer', pickAiSub:'Pick the level and the clock', pickOnline:'With a friend', pickOnlineSub:'A room code or an invite link',
     onShareLink:'Share the link', onLinkCopied:'Invite link copied', onLinkHint:'Or send the code above and let them type it',
     onWaiting:'Waiting for your friend to join…', onHere:'Your friend is in', onConnecting:'Connecting…', onReconnecting:'Connection lost, reconnecting…', onError:'Could not connect',
@@ -1952,7 +1990,19 @@ const SoundSystem = (function () {
       bellTo(bus, 329.63, 0.50, 0.035, 0.18);
       return;
     }
-    if (event === 'draw') { blip(440, 0.12, 'sine', 0.07); blip(440, 0.14, 'sine', 0.07, 0.16); return; }
+    if (event === 'draw') {
+      /* a draw is not a win and not a loss: two even voices that meet and
+         settle on the same note, soft, no fanfare */
+      const c = audioCtx();
+      if (!c) return;
+      const bus = echoBus(c, 0.26, 0.24, 0.16, 2000);
+      toneTo(bus, 392.00, 0.95, 'sine', 0.055, 0.00, 1500);
+      toneTo(bus, 329.63, 1.25, 'sine', 0.048, 0.10, 1200);
+      toneTo(bus, 261.63, 1.55, 'sine', 0.042, 0.24, 1000);
+      bellTo(bus, 523.25, 0.55, 0.030, 0.20);
+      bellTo(bus, 523.25, 0.55, 0.024, 0.46);
+      return;
+    }
     if (event === 'lowtime') { blip(880, 0.07, 'square', 0.05); return; }
   }
 
@@ -1972,12 +2022,12 @@ const SoundSystem = (function () {
 
   function fire(event) {
     if (!enabled) return;
-    /* win/lose are generated here so the two endings sound designed, not borrowed */
-    if (event === 'win' || event === 'lose') { synth(event); return; }
+    /* the three endings are generated here so they sound designed, not borrowed */
+    if (event === 'win' || event === 'lose' || event === 'draw') { synth(event); return; }
     if (!play(event)) synth(event);
   }
   function preview(event) {
-    if (event === 'win' || event === 'lose') { synth(event); return; }
+    if (event === 'win' || event === 'lose' || event === 'draw') { synth(event); return; }
     if (!play(event)) synth(event);
   }
 
@@ -2712,7 +2762,7 @@ const Match = (function () {
 
   /* the project root: REST lives next to /functions/v1/match */
   function restBase() {
-    const u = String(cfg.fnUrl || '');
+    const u = String(resolveEndpoint() || cfg.fnUrl || '');
     return u.replace(/\/functions\/v1\/.*$/, '').replace(/\/+$/, '');
   }
   function token() {
@@ -2939,9 +2989,51 @@ const Match = (function () {
   }
 
   const resign = function () { return simple('resign'); };
-  const offerDraw = function () { return simple('draw', { action: 'offer' }); };
-  const acceptDraw = function () { return simple('draw', { action: 'accept' }); };
-  const declineDraw = function () { return simple('draw', { action: 'decline' }); };
+
+  /* A draw offer is a column on the match row (draw_offer_by) and only the
+     server role may write it. The function's own `draw` action cannot carry
+     the sub-action, so the three intents go through lc_draw_client, an RPC
+     that takes the caller from the token and never from the body. */
+  async function drawAction(sub) {
+    if (!snapshot) return { ok: false, code: 'no_match' };
+    const base = restBase();
+    const tok = token();
+    if (!base || !tok) return { ok: false, code: 'no_session' };
+    try {
+      const res = await fetch(base + '/rest/v1/rpc/lc_draw_client', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          apikey: apiKey(),
+          authorization: 'Bearer ' + tok
+        },
+        body: JSON.stringify({ p_match: snapshot.id, p_action: sub })
+      });
+      let out = null;
+      try { out = await res.json(); } catch (e) { out = null; }
+      if (!res.ok || !out || !out.ok) {
+        const missing = res.status === 404 || (out && (out.code === 'PGRST202' || out.code === '42883'));
+        /* the offer is the one intent the function can still carry on its own */
+        if (missing && sub === 'offer') {
+          const alt = await simple('draw');
+          if (alt && alt.ok) return { ok: true, match: alt.match || snapshot };
+        }
+        const code = (out && out.code) || ('draw_' + res.status);
+        emit({ type: 'error', code: code });
+        return { ok: false, code: code, match: snapshot };
+      }
+      let m = null;
+      try { m = await pull(); } catch (e) { m = null; }
+      if (!m) { try { m = await sync(); } catch (e) { m = null; } }
+      return { ok: true, match: m || snapshot };
+    } catch (e) {
+      emit({ type: 'error', code: String(e.message || e) });
+      return { ok: false, code: 'network' };
+    }
+  }
+  const offerDraw = function () { return drawAction('offer'); };
+  const acceptDraw = function () { return drawAction('accept'); };
+  const declineDraw = function () { return drawAction('decline'); };
   const claimDraw = function () { return simple('claim'); };
   const rematch = function () { return simple('rematch'); };
 
@@ -3168,6 +3260,38 @@ const Cloud = (function () {
     await ensure();
     return req('PATCH', '/rest/v1/friends?id=eq.' + fid, { status: status }, { Prefer: 'return=minimal' });
   }
+  /* ---- friend challenges: one row per invite, answered by the addressee ---- */
+  async function challengeSend(o) {
+    const row = {
+      from_id: uid(), to_id: o.toId,
+      from_name: String(o.name || '').slice(0, 24),
+      match_id: o.matchId || null,
+      room_code: String(o.code || ''),
+      color: o.color === 'b' ? 'b' : 'w',
+      clock_min: Number(o.clockMin) || 10,
+      status: 'pending'
+    };
+    return req('POST', '/rest/v1/challenges', row, { Prefer: 'return=representation' });
+  }
+  async function challengesIn() {
+    if (!uid()) return [];
+    return (await req('GET', '/rest/v1/challenges?select=*&to_id=eq.' + uid() +
+      '&status=eq.pending&order=created_at.desc&limit=5')) || [];
+  }
+  async function challengesOut(code) {
+    if (!uid()) return [];
+    return (await req('GET', '/rest/v1/challenges?select=*&from_id=eq.' + uid() +
+      '&room_code=eq.' + encodeURIComponent(String(code || '')) +
+      '&order=created_at.desc&limit=1')) || [];
+  }
+  async function challengeAnswer(id, status) {
+    return req('PATCH', '/rest/v1/challenges?id=eq.' + id,
+      { status: status, answered_at: new Date().toISOString() }, { Prefer: 'return=minimal' });
+  }
+  async function challengeCancel(id) {
+    return req('PATCH', '/rest/v1/challenges?id=eq.' + id, { status: 'canceled' }, { Prefer: 'return=minimal' });
+  }
+
   async function removeFriend(fid) {
     await ensure();
     return req('DELETE', '/rest/v1/friends?id=eq.' + fid, null, { Prefer: 'return=minimal' });
@@ -3252,7 +3376,9 @@ const Cloud = (function () {
     updatePassword: updatePassword, updateEmail: updateEmail,
     searchPlayers: searchPlayers, profilesByIds: profilesByIds, friendsList: friendsList,
     lastSeen: lastSeen, touchSeen: touchSeen,
-    addFriend: addFriend, respondFriend: respondFriend, removeFriend: removeFriend
+    addFriend: addFriend, respondFriend: respondFriend, removeFriend: removeFriend,
+    challengeSend: challengeSend, challengesIn: challengesIn, challengesOut: challengesOut,
+    challengeAnswer: challengeAnswer, challengeCancel: challengeCancel
   };
 })();
 
@@ -5335,6 +5461,12 @@ const Cloud = (function () {
     confettiRaf = requestAnimationFrame(frame);
   }
 
+  /* a draw is its own ending: two equal circles, no winner's crown */
+  const DRAW_SVG = '<svg viewBox="0 0 64 64" class="drawsign" aria-hidden="true">' +
+    '<circle class="dr-a" cx="25" cy="32" r="14.5" fill="none" stroke="currentColor" stroke-width="3.4"/>' +
+    '<circle class="dr-b" cx="39" cy="32" r="14.5" fill="none" stroke="currentColor" stroke-width="3.4"/>' +
+    '</svg>';
+
   function hideEnd() {
     clearTimeout(endTimer);
     stopConfetti();
@@ -5359,7 +5491,7 @@ const Cloud = (function () {
     es.classList.add(draw ? 'draw' : (win ? 'winner' : 'loser'));
 
     /* two different endings: a crown for the winner, a heart for the loser */
-    $('endBadge').innerHTML = draw ? '' : (win ? CROWN_SVG : HEART_SVG);
+    $('endBadge').innerHTML = draw ? DRAW_SVG : (win ? CROWN_SVG : HEART_SVG);
 
     const title = $('endTitle');
     title.className = 'end-title' + (draw ? '' : (win ? ' win' : ' lose'));
@@ -5651,10 +5783,131 @@ const Cloud = (function () {
     toast(t('frShared'));
   }
 
+  /* ---------- friend challenges ---------- */
+  let chalWatch = null, chSeen = {};
+
+  function stopChalWatch() { if (chalWatch) { clearTimeout(chalWatch); chalWatch = null; } }
+
   function challengeFriend(id) {
-    closeModal();
-    setTimeout(function () { Online.challenge('w', 10); }, 160);
+    Cloud.profilesByIds([id]).then(function (ps) {
+      const p = (ps || [])[0];
+      if (!p) { toast(t('frErr')); return; }
+      const body =
+        '<div class="field col"><div class="field-sub" style="margin-bottom:2px">' + t('frChalTo') + '</div>' +
+          '<div class="pl-name" style="margin:0 0 4px">' + esc(p.username || p.public_id || '—') + '</div></div>' +
+        '<div class="field"><div><div class="field-label">' + t('side') + '</div></div>' +
+          segHtml('segChSide', [{ v: 'w', l: t('white') }, { v: 'b', l: t('black') }, { v: 'r', l: t('random') }], 'w') + '</div>' +
+        '<div class="field"><div><div class="field-label">' + t('clock') + '</div></div>' +
+          segHtml('segChClock', [{ v: '5', l: '5' }, { v: '10', l: '10' }, { v: '15', l: '15' }], '10') + '</div>';
+      const foot = '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
+                   '<button class="btn primary" id="chGo" type="button">' + t('frSendChal') + '</button>';
+      openModal(t('frChallenge'), body, foot, function (root) {
+        let side = 'w', cm = 10;
+        bindSeg(root, 'segChSide', function (v) { side = v; });
+        bindSeg(root, 'segChClock', function (v) { cm = Number(v); });
+        root.querySelector('#chGo').addEventListener('click', function () {
+          const btn = this;
+          btn.disabled = true;
+          const col = side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side;
+          sendChallenge(p.id, col, cm).catch(function () { btn.disabled = false; toast(t('frChalFail')); });
+        });
+      });
+    }).catch(function () { toast(t('frErr')); });
   }
+
+  /* the challenger opens the room first, then the invite points at it */
+  async function sendChallenge(toId, col, cm) {
+    if (!signedIn()) { showAuth(); return; }
+    const out = await Online.create(col, cm);
+    const code = (out && out.code) || (Online.snap() && Online.snap().code) || '';
+    const matchId = (out && out.match && out.match.id) || null;
+    let sent = true;
+    try {
+      await Cloud.challengeSend({
+        toId: toId, name: S.profile.name || '', matchId: matchId, code: code, color: col, clockMin: cm
+      });
+    } catch (e) { sent = false; }
+    toast(sent ? t('frChalSent') : t('frChalFail'));
+    if (sent) watchChal(code);
+    return out;
+  }
+
+  /* the challenger waits in the room; if the friend declines, say so and go */
+  function watchChal(code) {
+    stopChalWatch();
+    const tick = function () {
+      Cloud.challengesOut(code).then(function (rows) {
+        const r = (rows || [])[0];
+        if (r && r.status === 'declined') {
+          stopChalWatch();
+          toast(t('frChalDeclined'));
+          try { Online.leave(true); } catch (e) {}
+          closeModal();
+          return;
+        }
+        if (r && r.status === 'accepted') { stopChalWatch(); return; }
+        chalWatch = setTimeout(tick, 4000);
+      }).catch(function () { chalWatch = setTimeout(tick, 6000); });
+    };
+    chalWatch = setTimeout(tick, 4000);
+  }
+
+  function closeInvite() {
+    const el = document.getElementById('invitePop');
+    if (el) el.remove();
+  }
+
+  function showInvite(row) {
+    closeInvite();
+    const side = row.color === 'b' ? t('black') : t('white');
+    const el = document.createElement('div');
+    el.className = 'invite';
+    el.id = 'invitePop';
+    el.innerHTML =
+      '<div class="invite-top"><span class="invite-dot"></span>' + t('invTitle') + '</div>' +
+      '<div class="invite-name">' + esc(row.from_name || t('onFriend')) + '</div>' +
+      '<div class="invite-meta">' + (Number(row.clock_min) || 10) + ' ' + t('minUnit') + ' · ' + side + '</div>' +
+      '<div class="invite-btns">' +
+        '<button class="invite-no" id="invNo" type="button">✕</button>' +
+        '<button class="invite-yes" id="invYes" type="button">✓</button>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.querySelector('#invYes').addEventListener('click', function () { answerInvite(row, true); });
+    el.querySelector('#invNo').addEventListener('click', function () { answerInvite(row, false); });
+    setTimeout(function () { el.classList.add('in'); }, 20);
+  }
+
+  async function answerInvite(row, yes) {
+    closeInvite();
+    chSeen[row.id] = 1;
+    try { await Cloud.challengeAnswer(row.id, yes ? 'accepted' : 'declined'); } catch (e) {}
+    if (!yes) { toast(t('invDeclined')); return; }
+    try { await Online.join(String(row.room_code || '')); }
+    catch (e) { toast(t('onRoomGone')); }
+  }
+
+  /* a signed-in player is told about an invite wherever they are, as long as
+     they are not already in a match */
+  function startChallengeWatch() {
+    if (startChallengeWatch.on) return;
+    startChallengeWatch.on = true;
+    const tick = function () {
+      const busy = S.net || document.getElementById('invitePop');
+      const go = function () {
+        if (!busy && signedIn()) {
+          Cloud.challengesIn().then(function (rows) {
+            const r = (rows || []).filter(function (x) { return !chSeen[x.id]; })[0];
+            if (r) showInvite(r);
+          }).catch(function () {});
+        }
+        setTimeout(tick, 4000);
+      };
+      go();
+    };
+    setTimeout(tick, 1500);
+  }
+
+
 
   function showPlayer(id) {
     Cloud.profilesByIds([id]).then(function (ps) {
@@ -6425,6 +6678,7 @@ const Cloud = (function () {
      legal, and nothing here is trusted by the server. */
   const Online = (function () {
     let code = null, roomRoot = null, subscribed = false, rmAskKey = '';
+    let drawPending = false;
 
     function backendOk() { return typeof Match !== 'undefined' && Match.ready(); }
     function isSigned() { try { return !!(Cloud && Cloud.signedIn && Cloud.signedIn()); } catch (e) { return false; } }
@@ -6540,6 +6794,7 @@ const Cloud = (function () {
       code = out.code;
       S.net = { code: code, id: (out.match && out.match.id) || null, playing: false, moves: [], seq: 0 };
       showRoom();
+      return out;
     }
     async function join(c) {
       leave(true);
@@ -6651,6 +6906,7 @@ const Cloud = (function () {
 
     function endFromServer(m) {
       const col = myColor();
+      drawPending = false;
       S.over = true;
       if (m.result === 'draw') { S.result = 'draw'; }
       else S.result = (m.result === (col === 'w' ? 'white' : 'black')) ? 'win' : 'lose';
@@ -6676,6 +6932,9 @@ const Cloud = (function () {
         if (!S.net || !S.net.playing || (S.net.id && S.net.id !== m.id)) { beginFromServer(m); return; }
         if (m.seq !== S.net.seq) { applyServerMoves(m); }
         if (m.draw_offer_by && m.draw_offer_by !== me()) { askDraw(); }
+        /* my own offer is no longer on the row and the game is still on: it
+           was turned down */
+        else if (drawPending && !m.draw_offer_by) { drawPending = false; toast(t('onDrawDeclined')); }
         return;
       }
       if (m.status === 'finished') {
@@ -6735,7 +6994,10 @@ const Cloud = (function () {
         });
         return;
       }
-      Match.offerDraw().then(function (res) { if (res && res.ok) toast(t('onDrawSent')); });
+      Match.offerDraw().then(function (res) {
+        if (res && res.ok) { drawPending = true; toast(t('onDrawSent')); }
+        else toast(t('onMoveRejected'));
+      });
     }
 
     function askDraw() {
@@ -6795,6 +7057,7 @@ const Cloud = (function () {
 
     return {
       open: open, leave: leave, resign: resign, offerDraw: offerDraw, rematch: rematch,
+      create: create, join: join,
       fromLink: fromLink, invite: inviteUrl, init: init, resume: resume, onSync: onSync,
       submitMove: submitMove, askDraw: askDraw, askRematch: askRematch, snap: snap,
       isOn: function () { return !!S.net; }
@@ -6818,6 +7081,7 @@ const Cloud = (function () {
       });
       Online.init();
     } catch (e) {}
+    startChallengeWatch();
     $('wrap').classList.toggle('nocoords', !S.coords);
 
     $('brandMark').src = LOGO_SRC;
