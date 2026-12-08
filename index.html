@@ -1116,35 +1116,54 @@ body:has(#homeView.active) .top-actions .lang-btn{padding:0 12px;font-size:11px}
 #toolbar .tlbl{font-size:10.5px;font-weight:800;opacity:.95}
 #moreBtn.on{border-color:rgba(167,139,250,.65);background:rgba(139,92,246,.20);color:#fff}
 
-/* --- more sheet: secondary actions, the destructive one kept apart --- */
+/* --- more sheet: the match's secondary actions, styled as part of the board --- */
 .msheet{position:fixed;inset:0;z-index:95;display:none}
 .msheet.show{display:block}
-.msheet-scrim{position:absolute;inset:0;background:rgba(6,4,14,.66);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:msFade .16s ease-out}
+.msheet-scrim{position:absolute;inset:0;background:rgba(8,5,18,.74);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:msFade .18s ease-out}
 @keyframes msFade{from{opacity:0}to{opacity:1}}
-.msheet-card{position:absolute;inset-inline:0;bottom:0;padding:6px 12px calc(12px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#1C1332,#120C22);border-top:1px solid rgba(167,139,250,.30);
-  border-radius:22px 22px 0 0;box-shadow:0 -24px 60px -24px #000;animation:msUp .2s cubic-bezier(.2,.9,.3,1)}
-@keyframes msUp{from{transform:translateY(22px);opacity:.5}to{transform:none;opacity:1}}
-.msheet-grab{width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:6px auto 8px}
-.msheet-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px}
-.msheet-title{font-size:13px;font-weight:800;color:var(--text);letter-spacing:.02em}
-.msheet-x{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
-  border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);
-  color:var(--muted);cursor:pointer}
-.msheet-x svg{width:16px;height:16px}
-.msheet-body{display:flex;flex-direction:column;gap:6px}
-.mrow{flex:0 0 auto;height:56px;width:100%;flex-direction:row;align-items:center;justify-content:flex-start;
-  gap:12px;padding:0 12px;border-radius:14px;text-align:start}
-.mrow svg{width:20px;height:20px;flex:0 0 auto}
-.mrow .tlbl{font-size:14px;font-weight:800;flex:0 0 auto;opacity:1}
-.mrow .mhint{font-size:11px;font-weight:600;color:var(--muted);margin-inline-start:auto;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow.danger{background:linear-gradient(180deg,rgba(224,87,107,.16),rgba(224,87,107,.06));
-  border-color:rgba(224,87,107,.38);color:#FF9AA8}
-.msheet-sep{display:flex;align-items:center;gap:8px;margin:8px 4px 2px;
-  font-size:10px;font-weight:800;letter-spacing:.06em;color:#E0576B;opacity:.9}
-.msheet-sep::after{content:'';flex:1;height:1px;background:rgba(224,87,107,.28)}
+.msheet-card{position:absolute;inset-inline:0;bottom:0;
+  padding:0 12px calc(14px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(130% 100% at 50% -10%,rgba(139,92,246,.34),rgba(139,92,246,0) 62%),
+    linear-gradient(180deg,#231846 0%,#160F2B 55%,#110B21 100%);
+  border-top:1px solid rgba(167,139,250,.45);
+  border-radius:26px 26px 0 0;
+  box-shadow:0 -30px 70px -30px #000,inset 0 1px 0 rgba(255,255,255,.08);
+  animation:msUp .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes msUp{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+.msheet-grab{width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:10px auto 2px}
+.msheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 12px}
+.msheet-title{font-size:15px;font-weight:800;color:var(--text);letter-spacing:.01em}
+.msheet-x{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);
+  color:var(--muted);cursor:pointer;transition:background .16s,color .16s,transform .12s}
+.msheet-x:active{transform:scale(.93);background:rgba(255,255,255,.11);color:var(--text)}
+.msheet-x svg{width:17px;height:17px}
+.msheet-body{display:flex;flex-direction:column;gap:8px}
+.mrow{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:12px;height:58px;width:100%;padding:0 14px 0 12px;border-radius:16px;text-align:start;
+  border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  color:var(--text);font-weight:800;
+  transition:transform .12s,background .16s,border-color .16s}
+.mrow:active{transform:scale(.985);background:rgba(139,92,246,.22);border-color:rgba(167,139,250,.45)}
+.mrow .mico{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;background:rgba(139,92,246,.20);color:#CDBAFF;border:1px solid rgba(167,139,250,.26)}
+.mrow .mico svg{width:18px;height:18px}
+.mrow .tlbl{flex:1 1 auto;font-size:14.5px;font-weight:800;opacity:1;text-align:start;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow.accent{color:#F3D27E;border-color:rgba(212,167,58,.30);
+  background:linear-gradient(180deg,rgba(212,167,58,.15),rgba(212,167,58,.05))}
+.mrow.accent .mico{background:rgba(212,167,58,.16);border-color:rgba(212,167,58,.34);color:#F3D27E}
+.mrow.danger{color:#FF9AA8;border-color:rgba(224,87,107,.32);
+  background:linear-gradient(180deg,rgba(224,87,107,.15),rgba(224,87,107,.05))}
+.mrow.danger .mico{background:rgba(224,87,107,.16);border-color:rgba(224,87,107,.36);color:#FF9AA8}
+.mrow.danger:active{background:rgba(224,87,107,.26);border-color:rgba(224,87,107,.6)}
+.msheet-sep{display:flex;align-items:center;gap:10px;margin:10px 6px 0;
+  font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#E0576B;opacity:.95}
+.msheet-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(224,87,107,.42),rgba(224,87,107,.04))}
+.msheet-sep + .mrow{margin-top:8px}
 
 /* --- move history: scannable rows, live count in the header --- */
 .history{border-radius:14px}
@@ -1181,7 +1200,7 @@ body:has(#homeView.active) .top-actions .lang-btn{padding:0 12px;font-size:11px}
   #toolbar .tlbl{font-size:9.5px}
   .hist-head{height:34px}
   .hist-body{max-height:102px}
-  .mrow{height:52px}
+  .mrow{height:54px}
   /* reviewing on a short screen: the review bar already shows the move, so the
      list keeps one row and the board keeps its size */
   .app.review{--histh:40px}
@@ -1196,6 +1215,19 @@ body:has(#homeView.active) .top-actions .lang-btn{padding:0 12px;font-size:11px}
   .hist-head{height:32px}
   .hist-body{max-height:70px}
 }
+
+/* --- pass and play: two players on one device --- */
+.side-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:7px;
+  vertical-align:middle;border:1px solid rgba(255,255,255,.45)}
+.side-dot.w{background:#F6F3FF;border-color:#8E7EC8}
+.side-dot.b{background:#2B2050;border-color:#B9B0F0}
+.localgame .player.active{background:linear-gradient(180deg,rgba(139,92,246,.24),rgba(139,92,246,.06));
+  border-color:rgba(167,139,250,.7);
+  box-shadow:0 0 0 1px rgba(167,139,250,.42),0 10px 26px -18px #000}
+.localgame .player.active .pname{color:#F4EEFF}
+.localgame .player.active::before{background:#E9DFFF;box-shadow:0 0 14px rgba(233,223,255,.6)}
+.localgame .avatar .av-piece{width:76%;height:76%;display:flex}
+.localgame .avatar .av-piece svg{width:100%;height:100%}
 
 </style>
 </head>
@@ -1832,8 +1864,7 @@ const I18N = {
     undo:'تراجع', redo:'إعادة', flip:'اقلب اللوحة', newGame:'مباراة جديدة',
     flipShort:'اقلب', newShort:'جديدة', drawShort:'تعادل', setShort:'إعدادات',
     offerDraw:'طلب تعادل', resign:'استسلام', settings:'الإعدادات',
-    more:'المزيد', moreTitle:'أفعال المباراة', dangerZone:'خطر',
-    newHint:'اللون والمستوى والوقت', drawHint:'هيتبعت لخصمك', setHint:'اللغة والصوت والتحكم', resignHint:'الاستسلام = خسارة المباراة',
+    more:'المزيد', moreTitle:'خيارات المباراة', dangerZone:'خطر',
     newGameTitle:'مباراة جديدة', side:'اللون', random:'عشوائي',
     difficulty:'الصعوبة', easy:'سهل', medium:'متوسط', hard:'صعب',
     clock:'الساعة', clockOff:'بدون', minutes:'دقائق',
@@ -1842,6 +1873,13 @@ const I18N = {
     onRoomTitle:'غرفة اللعب', onShare:'ابعت الكود لصاحبك وهو يدخله في "أنضم بكود".',
     acct:'الحساب', acctOff:'مش مسجل', acctSignIn:'تسجيل الدخول', acctSignUp:'حساب جديد', acctEmail:'الإيميل', acctPass:'الباسورد', acctGoogle:'الدخول بجوجل', acctOut:'خروج', acctSignedAs:'مسجل باسم', acctConfirm:'راجع إيميلك لتأكيد الحساب وبعدها سجّل دخول', acctErr:'حصلت مشكلة، جرب تاني', acctNeed:'اكتب الإيميل والباسورد', acctShort:'الباسورد لازم ٦ حروف على الأقل', acctSynced:'اتزامنت', acctCloudOn:'حسابك متزامن مع السحابة', authTagIn:'سجّل دخولك عشان تلعب أونلاين وملفك ومبارياتك يتحفظوا معاك في أي جهاز.', authTagUp:'اعمل حساب في ثانية، وكل حاجة تتحفظ على السيرفر.', authSwapUp:'معنديش حساب — أعمل حساب جديد', authSwapIn:'عندي حساب بالفعل — تسجيل الدخول', homeLogin:'تسجيل الدخول', friends:'الأصدقاء', frAdd:'أضف صديق باليوزر نيم أو الـ ID', frSearchPh:'اسم اللاعب أو الـ ID', frFind:'بحث', frRequests:'طلبات صداقة', frList:'أصدقائي', frEmpty:'لسه مفيش أصدقاء. ابحث بالـ ID وابعت طلب.', frSend:'إضافة', frSent:'الطلب اتبعت', frAccept:'قبول', frReject:'رفض', frRemove:'حذف', frPending:'في انتظار الموافقة', frNoRes:'مفيش نتائج', frYourId:'الـ ID بتاعك', frCopy:'نسخ', frCopied:'اتنسخ', frErr:'حصلت مشكلة، جرب تاني', frAdded:'بقيتوا أصدقاء', frDeclined:'اترفض', frRemoved:'اتشال', frOutgoing:'طلبات بعتتها', frChallenge:'تحدي', frChalTo:'هتحدي صديقك', onDrawDeclined:'صاحبك رفض التعادل', frSendChal:'ابعت التحدي', frChalSent:'التحدي اتبعت — مستني قبوله', frChalFail:'مش قادر أبعت التحدي دلوقتي', frChalDeclined:'صاحبك رفض التحدي', invTitle:'Invite request', invDeclined:'رفضت الدعوة', frShare:'شارك', frShareLine:'ضيفني في الشطرنج — الـ ID:', frShared:'اللينك اتنسخ', guestMerged:'تقدمك القديم اتزامن مع حسابك', frNoStats:'لسه مفيش مباريات', frRate:'التقييم', pfRecord:'سجلك حسب الوقت', pfLast:'آخر المباريات', pfAch:'الإنجازات', frOnline:'متصل الآن', frSeen:'آخر ظهور', minUnit:'دقيقة', unlimited:'بدون وقت', achFirst:'أول فوز', ach10:'10 مباريات', ach50:'50 مباراة', achStreak3:'3 كسب ورا بعض', achStreak5:'5 كسب ورا بعض', ach1400:'تقييم 1400', guestPlay:'العب كضيف', guestNote:'بلا حساب — ملفك ومبارياتك هيتحفظوا على الجهاز بس', guestCta:'سجّل دخولك عشان ملفك ومبارياتك يفضلوا معاك في أي جهاز', authGateFoot:'سجّل دخولك الأول عشان تفتح اللعبة وتفضل معاك على أي جهاز.', acctSettings:'إعدادات الحساب', acctChangePass:'تغيير كلمة السر', acctChangeEmail:'تغيير الإيميل', acctNewPass:'كلمة السر الجديدة', acctNewMail:'الإيميل الجديد', acctSaved:'اتحفظ ✅', acctMailSent:'راجع إيميلك الجديد لتأكيد التغيير', acctPassShort:'كلمة السر لازم ٦ حروف على الأقل', acctSame:'دي نفس كلمة السر القديمة، اكتب واحدة جديدة',
     playTitle:'العب', pickAi:'مع الحاسوب', pickAiSub:'اختار المستوى والساعة', pickOnline:'مع صاحبك', pickOnlineSub:'غرفة بكود أو لينك دعوة',
+    pickLocal:'لاعبان على نفس الجهاز', pickLocalSub:'دور ورا دور على الشاشة',
+    localTitle:'لاعبان على نفس الجهاز',
+    localNote:'دور ورا دور: اللي عليه الدور هو اللي يلعب. تقدر تقلب اللوحة في أي وقت من زر «اقلب».',
+    boardFlip:'اللوحة', flipFixed:'ثابتة', flipAuto:'تتقلب لوحدها',
+    drawAgree:'تعادل', drawLocalTitle:'تعادل بالاتفاق',
+    drawLocalBody:'هل تتفقان على إنهاء المباراة بالتعادل؟',
+    resignLocalBody:'هيستسلم اللاعب {side}، وتتحسب المباراة للاعب {other}.',
     onShareLink:'شارك اللينك', onLinkCopied:'لينك الدعوة اتنسخ', onLinkHint:'أو ابعت الكود اللي فوق وهو يكتبه بنفسه',
     onWaiting:'مستنيين صاحبك يدخل…', onHere:'صاحبك معاك', onConnecting:'بنتوصل…', onReconnecting:'الاتصال اتقطع، بحاول أرجع…', onError:'مش قادرين نوصل',
     onCancel:'إلغاء', onBadCode:'الكود ٦ حروف', onStart:'الماتش بدأ', onFriend:'صاحبك',
@@ -1908,8 +1946,7 @@ const I18N = {
     undo:'Undo', redo:'Redo', flip:'Flip board', newGame:'New game',
     flipShort:'Flip', newShort:'New', drawShort:'Draw', setShort:'Settings',
     offerDraw:'Offer draw', resign:'Resign', settings:'Settings',
-    more:'More', moreTitle:'Match actions', dangerZone:'Danger',
-    newHint:'Side, level and clock', drawHint:'Sent to your opponent', setHint:'Language, sound, controls', resignHint:'Resigning loses the match',
+    more:'More', moreTitle:'Match options', dangerZone:'Danger',
     newGameTitle:'New game', side:'Side', random:'Random',
     difficulty:'Difficulty', easy:'Easy', medium:'Medium', hard:'Hard',
     clock:'Clock', clockOff:'Off', minutes:'min',
@@ -1918,6 +1955,13 @@ const I18N = {
     onRoomTitle:'Game room', onShare:'Send the code to your friend to enter under "Join with a code".',
     acct:'Account', acctOff:'Not signed in', acctSignIn:'Sign in', acctSignUp:'Create account', acctEmail:'Email', acctPass:'Password', acctGoogle:'Continue with Google', acctOut:'Sign out', acctSignedAs:'Signed in as', acctConfirm:'Check your email to confirm, then sign in', acctErr:'Something went wrong, try again', acctNeed:'Enter your email and password', acctShort:'Password needs 6 characters or more', acctSynced:'Synced', acctCloudOn:'Your account is synced to the cloud', authTagIn:'Sign in so your profile and games follow you on any device.', authTagUp:'Create an account in seconds, everything saved to the server.', authSwapUp:'No account yet? Create one', authSwapIn:'Already have an account? Sign in', homeLogin:'Sign in', friends:'Friends', frAdd:'Add a friend by username or ID', frSearchPh:'Player name or ID', frFind:'Search', frRequests:'Friend requests', frList:'My friends', frEmpty:'No friends yet. Search an ID and send a request.', frSend:'Add', frSent:'Request sent', frAccept:'Accept', frReject:'Decline', frRemove:'Remove', frPending:'Request pending', frNoRes:'No results', frYourId:'Your ID', frCopy:'Copy', frCopied:'Copied', frErr:'Something went wrong, try again', frAdded:'You are friends now', frDeclined:'Declined', frRemoved:'Removed', frOutgoing:'Sent requests', frChallenge:'Challenge', frChalTo:'Challenge', onDrawDeclined:'Your opponent declined the draw', frSendChal:'Send challenge', frChalSent:'Challenge sent — waiting for their answer', frChalFail:'Could not send the challenge', frChalDeclined:'Your friend declined the challenge', invTitle:'Invite request', invDeclined:'Invite declined', frShare:'Share', frShareLine:'Add me on Chess — ID:', frShared:'Link copied', guestMerged:'Your earlier progress is now on your account', frNoStats:'No games yet', frRate:'Rating', pfRecord:'Record by time', pfLast:'Recent games', pfAch:'Achievements', frOnline:'Online now', frSeen:'Last seen', minUnit:'min', unlimited:'No clock', achFirst:'First win', ach10:'10 games', ach50:'50 games', achStreak3:'3 wins in a row', achStreak5:'5 wins in a row', ach1400:'Rating 1400', guestPlay:'Play as guest', guestNote:'No account — profile and games stay on this device', guestCta:'Sign in to keep your profile and games on any device', authGateFoot:'Sign in first to unlock the game and keep your progress on any device.', acctSettings:'Account settings', acctChangePass:'Change password', acctChangeEmail:'Change email', acctNewPass:'New password', acctNewMail:'New email', acctSaved:'Saved', acctMailSent:'Check your new email to confirm the change', acctPassShort:'Password needs 6 characters or more', acctSame:'That is the same as your old password, pick a new one',
     playTitle:'Play', pickAi:'Against the computer', pickAiSub:'Pick the level and the clock', pickOnline:'With a friend', pickOnlineSub:'A room code or an invite link',
+    pickLocal:'Two players, one device', pickLocalSub:'Pass and play on this screen',
+    localTitle:'Two players, one device',
+    localNote:'Pass and play: whoever is on move plays. You can flip the board any time with the Flip button.',
+    boardFlip:'Board', flipFixed:'Fixed', flipAuto:'Flips itself',
+    drawAgree:'Draw', drawLocalTitle:'Agree a draw',
+    drawLocalBody:'Do both players agree to end the match as a draw?',
+    resignLocalBody:'{side} resigns. {other} wins the match.',
     onShareLink:'Share the link', onLinkCopied:'Invite link copied', onLinkHint:'Or send the code above and let them type it',
     onWaiting:'Waiting for your friend to join…', onHere:'Your friend is in', onConnecting:'Connecting…', onReconnecting:'Connection lost, reconnecting…', onError:'Could not connect',
     onCancel:'Cancel', onBadCode:'The code is 6 characters', onStart:'Game started', onFriend:'Friend',
@@ -3599,6 +3643,7 @@ const Cloud = (function () {
     thinking: false, review: -1, reviewGameId: null, reviewIdx: -1, stash: null, cls: null, anProg: 0, bestU: null,
     premoveOn: true, premove: null, premoveSel: -1,
     net: null,
+    local: false, autoFlip: false, winner: null,
     flipped: false, playerColor: 'w',
     lang: 'ar', sound: true, haptics: true, coords: true,
     view: 'home', music: true, musicVol: 0.35,
@@ -3611,6 +3656,11 @@ const Cloud = (function () {
 
   /* ---------------- i18n ---------------- */
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || (I18N.ar[k] || k); }
+  function sideLabel(c) { return c === 'b' ? t('black') : t('white'); }
+  /* pass and play: two humans on one device, so the side to move is always
+     the one allowed to touch the board */
+  function isLocal() { return !!(S.local && !S.net); }
+  function mySide() { return isLocal() ? S.state.turn : S.playerColor; }
   function applyLang() {
     document.documentElement.lang = S.lang;
     document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
@@ -3654,23 +3704,18 @@ const Cloud = (function () {
     }
   }
   function toolLabels() {
-    $('undoBtn').innerHTML = icon('undo') + '<span class="tlbl">' + t('undo') + '</span>';
-    $('redoBtn').innerHTML = icon('redo') + '<span class="tlbl">' + t('redo') + '</span>';
-    $('flipBtn').innerHTML = icon('flip') + '<span class="tlbl">' + t('flipShort') + '</span>';
-    $('moreBtn').innerHTML = icon('more') + '<span class="tlbl">' + t('more') + '</span>';
-    $('newBtn').innerHTML = icon('newgame') + '<span class="tlbl">' + t('newShort') + '</span>';
-    $('drawBtn').innerHTML = icon('draw') + '<span class="tlbl">' + t('offerDraw') + '</span>';
-    $('resignBtn').innerHTML = icon('resign') + '<span class="tlbl">' + t('resign') + '</span>';
-    $('settingsBtn').innerHTML = icon('settings') + '<span class="tlbl">' + t('setShort') + '</span>';
-    [['newBtn', 'newHint'], ['drawBtn', 'drawHint'], ['settingsBtn', 'setHint'], ['resignBtn', 'resignHint']].forEach(function (p) {
-      const el = $(p[0]);
-      if (!el) return;
-      const h = document.createElement('span');
-      h.className = 'mhint';
-      h.textContent = t(p[1]);
-      el.appendChild(h);
-    });
+    [['undoBtn', 'undo', 'undo'], ['redoBtn', 'redo', 'redo'], ['flipBtn', 'flip', 'flipShort'], ['moreBtn', 'more', 'more']]
+      .forEach(function (x) {
+        const el = $(x[0]);
+        if (el) el.innerHTML = icon(x[1]) + '<span class="tlbl">' + t(x[2]) + '</span>';
+      });
+    [['newBtn', 'newgame', 'newShort'], ['drawBtn', 'draw', S.local ? 'drawAgree' : 'offerDraw'], ['settingsBtn', 'settings', 'setShort'], ['resignBtn', 'resign', 'resign']]
+      .forEach(function (x) {
+        const el = $(x[0]);
+        if (el) el.innerHTML = '<span class="mico">' + icon(x[1]) + '</span><span class="tlbl">' + t(x[2]) + '</span>';
+      });
   }
+
   function showView(v) {
     S.view = v;
     setMore(false);
@@ -4023,18 +4068,30 @@ const Cloud = (function () {
     return w - b;
   }
   function renderPlayers() {
-    const bottomIsPlayer = true;
     const topColor = S.playerColor === 'w' ? 'b' : 'w';
     const bottomColor = S.playerColor;
+    const local = isLocal();
+    document.body.classList.toggle('localgame', local);
 
     $('avTop').className = 'avatar ' + topColor;
-    const oppLetter = S.net ? (Array.from((opponentName() || '').trim())[0] || '') : '';
-    $('avTop').textContent = oppLetter ? oppLetter.toUpperCase() : (S.net ? (S.lang === 'ar' ? 'ص' : 'F') : 'ح');
-    $('avBottom').className = 'avatar ' + bottomColor + ' av-user';
-    $('avBottom').innerHTML = avatarInner();
-    $('avBottom').title = S.profile.name || t('you');
-    $('nameTop').textContent = S.net ? (opponentName() || t('onFriend')) : t('computer');
-    $('nameBottom').textContent = S.profile.name || t('you');
+    if (local) {
+      $('avTop').innerHTML = '<span class="av-piece">' + pieceMarkup('k', topColor) + '</span>';
+      $('avTop').title = sideLabel(topColor);
+    } else {
+      const oppLetter = S.net ? (Array.from((opponentName() || '').trim())[0] || '') : '';
+      $('avTop').textContent = oppLetter ? oppLetter.toUpperCase() : (S.net ? (S.lang === 'ar' ? 'ص' : 'F') : 'ح');
+    }
+    if (local) {
+      $('avBottom').className = 'avatar ' + bottomColor;
+      $('avBottom').innerHTML = '<span class="av-piece">' + pieceMarkup('k', bottomColor) + '</span>';
+      $('avBottom').title = sideLabel(bottomColor);
+    } else {
+      $('avBottom').className = 'avatar ' + bottomColor + ' av-user';
+      $('avBottom').innerHTML = avatarInner();
+      $('avBottom').title = S.profile.name || t('you');
+    }
+    $('nameTop').textContent = local ? sideLabel(topColor) : (S.net ? (opponentName() || t('onFriend')) : t('computer'));
+    $('nameBottom').textContent = local ? sideLabel(bottomColor) : (S.profile.name || t('you'));
 
     const adv = materialAdvantage();
     function caps(color, el) {
@@ -4106,6 +4163,7 @@ const Cloud = (function () {
     if (S.lang === 'ar') txt = t('turnWhite').replace('الأبيض', side);
     const st = judgeNow();
     if (st.check) txt += ' — ' + t('check');
+    if (isLocal()) txt = '<span class="side-dot ' + S.state.turn + '"></span>' + txt;
     el.innerHTML = (st.check ? '<span class="danger">' : '') + txt + (st.check ? '</span>' : '');
   }
   function reasonText() {
@@ -4124,6 +4182,10 @@ const Cloud = (function () {
   }
   function endText() {
     if (!S.result) return t('gameOver');
+    if (isLocal()) {
+      if (S.result === 'draw') return t('drawResult') + (reasonText() ? ' — ' + reasonText() : '');
+      return S.winner ? sideLabel(S.winner) + ' ' + t('wonWord') : t('gameOver');
+    }
     if (S.endReason === 'resign') return S.result === 'lose' ? t('youResigned') : (S.net ? t('onResigned') : t('computerResigned'));
     if (S.endReason === 'leave') return S.result === 'win' ? t('byLeave') : t('onBye');
     if (S.endReason === 'time') return S.result === 'win' ? t('winByTime') : t('loseByTime');
@@ -4179,6 +4241,7 @@ const Cloud = (function () {
       localStorage.setItem(LIVE_KEY, JSON.stringify({
         plies: S.history.map(function (h) { return { f: h.move.from, t: h.move.to, san: h.san }; }),
         color: S.playerColor, diff: S.diff, clockMin: S.clockMin,
+        local: !!S.local, autoFlip: !!S.autoFlip,
         clock: { on: S.clock.on, w: Math.round(S.clock.w), b: Math.round(S.clock.b) },
         ts: Date.now()
       }));
@@ -4202,6 +4265,8 @@ const Cloud = (function () {
     S.reviewGameId = null; S.stash = null; S.cls = null; S.bestU = null; S.reviewIdx = -1;
     document.querySelector('.app').classList.remove('review');
     S.playerColor = d.color === 'b' ? 'b' : 'w';
+    S.local = !!d.local; S.autoFlip = !!d.autoFlip; S.winner = null;
+    document.body.classList.toggle('localgame', S.local);
     S.diff = d.diff || 'mid';
     S.clockMin = d.clockMin || 0;
     S.startState = posList[0];
@@ -4214,7 +4279,7 @@ const Cloud = (function () {
     S.over = false; S.result = null; S.endReason = null; S.thinking = false;
     S.review = -1; S.lowWarned = {}; S.statDone = false; S.recorded = false;
     S.premove = null; S.premoveSel = -1;
-    S.flipped = S.playerColor === 'b';
+    S.flipped = S.local ? false : S.playerColor === 'b';
     S.clock.on = !!(d.clock && d.clock.on) && S.clockMin > 0;
     S.clock.base = S.clockMin * 60;
     S.clock.w = (d.clock && typeof d.clock.w === 'number') ? d.clock.w : S.clock.base;
@@ -4226,8 +4291,9 @@ const Cloud = (function () {
     aiToken++;
     hideEnd();
     showView('game');
+    toolLabels();
     render();
-    if (S.state.turn !== S.playerColor) aiTurn();
+    if (!isLocal() && S.state.turn !== S.playerColor) aiTurn();
     return true;
   }
 
@@ -4295,7 +4361,10 @@ const Cloud = (function () {
     S.reviewGameId = null; S.stash = null; S.cls = null; S.bestU = null; S.reviewIdx = -1;
     document.querySelector('.app').classList.remove('review');
     opts = opts || {};
-    const color = opts.color || 'w';
+    S.local = !!opts.local;
+    S.autoFlip = S.local ? !!opts.autoFlip : false;
+    document.body.classList.toggle('localgame', S.local);
+    const color = S.local ? 'w' : (opts.color || 'w');
     S.playerColor = color;
     S.diff = opts.diff || S.diff;
     S.clockMin = (opts.clockMin === undefined) ? S.clockMin : opts.clockMin;
@@ -4306,6 +4375,7 @@ const Cloud = (function () {
     S.over = false; S.result = null; S.endReason = null; S.thinking = false;
     S.review = -1; S.lowWarned = {}; S.statDone = false; S.recorded = false;
     S.premove = null; S.premoveSel = -1;
+    S.winner = null;
     S.flipped = color === 'b';
     S.clock.on = S.clockMin > 0;
     S.clock.base = S.clockMin * 60;
@@ -4319,8 +4389,9 @@ const Cloud = (function () {
     SF.token++; sfCancel();
     hideEnd();
     showView('game');
+    toolLabels();
     render();
-    if (!S.net && S.state.turn !== S.playerColor) aiTurn();
+    if (!isLocal() && !S.net && S.state.turn !== S.playerColor) aiTurn();
   }
 
   /* one judge for local and online play: matchcore adds the rules the bare
@@ -4392,6 +4463,16 @@ const Cloud = (function () {
       if (S.premove && S.state.turn === S.playerColor) { runPremove(); return; }
       return;
     }
+    if (isLocal()) {
+      /* pass and play: hand the board over. Optionally turn it so the player
+         to move always sits at the bottom */
+      if (S.autoFlip) {
+        S.flipped = S.state.turn === 'b';
+        S.playerColor = S.state.turn;
+        render();
+      }
+      return;
+    }
     if (S.premove && S.state.turn === S.playerColor) { runPremove(); return; }
     if (!S.net && S.state.turn !== S.playerColor) aiTurn();
   }
@@ -4400,9 +4481,14 @@ const Cloud = (function () {
     S.over = true;
     clearPremove();
     if (st && st.result) {
-      if (st.result === 'draw') { S.result = 'draw'; S.endReason = st.reason; }
-      else { S.result = st.result === S.playerColor ? 'win' : 'lose'; S.endReason = st.reason; }
-      if (!S.statDone) { S.statDone = true; bumpStats(); recordGame(); }
+      if (st.result === 'draw') { S.result = 'draw'; S.winner = null; S.endReason = st.reason; }
+      else {
+        S.winner = st.result;
+        S.result = isLocal() ? 'win' : (st.result === S.playerColor ? 'win' : 'lose');
+        S.endReason = st.reason;
+      }
+      /* a pass and play match belongs to neither profile: no stats, no log entry */
+      if (!S.statDone) { S.statDone = true; if (!isLocal()) { bumpStats(); recordGame(); } }
     }
     stopClock();
     render();
@@ -4551,11 +4637,12 @@ const Cloud = (function () {
       return;
     }
     S.over = true;
-    S.result = side === S.playerColor ? 'lose' : 'win';
+    S.winner = side === 'w' ? 'b' : 'w';
+    S.result = isLocal() ? 'win' : (side === S.playerColor ? 'lose' : 'win');
     S.endReason = 'time';
     stopClock();
     render();
-    recordGame();
+    if (!isLocal()) recordGame();
     setTimeout(function () { SoundSystem.fire(S.result === 'win' ? 'win' : 'lose'); }, 200);
     setTimeout(showGameOver, 400);
   }
@@ -4760,7 +4847,7 @@ const Cloud = (function () {
     if (S.thinking || !S.history.length) return;
     if (S.review >= 0) exitReview();
     let n = 1;
-    if (S.history.length >= 2 && S.state.turn === S.playerColor) n = 2;
+    if (!isLocal() && S.history.length >= 2 && S.state.turn === S.playerColor) n = 2;
     for (let i = 0; i < n && S.history.length; i++) S.redo.push(S.history.pop());
     S.state = S.history.length ? S.history[S.history.length - 1].stateAfter : E.parseFen(E.START);
     S.over = false; S.result = null; S.endReason = null;
@@ -5601,10 +5688,16 @@ const Cloud = (function () {
           '<span><b>' + t('pickOnline') + '</b><i>' + t('pickOnlineSub') + '</i></span>' +
           '<span class="pk-arrow">' + (S.lang === 'ar' ? '\u2039' : '\u203a') + '</span>' +
         '</button>' +
+        '<button class="pickcard" id="pickLocal" type="button">' +
+          '<span class="pk-ic">' + icon('user') + '</span>' +
+          '<span><b>' + t('pickLocal') + '</b><i>' + t('pickLocalSub') + '</i></span>' +
+          '<span class="pk-arrow">' + (S.lang === 'ar' ? '\u2039' : '\u203a') + '</span>' +
+        '</button>' +
       '</div>';
     openModal(t('playTitle'), body, '', function (root) {
       root.querySelector('#pickAi').addEventListener('click', function () { closeModal(); showNewGame(); });
       root.querySelector('#pickOnline').addEventListener('click', function () { closeModal(); Online.open(); });
+      root.querySelector('#pickLocal').addEventListener('click', function () { closeModal(); showLocalSetup(); });
     }, { logo: true });
   }
 
@@ -5628,6 +5721,26 @@ const Cloud = (function () {
         closeModal();
         const color = side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side;
         newGame({ color: color, diff: diff, clockMin: clockMin });
+      });
+    }, { logo: true });
+  }
+
+  function showLocalSetup() {
+    const body =
+      '<div class="field"><div><div class="field-label">' + t('clock') + '</div></div>' +
+        segHtml('segClock2', [{ v: '0', l: t('clockOff') }, { v: '5', l: '5' }, { v: '10', l: '10' }, { v: '15', l: '15' }], String(S.clockMin)) + '</div>' +
+      '<div class="field"><div><div class="field-label">' + t('boardFlip') + '</div></div>' +
+        segHtml('segFlip2', [{ v: 'fixed', l: t('flipFixed') }, { v: 'auto', l: t('flipAuto') }], S.autoFlip ? 'auto' : 'fixed') + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);line-height:1.7">' + t('localNote') + '</div>';
+    const foot = '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
+                 '<button class="btn primary" id="startLocal" type="button">' + t('start') + '</button>';
+    openModal(t('localTitle'), body, foot, function (root) {
+      let clockMin = S.clockMin, auto = !!S.autoFlip;
+      bindSeg(root, 'segClock2', function (v) { clockMin = Number(v); });
+      bindSeg(root, 'segFlip2', function (v) { auto = v === 'auto'; });
+      root.querySelector('#startLocal').addEventListener('click', function () {
+        closeModal();
+        newGame({ local: true, autoFlip: auto, clockMin: clockMin });
       });
     }, { logo: true });
   }
@@ -5739,7 +5852,7 @@ const Cloud = (function () {
 
   function showGameOver() {
     if (!S.over) return;
-    recordGame();
+    if (!isLocal()) recordGame();
     const es = $('endScreen');
     if (!es) return;
     const mate = S.endReason === 'checkmate';
@@ -5754,14 +5867,17 @@ const Cloud = (function () {
     /* two different endings: a crown for the winner, a heart for the loser */
     $('endBadge').innerHTML = draw ? DRAW_SVG : (win ? CROWN_SVG : HEART_SVG);
 
+    const local = isLocal();
     const title = $('endTitle');
     title.className = 'end-title' + (draw ? '' : (win ? ' win' : ' lose'));
-    title.textContent = draw ? t('endDraw') : (win ? t('winTitle') : t('loseTitle'));
+    title.textContent = draw ? t('endDraw')
+      : (local ? (sideLabel(S.winner) + ' ' + t('wonWord')) : (win ? t('winTitle') : t('loseTitle')));
     $('endSub').textContent = reasonText() || endText();
 
     let wline = '';
     if (!draw) {
-      if (win) wline = S.net ? (t('vsLabel') + ': ' + opp) : '';
+      if (local) wline = t('winnerLabel') + ': ' + sideLabel(S.winner);
+      else if (win) wline = S.net ? (t('vsLabel') + ': ' + opp) : '';
       else wline = t('winnerLabel') + ': ' + (S.net ? opp : t('computer'));
     }
     $('endWinner').textContent = wline;
@@ -5788,8 +5904,42 @@ const Cloud = (function () {
     }, (mate && win) ? 1500 : 180);
   }
 
+  function showLocalResign() {
+    const side = S.state.turn;
+    const other = side === 'w' ? 'b' : 'w';
+    const body = '<div style="font-size:12.5px;color:var(--muted);line-height:1.7">' +
+      t('resignLocalBody').replace('{side}', sideLabel(side)).replace('{other}', sideLabel(other)) + '</div>';
+    const foot = '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
+                 '<button class="btn danger" id="okResign" type="button">' + t('resign') + '</button>';
+    openModal(t('resignTitle'), body, foot, function (root) {
+      root.querySelector('#okResign').addEventListener('click', function () {
+        closeModal();
+        if (S.over) return;
+        S.over = true; S.result = 'win'; S.winner = other; S.endReason = 'resign';
+        stopClock(); render();
+        setTimeout(function () { SoundSystem.fire('win'); }, 150);
+        setTimeout(showGameOver, 350);
+      });
+    });
+  }
+  function showLocalDraw() {
+    const body = '<div style="font-size:12.5px;color:var(--muted);line-height:1.7">' + t('drawLocalBody') + '</div>';
+    const foot = '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
+                 '<button class="btn primary" id="okDraw" type="button">' + t('drawAgree') + '</button>';
+    openModal(t('drawLocalTitle'), body, foot, function (root) {
+      root.querySelector('#okDraw').addEventListener('click', function () {
+        closeModal();
+        if (S.over) return;
+        S.over = true; S.result = 'draw'; S.winner = null; S.endReason = 'agreement';
+        stopClock(); render();
+        setTimeout(function () { SoundSystem.fire('draw'); }, 150);
+        setTimeout(showGameOver, 350);
+      });
+    });
+  }
   function showResign() {
     if (S.reviewGameId) return;
+    if (isLocal()) { showLocalResign(); return; }
     const body = '<div style="font-size:12.5px;color:var(--muted);line-height:1.7">' + t('resignBody') + '</div>';
     const foot = '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
                  '<button class="btn danger" id="okResign" type="button">' + t('resign') + '</button>';
@@ -5810,6 +5960,7 @@ const Cloud = (function () {
     if (S.reviewGameId) return;
     if (S.over) return;
     if (S.net && S.net.playing) { Online.offerDraw(); return; }
+    if (isLocal()) { showLocalDraw(); return; }
     const j = judgeNow();
     if (j.claim && (j.claim.threefold || j.claim.fifty)) {
       S.over = true; S.result = 'draw';
@@ -6685,7 +6836,7 @@ const Cloud = (function () {
     return sqFromRC(row, col);
   }
   function canInteract() {
-    return !S.over && !S.thinking && S.review < 0 && S.state.turn === S.playerColor;
+    return !S.over && !S.thinking && S.review < 0 && S.state.turn === mySide();
   }
   /* premove: pick your move on the opponent's turn, it plays the moment it is legal */
   function canPremove() {
@@ -6696,7 +6847,7 @@ const Cloud = (function () {
     if (i < 0) return;
     const pos = S.state;
     const p = pos.board[i];
-    const mine = p && (p === p.toUpperCase()) === (S.playerColor === 'w');
+    const mine = p && (p === p.toUpperCase()) === (mySide() === 'w');
     if (mine) {
       if (S.premoveSel === i) { S.premoveSel = -1; S.premove = null; }
       else { S.premoveSel = i; S.premove = null; }
@@ -6725,7 +6876,7 @@ const Cloud = (function () {
       if (q) mv = q;
     }
     setTimeout(function () {
-      if (S.over || S.state.turn !== S.playerColor) return;
+      if (S.over || S.state.turn !== mySide()) return;
       applyMove(mv, false);
     }, 130);
   }
@@ -6733,7 +6884,7 @@ const Cloud = (function () {
     if (S.reviewGameId) return;
     const pos = S.state;
     const p = pos.board[i];
-    if (!p || (p === p.toUpperCase()) !== (S.playerColor === 'w')) { S.selected = -1; S.legal = []; drawOverlay(pos); return; }
+    if (!p || (p === p.toUpperCase()) !== (mySide() === 'w')) { S.selected = -1; S.legal = []; drawOverlay(pos); return; }
     S.selected = i;
     S.legal = E.legalMoves(pos).filter(function (m) { return m.from === i; });
     drawOverlay(pos);
@@ -6795,7 +6946,7 @@ const Cloud = (function () {
       const i = pointToSq(ev.clientX, ev.clientY);
       if (i < 0) return;
       const p = S.state.board[i];
-      const mine = p && (p === p.toUpperCase()) === (S.playerColor === 'w');
+      const mine = p && (p === p.toUpperCase()) === (mySide() === 'w');
       dragMoved = false;
       if (mine) {
         selectSquare(i);
@@ -7353,7 +7504,11 @@ const Cloud = (function () {
       S.lang = S.lang === 'ar' ? 'en' : 'ar';
       savePrefs(); applyLang(); render();
     });
-    $('flipBtn').addEventListener('click', function () { S.flipped = !S.flipped; render(); });
+    $('flipBtn').addEventListener('click', function () {
+      S.flipped = !S.flipped;
+      if (isLocal()) S.playerColor = S.flipped ? 'b' : 'w';
+      render();
+    });
     $('newBtn').addEventListener('click', showNewGame);
     $('undoBtn').addEventListener('click', undo);
     $('redoBtn').addEventListener('click', redo);
@@ -7411,6 +7566,7 @@ const Cloud = (function () {
     $('endRematch').addEventListener('click', function () {
       hideEnd();
       if (S.net) { Online.rematch(); return; }
+      if (isLocal()) { newGame({ local: true, autoFlip: S.autoFlip, clockMin: S.clockMin }); return; }
       newGame({ color: S.playerColor, diff: S.diff, clockMin: S.clockMin });
     });
     $('endNew').addEventListener('click', function () { hideEnd(); if (S.net) Online.leave(); showNewGame(); });
