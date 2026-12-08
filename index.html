@@ -1019,6 +1019,55 @@ body.fx-on .fx-canvas{opacity:1}
 .invite-yes{background:#1F8A4C;color:#fff;border-color:rgba(124,227,139,.5)}
 .invite-no{background:rgba(224,87,107,.16);color:#E0576B;border-color:rgba(224,87,107,.42)}
 
+/* ================= home screen: layout pass (v5) ================= */
+/* Three bands: hero, actions, footer. The free space is split above the hero
+   and above the footer, so the logo sits higher and the footer anchors the
+   bottom edge instead of leaving a dead strip under it. */
+#homeView.active{flex:1;display:flex;flex-direction:column;justify-content:flex-start;
+  gap:0;padding:clamp(2px,1vh,10px) 2px clamp(18px,3vh,28px)}
+.home-hero{margin-top:auto;gap:10px}
+.home-tag{max-width:min(88%,300px);line-height:1.75}
+.home-actions{margin-top:clamp(16px,3.4vh,30px);margin-bottom:min(7vh,60px);gap:9px;width:100%}
+.home-foot{margin-top:auto;padding-top:clamp(6px,1.2vh,12px);font-size:11px;opacity:.7;line-height:1.55}
+
+/* touch targets: 54 for the primary action, 44 for everything else */
+.hbtn{min-height:44px;padding:9px 14px;font-size:13.5px;font-weight:700;border-radius:12px;gap:9px}
+.hbtn svg{width:16px;height:16px}
+.hbtn.primary{min-height:54px;font-size:16px;border-radius:15px;letter-spacing:.01em;
+  background:linear-gradient(180deg,#A175FF,#6321DE);
+  box-shadow:0 14px 30px -14px rgba(106,0,244,.85),inset 0 1px 0 rgba(255,255,255,.18)}
+#homePlay .pknight{width:22px;height:22px}
+.hbtn.danger{min-height:42px;font-size:13px}
+
+/* top controls: one row, equal height, even spacing.
+   Scoped to the home screen only (:has is ignored by old engines, which just
+   keeps the previous sizes) so the in-game top bar stays exactly as it was. */
+body:has(#homeView.active) .top-actions{gap:8px}
+body:has(#homeView.active) .top-actions .icon-btn:not(.hidden),
+body:has(#homeView.active) .top-actions .lang-btn{height:36px;min-height:36px;
+  display:inline-flex;align-items:center;justify-content:center}
+body:has(#homeView.active) .top-actions .icon-btn:not(.hidden){width:36px}
+body:has(#homeView.active) .top-actions .lang-btn{padding:0 12px;font-size:11px}
+
+/* short screens: still one page, targets stay comfortable */
+@media (max-height:700px){
+  #homeView{padding-top:2px;padding-bottom:18px}
+  .home-logo{width:min(40vw,142px)}
+  .home-hero{gap:6px}
+  .home-actions{margin-top:10px;margin-bottom:0;gap:7px}
+  .hbtn{min-height:40px}
+  .hbtn.primary{min-height:48px;font-size:15px}
+  .home-foot{padding-top:6px}
+}
+@media (max-height:600px){
+  .home-logo{width:min(34vw,116px)}
+  .home-hero{gap:4px}
+  .home-actions{margin-top:8px;gap:6px}
+  .hbtn{min-height:40px;font-size:12.5px}
+  .hbtn.primary{min-height:44px;font-size:14px}
+  .home-tag{font-size:11px;line-height:1.5}
+}
+
 </style>
 </head>
 <body>
