@@ -76,15 +76,17 @@ body{min-height:100dvh;user-select:none;-webkit-user-select:none}
 .gut span{flex:1;display:flex;align-items:center;justify-content:center}
 .boardwrap.nocoords .gut{display:none}
 
-.pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;
-  pointer-events:none;transition:transform .3s cubic-bezier(.2,.86,.28,1)}
+.pcs{position:absolute;inset:0;pointer-events:none;z-index:3}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;transition:transform .26s cubic-bezier(.22,.86,.3,1);will-change:transform}
 .pc svg{width:92%;height:92%}
 .g-w{fill:#FCF8EF;stroke:#2A231C;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 .g-b{fill:#221C17;stroke:#0B0908;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 .pc.drag{z-index:20;transition:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
-.pc.moving{z-index:8;will-change:transform;filter:drop-shadow(0 7px 11px rgba(20,0,45,.5))}
-.pc.ghost{z-index:2;animation:capOut .22s cubic-bezier(.4,0,.7,.3) forwards;pointer-events:none}
-@keyframes capOut{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(.45)}}
+.pc.ghost{z-index:2;animation:capFade .24s ease-out forwards;pointer-events:none}
+.pc.ghost svg{animation:capShrink .24s cubic-bezier(.4,0,.7,.3) forwards}
+@keyframes capFade{to{opacity:0}}
+@keyframes capShrink{to{transform:scale(.42)}}
 
 .overlay{position:absolute;inset:13px;pointer-events:none;z-index:2;border-radius:2px;overflow:hidden}
 .sq.lm::before{content:'';position:absolute;inset:0;background:rgba(139,92,246,.34);pointer-events:none}
@@ -680,6 +682,47 @@ body.intro-in .home-foot{animation:spRise .8s ease backwards .68s}
 .end-sub{font-size:12px;color:var(--muted);margin-top:5px}
 .end-winner{font-size:12.5px;color:var(--text);margin-top:11px;opacity:.92}
 .end-winner:empty{display:none}
+
+/* two endings: a gold crown for the winner, a red heart for the loser */
+.end-confetti{position:absolute;inset:0;pointer-events:none;z-index:1}
+.endscreen .end-card{z-index:2}
+.endscreen.winner .end-glow{background:radial-gradient(circle,rgba(245,196,83,.44),rgba(245,196,83,0) 66%)}
+.endscreen.winner .end-rays{opacity:.12;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.8) 0deg .8deg,transparent .8deg 10deg)}
+.endscreen.winner .end-card{border-color:rgba(245,196,83,.42);
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 38px -10px rgba(245,196,83,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.endscreen.winner .end-badge{width:96px;height:96px;
+  background:radial-gradient(circle at 50% 34%,rgba(245,196,83,.34),rgba(92,60,14,.5));
+  border-color:rgba(245,196,83,.62);box-shadow:0 0 34px rgba(245,196,83,.45)}
+.endscreen.winner .end-badge svg.crown{width:70px;height:70px;
+  animation:crownIn 1.15s cubic-bezier(.2,.9,.25,1) forwards,
+            crownFloat 3.6s ease-in-out 1.15s infinite}
+@keyframes crownIn{
+  0%{transform:rotate(-160deg) scale(.6);opacity:0}
+  55%{opacity:1}
+  100%{transform:rotate(0deg) scale(1);opacity:1}
+}
+@keyframes crownFloat{
+  0%,100%{transform:rotate(0deg) translateY(0) scale(1)}
+  50%{transform:rotate(0deg) translateY(-5px) scale(1.03)}
+}
+.endscreen.loser .end-glow{background:radial-gradient(circle,rgba(224,87,107,.34),rgba(224,87,107,0) 68%);
+  animation-duration:5.4s}
+.endscreen.loser .end-rays{opacity:.035}
+.endscreen.loser .end-card{border-color:rgba(224,87,107,.34);
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 30px -10px rgba(224,87,107,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+.endscreen.loser .end-badge{width:92px;height:92px;
+  background:radial-gradient(circle at 50% 34%,rgba(224,87,107,.3),rgba(82,14,28,.55));
+  border-color:rgba(224,87,107,.5);box-shadow:0 0 26px rgba(224,87,107,.3)}
+.endscreen.loser .end-badge svg.heart{width:62px;height:62px;
+  animation:heartBeat 2s ease-in-out infinite}
+@keyframes heartBeat{
+  0%,100%{transform:scale(1)}
+  14%{transform:scale(1.13)}
+  28%{transform:scale(.99)}
+  42%{transform:scale(1.07)}
+  56%{transform:scale(1)}
+}
 .end-btns{display:flex;flex-direction:column;gap:9px;margin-top:18px}
 .ebtn{font:inherit;font-size:13.5px;font-weight:600;padding:12px 14px;border-radius:12px;cursor:pointer;
   background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.1)}
@@ -1546,7 +1589,7 @@ const I18N = {
     check:'كش', checkmate:'كش مات', stalemate:'تعادل — جمود', draw:'تعادل',
     fifty:'تعادل — ٥٠ نقلة', gameOver:'انتهت المباراة',
     youWin:'كسبت', youLose:'الحاسوب كسب', drawResult:'تعادل',
-    rematch:'إعادة المباراة', toHome:'الرئيسية', winTitle:'فوز', loseTitle:'خسارة', endDraw:'تعادل', winnerLabel:'الفائز',
+    rematch:'إعادة المباراة', toHome:'الرئيسية', winTitle:'فوز', loseTitle:'خسارة', endDraw:'تعادل', winnerLabel:'الفائز', vsLabel:'ضد', wonWord:'كسب',
     byAgreement:'بالاتفاق', byStalemate:'جمود',
     gamesTitle:'سجل المباريات', gamesEmpty:'مفيش مباريات محفوظة لسه. العب أول مباراة.', clearAll:'مسح الكل', delGame:'مسح المباراة', movesCount:'نقلة', cleared:'اتمسح',
     analyze:'تحليل المباراة', analyzing:'بيحلل المباراة…', accuracy:'الدقة', clsBest:'أفضل نقلة', clsGood:'جيد', clsInacc:'عدم دقة', clsMistake:'خطأ', clsBlunder:'خطأ فادح', sfLoading:'بيجهّز المحرك…', sfName:'ستوكفيش', clsBook:'افتتاحية', clsBrilliant:'نقلة عبقرية', backToLog:'السجل', bestWas:'أفضل', you:'أنت', analysisTitle:'تحليل المباراة', evalTitle:'تقييم الموقف',
@@ -1570,7 +1613,7 @@ const I18N = {
     onWaiting:'مستنيين صاحبك يدخل…', onHere:'صاحبك معاك', onConnecting:'بنتوصل…', onReconnecting:'الاتصال اتقطع، بحاول أرجع…', onError:'مش قادرين نوصل',
     onCancel:'إلغاء', onBadCode:'الكود ٦ حروف', onStart:'الماتش بدأ', onFriend:'صاحبك',
     onDrawSent:'عرضت تعادل، مستني رد صاحبك', onDrawAsk:'صاحبك عرض تعادل', onDrawYes:'أقبل', onDrawNo:'لأ',
-    onResigned:'صاحبك انسحب', onBye:'صاحبك خرج من الغرفة', onRematchAsk:'صاحبك عايز ماتش تاني', onRematchSent:'طلبت ماتش تاني، مستني رد صاحبك',
+    onResigned:'صاحبك انسحب', onBye:'صاحبك خرج من الغرفة', onRematchAsk:'صاحبك عايز ماتش تاني', onRematchSent:'طلبت ماتش تاني، مستني رد صاحبك', onRematchWaiting:'مستني صاحبك يقبل الماتش التاني',
     resignTitle:'استسلام؟', resignBody:'المباراة هتتحسب خسارة.',
     drawTitle:'طلب تعادل', drawAccepted:'الحاسوب وافق على التعادل.',
     drawDeclined:'الحاسوب رفض طلب التعادل.',
@@ -1620,7 +1663,7 @@ const I18N = {
     check:'Check', checkmate:'Checkmate', stalemate:'Draw — stalemate', draw:'Draw',
     fifty:'Draw — fifty moves', gameOver:'Game over',
     youWin:'You win', youLose:'Computer wins', drawResult:'Draw',
-    rematch:'Rematch', toHome:'Home', winTitle:'Victory', loseTitle:'Defeat', endDraw:'Draw', winnerLabel:'Winner',
+    rematch:'Rematch', toHome:'Home', winTitle:'Victory', loseTitle:'Defeat', endDraw:'Draw', winnerLabel:'Winner', vsLabel:'vs', wonWord:'wins',
     byAgreement:'By agreement', byStalemate:'Stalemate',
     gamesTitle:'Game history', gamesEmpty:'No saved games yet. Play your first game.', clearAll:'Clear all', delGame:'Delete game', movesCount:'moves', cleared:'Cleared',
     analyze:'Analyse game', analyzing:'Analysing…', accuracy:'Accuracy', clsBest:'Best', clsGood:'Good', clsInacc:'Inaccuracy', clsMistake:'Mistake', clsBlunder:'Blunder', sfLoading:'Loading engine…', sfName:'Stockfish', clsBook:'Book', clsBrilliant:'Brilliant', backToLog:'Log', bestWas:'Best', you:'You', analysisTitle:'Game analysis', evalTitle:'Evaluation',
@@ -1644,7 +1687,7 @@ const I18N = {
     onWaiting:'Waiting for your friend to join…', onHere:'Your friend is in', onConnecting:'Connecting…', onReconnecting:'Connection lost, reconnecting…', onError:'Could not connect',
     onCancel:'Cancel', onBadCode:'The code is 6 characters', onStart:'Game started', onFriend:'Friend',
     onDrawSent:'Draw offered, waiting for your friend', onDrawAsk:'Your friend offers a draw', onDrawYes:'Accept', onDrawNo:'No',
-    onResigned:'Your friend resigned', onBye:'Your friend left the room', onRematchAsk:'Your friend wants a rematch', onRematchSent:'Rematch requested, waiting for your friend',
+    onResigned:'Your friend resigned', onBye:'Your friend left the room', onRematchAsk:'Your friend wants a rematch', onRematchSent:'Rematch requested, waiting for your friend', onRematchWaiting:'Waiting for your friend to accept',
     resignTitle:'Resign?', resignBody:'The game will be recorded as a loss.',
     drawTitle:'Draw offer', drawAccepted:'The computer accepted the draw.',
     drawDeclined:'The computer declined the draw.',
@@ -1810,6 +1853,66 @@ const SoundSystem = (function () {
     o.connect(g); g.connect(c.destination);
     o.start(t0); o.stop(t0 + dur + 0.03);
   }
+  /* --- the win / lose themes: generated here, no audio files ------------
+     Both are built from the same three primitives: a bell (a fundamental
+     plus inharmonic partials with a long decay), a dark tone (a filtered
+     triangle that closes down as it fades) and one echo bus shared by the
+     whole phrase so the notes sit in the same room. */
+  function echoBus(c, time, feedback, wet, cut) {
+    const input = c.createGain();
+    const dl = c.createDelay(1.2);
+    const fb = c.createGain();
+    const lp = c.createBiquadFilter();
+    const wetG = c.createGain();
+    dl.delayTime.value = time;
+    fb.gain.value = feedback;
+    lp.type = 'lowpass';
+    lp.frequency.value = cut || 2400;
+    wetG.gain.value = wet;
+    input.connect(c.destination);
+    input.connect(dl);
+    dl.connect(lp); lp.connect(fb); fb.connect(dl);
+    lp.connect(wetG); wetG.connect(c.destination);
+    return input;
+  }
+  function bellTo(dest, freq, dur, gain, delay) {
+    const c = audioCtx();
+    if (!c || !dest) return;
+    const t0 = c.currentTime + (delay || 0);
+    const parts = [[1, 1], [2.01, 0.42], [3.02, 0.17], [4.08, 0.08]];
+    parts.forEach(function (p) {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq * p[0], t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime((gain || 0.08) * p[1], t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * (1 - 0.14 * (p[0] - 1)));
+      o.connect(g); g.connect(dest);
+      o.start(t0);
+      o.stop(t0 + dur + 0.05);
+    });
+  }
+  function toneTo(dest, freq, dur, type, gain, delay, cut) {
+    const c = audioCtx();
+    if (!c || !dest) return;
+    const t0 = c.currentTime + (delay || 0);
+    const o = c.createOscillator();
+    const g = c.createGain();
+    const f = c.createBiquadFilter();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t0);
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(cut || 900, t0);
+    f.frequency.exponentialRampToValueAtTime(Math.max(160, (cut || 900) * 0.42), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.07, t0 + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f); f.connect(g); g.connect(dest);
+    o.start(t0);
+    o.stop(t0 + dur + 0.05);
+  }
+
   function synth(event) {
     if (!enabled) return;
     if (event.indexOf('capture') === 0) { blip(150, 0.09, 'triangle', 0.11); blip(90, 0.12, 'sine', 0.09, 0.01); return; }
@@ -1818,8 +1921,37 @@ const SoundSystem = (function () {
     if (event === 'promotion') { blip(520, 0.09, 'sine', 0.08); blip(700, 0.11, 'sine', 0.07, 0.09); return; }
     if (event === 'check') { blip(660, 0.1, 'square', 0.06); blip(880, 0.1, 'square', 0.05, 0.1); return; }
     if (event === 'checkmate') { blip(330, 0.16, 'sawtooth', 0.07); blip(247, 0.2, 'sawtooth', 0.06, 0.14); return; }
-    if (event === 'win') { blip(523, 0.12, 'sine', 0.09); blip(659, 0.12, 'sine', 0.09, 0.12); blip(784, 0.18, 'sine', 0.09, 0.24); return; }
-    if (event === 'lose') { blip(392, 0.14, 'sine', 0.08); blip(311, 0.18, 'sine', 0.08, 0.14); return; }
+    if (event === 'win') {
+      const c = audioCtx();
+      if (!c) return;
+      const bus = echoBus(c, 0.22, 0.32, 0.22, 2800);
+      /* the arpeggio climbs: C5 E5 G5 C6 */
+      [523.25, 659.25, 783.99, 1046.50].forEach(function (f, i) {
+        bellTo(bus, f, 0.62, 0.085, i * 0.135);
+      });
+      /* the chord lands under it and holds */
+      [261.63, 329.63, 392.00, 523.25].forEach(function (f) {
+        toneTo(bus, f, 1.45, 'sine', 0.045, 0.44, 1800);
+      });
+      /* two sparks on top */
+      bellTo(bus, 1567.98, 0.50, 0.050, 0.62);
+      bellTo(bus, 2093.00, 0.45, 0.038, 0.76);
+      return;
+    }
+    if (event === 'lose') {
+      const c = audioCtx();
+      if (!c) return;
+      const bus = echoBus(c, 0.30, 0.38, 0.28, 1200);
+      /* it falls: A3 F3 D3 A2, each one heavier than the last */
+      [[220.00, 0], [174.61, 0.34], [146.83, 0.70], [110.00, 1.06]].forEach(function (p) {
+        toneTo(bus, p[0], 0.95, 'triangle', 0.075, p[1], 900);
+      });
+      /* a low drone underneath holds the floor */
+      toneTo(bus, 73.42, 2.00, 'sine', 0.050, 0.06, 400);
+      /* one distant bell, a memory of the win */
+      bellTo(bus, 329.63, 0.50, 0.035, 0.18);
+      return;
+    }
     if (event === 'draw') { blip(440, 0.12, 'sine', 0.07); blip(440, 0.14, 'sine', 0.07, 0.16); return; }
     if (event === 'lowtime') { blip(880, 0.07, 'square', 0.05); return; }
   }
@@ -1840,9 +1972,12 @@ const SoundSystem = (function () {
 
   function fire(event) {
     if (!enabled) return;
+    /* win/lose are generated here so the two endings sound designed, not borrowed */
+    if (event === 'win' || event === 'lose') { synth(event); return; }
     if (!play(event)) synth(event);
   }
   function preview(event) {
+    if (event === 'win' || event === 'lose') { synth(event); return; }
     if (!play(event)) synth(event);
   }
 
@@ -2514,8 +2649,12 @@ if (typeof globalThis !== 'undefined') globalThis.RealtimeChannel = RealtimeChan
    The server owns the match. This module only:
      · sends intents (create / join / move / resign / draw / rematch)
      · receives the authoritative snapshot and hands it to the app
-     · keeps a fresh snapshot on hand through Supabase Realtime (when the
-       project has it) and a timed refresh as the always-available path
+     · keeps a fresh snapshot on hand three ways, cheapest first:
+         1. Supabase Realtime as a doorbell (a row change wakes us)
+         2. a direct read of the match row over REST (~200ms, no function)
+         3. the match function's `state` action as the fallback
+       Realtime and REST are read-only paths to the same row the function
+       writes, so a missed event or a dropped read costs nothing.
      · remembers which match this device was in so a refresh can resume
 
    It never decides legality, never stores a board of its own and never
@@ -2526,15 +2665,21 @@ const Match = (function () {
   'use strict';
 
   const POINTER_KEY = 'cc_match_v1';
-  const POLL_FAST = 1200;       // waiting for the opponent's move
-  const POLL_SLOW = 4000;       // idle / opponent's turn long ago
+  /* 450ms while the opponent's move is the thing we are waiting for:
+     the read itself costs ~200ms, so a move lands in well under a second
+     instead of the two seconds the old 1200ms poll cost. */
+  const POLL_FAST = 450;
+  const POLL_IDLE = 1500;       // my turn: only resign / draw / rematch arrive
+  const POLL_SLOW = 4000;       // finished, nothing pending
   const POLL_HIDDEN = 15000;    // tab in the background
+
+  const ROW_FIELDS = 'id,room_code,white_id,black_id,white_name,black_name,clock_min,status,seq,turn,fen,moves_uci,clocks,turn_started_at,draw_offer_by,rematch_offer_by,result,reason,ended_at';
 
   let cfg = { fnUrl: '', key: '', realtimeUrl: '' };
   let snapshot = null;          // last authoritative snapshot
   let listeners = [];
   let timer = null;
-  let busy = false;
+  let queue = Promise.resolve();
   let lastSeq = -1;
   let lastStatus = '';
   let errors = 0;
@@ -2565,16 +2710,28 @@ const Match = (function () {
     return cfg.fnUrl;
   }
 
+  /* the project root: REST lives next to /functions/v1/match */
+  function restBase() {
+    const u = String(cfg.fnUrl || '');
+    return u.replace(/\/functions\/v1\/.*$/, '').replace(/\/+$/, '');
+  }
+  function token() {
+    try { return (typeof Cloud !== 'undefined' && Cloud.token) ? Cloud.token() : ''; } catch (e) { return ''; }
+  }
+  function apiKey() {
+    try { return (typeof Cloud !== 'undefined' && Cloud.key) ? Cloud.key() : cfg.key; } catch (e) { return cfg.key; }
+  }
+
   async function call(action, body) {
     const url = resolveEndpoint();
     if (!url) throw new Error('no_backend');
-    const tok = (typeof Cloud !== 'undefined' && Cloud.token) ? Cloud.token() : '';
+    const tok = token();
     if (!tok) throw new Error('no_session');
     const res = await fetch(url, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        apikey: (typeof Cloud !== 'undefined' && Cloud.key) ? Cloud.key() : '',
+        apikey: apiKey(),
         authorization: 'Bearer ' + tok
       },
       body: JSON.stringify(Object.assign({ action: action }, body || {}))
@@ -2591,15 +2748,58 @@ const Match = (function () {
   }
   function setPointer(p) {
     try {
-      if (p) localStorage.setItem(POINTER_KEY, JSON.stringify(p));
+      const now = p ? JSON.stringify(p) : '';
+      if ((localStorage.getItem(POINTER_KEY) || '') === now) return;
+      if (p) localStorage.setItem(POINTER_KEY, now);
       else localStorage.removeItem(POINTER_KEY);
     } catch (e) {}
+  }
+
+  /* a match row read straight from the database, in the shape the app
+     already consumes from the function */
+  function snapOf(row) {
+    if (!row) return null;
+    const moves = Array.isArray(row.moves_uci) ? row.moves_uci.slice() : [];
+    let claim = { threefold: false, fifty: false };
+    if (row.status === 'active' && typeof MatchCore !== 'undefined') {
+      try {
+        const r = MatchCore.replay(moves);
+        if (r && r.verdict && r.verdict.claim) claim = r.verdict.claim;
+      } catch (e) {}
+    }
+    let me = null;
+    try { me = (typeof Cloud !== 'undefined' && Cloud.uid) ? Cloud.uid() : null; } catch (e) { me = null; }
+    return {
+      id: row.id,
+      you: me ? (row.white_id === me ? 'w' : (row.black_id === me ? 'b' : null)) : null,
+      code: row.room_code,
+      white: row.white_id,
+      black: row.black_id,
+      white_name: row.white_name || '',
+      black_name: row.black_name || '',
+      clock_min: row.clock_min,
+      status: row.status,
+      seq: row.seq,
+      turn: row.turn,
+      fen: row.fen,
+      moves: moves,
+      clocks: row.clocks || { w: 0, b: 0 },
+      turn_started_at: row.turn_started_at || null,
+      draw_offer_by: row.draw_offer_by || null,
+      rematch_offer_by: row.rematch_offer_by || null,
+      result: row.result || null,
+      reason: row.reason || null,
+      ended_at: row.ended_at || null,
+      claim: claim,
+      can_claim: !!(row.status === 'active' && (claim.threefold || claim.fifty))
+    };
   }
 
   /* hand a fresh snapshot to the app once */
   function accept(match) {
     if (!match) return null;
-    const changed = !snapshot || match.seq !== snapshot.seq || match.status !== snapshot.status ||
+    const changed = !snapshot || match.id !== snapshot.id || match.seq !== snapshot.seq ||
+      match.status !== snapshot.status ||
       match.draw_offer_by !== snapshot.draw_offer_by || match.rematch_offer_by !== snapshot.rematch_offer_by ||
       (match.black !== snapshot.black) || (match.white !== snapshot.white);
     snapshot = match;
@@ -2626,7 +2826,7 @@ const Match = (function () {
     if (!out.ok) throw new Error(out.code || 'create_failed');
     accept(out.match);
     emit({ type: 'room', code: out.code, match: out.match });
-    startPolling();
+    startPolling(); startRealtime();
     return out;
   }
 
@@ -2635,8 +2835,33 @@ const Match = (function () {
     if (!out.ok) throw new Error(out.code || 'join_failed');
     accept(out.match);
     emit({ type: 'room', code: out.match.code, match: out.match, rejoin: !!out.rejoin });
-    startPolling();
+    startPolling(); startRealtime();
     return out;
+  }
+
+  /* a test build points the actions at another server; the fast read path
+     only makes sense against the project itself */
+  function usingOverride() {
+    try { return resolveEndpoint() !== cfg.fnUrl; } catch (e) { return true; }
+  }
+
+  /* the cheap path: read the match row over REST (~200ms, one round trip) */
+  async function pull() {
+    if (usingOverride()) return null;
+    const p = pointer();
+    if (!p || !p.id) return null;
+    const base = restBase();
+    if (!base) return null;
+    const res = await fetch(base + '/rest/v1/matches?id=eq.' + encodeURIComponent(p.id) +
+      '&select=' + ROW_FIELDS, {
+      headers: { apikey: apiKey(), authorization: 'Bearer ' + (token() || apiKey()) }
+    });
+    if (!res.ok) throw new Error('pull_' + res.status);
+    const rows = await res.json();
+    /* an empty answer is not proof the match is gone (RLS, a cold cache);
+       let the function decide that, it is the one that owns the rule */
+    if (!Array.isArray(rows) || !rows.length) throw new Error('pull_empty');
+    return accept(snapOf(rows[0]));
   }
 
   async function sync() {
@@ -2645,14 +2870,35 @@ const Match = (function () {
     const out = await call('state', { matchId: p.id });
     if (!out.ok) { if (out.code === 'not_found' || out.code === 'not_player') setPointer(null); return null; }
     accept(out.match);
-    startPolling();
+    startPolling(); startRealtime();
     return out.match;
   }
 
-  async function submit(uci, clocks) {
+  /* a rematch creates a NEW match row in the same room. The player who
+     accepted already holds it; the player who offered finds it here. */
+  async function findRematch() {
+    if (usingOverride()) return null;
+    const p = pointer();
+    if (!p || !p.id || !snapshot || snapshot.status !== 'finished') return null;
+    const base = restBase();
+    if (!base) return null;
+    const url = base + '/rest/v1/matches?room_code=eq.' + encodeURIComponent(p.code || snapshot.code) +
+      '&status=eq.active&id=neq.' + encodeURIComponent(p.id) + '&select=' + ROW_FIELDS +
+      '&order=created_at.desc&limit=1';
+    const res = await fetch(url, { headers: { apikey: apiKey(), authorization: 'Bearer ' + (token() || apiKey()) } });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const m = snapOf(rows[0]);
+    lastSeq = -1;
+    accept(m);
+    startRealtime();
+    return m;
+  }
+
+  /* ---------- the move ---------- */
+  async function doSubmit(uci, clocks) {
     if (!snapshot) return { ok: false, code: 'no_match' };
-    if (busy) return { ok: false, code: 'busy' };
-    busy = true;
     const moveId = 'mv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     const seq = snapshot.seq;
     try {
@@ -2668,9 +2914,16 @@ const Match = (function () {
     } catch (e) {
       emit({ type: 'error', code: String(e.message || e) });
       return { ok: false, code: 'network' };
-    } finally {
-      busy = false;
     }
+  }
+
+  /* moves go out one at a time and in order: a premove that fires while
+     the previous request is still in flight must not be dropped */
+  function submit(uci, clocks) {
+    const p = queue.then(function () { return doSubmit(uci, clocks); },
+      function () { return doSubmit(uci, clocks); });
+    queue = p.catch(function () {});
+    return p;
   }
 
   async function simple(action, extra) {
@@ -2710,16 +2963,24 @@ const Match = (function () {
   function pollDelay() {
     if (typeof document !== 'undefined' && document.hidden) return POLL_HIDDEN;
     if (!snapshot) return POLL_SLOW;
-    if (snapshot.status === 'waiting') return POLL_FAST;
-    if (snapshot.status === 'active' && snapshot.you && snapshot.turn !== snapshot.you) return POLL_FAST;
-    if (snapshot.status === 'active') return POLL_SLOW;
+    /* with the doorbell joined the poll is only a safety net, so it can be
+       lazy; without it the poll IS the delivery path */
+    const bell = !!(rt && rt.isJoined && rt.isJoined());
+    if (snapshot.status === 'waiting') return bell ? POLL_IDLE : POLL_FAST;
+    if (snapshot.status === 'active') {
+      if (snapshot.turn === snapshot.you) return POLL_IDLE;
+      return bell ? POLL_IDLE : POLL_FAST;
+    }
     return POLL_SLOW;
   }
 
   async function tick() {
     if (!pointer()) { stopPolling(); return; }
     try {
-      await sync();
+      let got = null;
+      try { got = await pull(); } catch (e) { got = null; }
+      if (!got) await sync();                       // REST path unavailable → the function
+      if (snapshot && snapshot.status === 'finished' && snapshot.rematch_offer_by) await findRematch();
       errors = 0;
     } catch (e) {
       errors++;
@@ -2736,41 +2997,47 @@ const Match = (function () {
   function startPolling() { if (timer === null) schedule(); }
   function stopPolling() { stopTimer(); }
 
-  /* Realtime is a doorbell: any change on our match row means "fetch the
-     snapshot now". The snapshot stays the only truth, so a missed or
-     duplicated event costs nothing. */
+  /* Realtime is a doorbell: any change on our match row means "read the row
+     now". The snapshot stays the only truth, so a missed or duplicated
+     event costs nothing. */
   function startRealtime() {
     if (!cfg.realtimeUrl || typeof RealtimeChannel === 'undefined') return;
+    if (usingOverride()) return;
     if (rt) return;
     const p = pointer();
     if (!p || !p.id) return;
+    const tok = token();
+    if (!tok) return;
     try {
       rt = RealtimeChannel.open({
         url: cfg.realtimeUrl,
-        apikey: cfg.key,
+        apikey: apiKey(),
+        token: tok,
         table: 'matches',
         filter: 'id=eq.' + p.id,
-        onEvent: function () { sync().catch(function () {}); },
+        onEvent: function () { pull().catch(function () {}); },
         onState: function (st) {
           if (st === 'error' || st === 'closed') { rt = null; rtTries++; }
         }
       });
     } catch (e) { rt = null; }
   }
+  function stopRealtime() { if (rt) { try { rt.close(); } catch (e) {} rt = null; } }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) { sync().catch(function () {}); schedule(); }
+      if (!document.hidden) { pull().catch(function () { sync().catch(function () {}); }); schedule(); }
     });
   }
 
   return {
     configure: configure, ready: ready, resolveEndpoint: resolveEndpoint,
-    on: on, create: create, join: join, sync: sync, submit: submit,
+    on: on, create: create, join: join, sync: sync, pull: pull, submit: submit,
     resign: resign, offerDraw: offerDraw, acceptDraw: acceptDraw, declineDraw: declineDraw,
-    claimDraw: claimDraw, rematch: rematch, leave: leave,
+    claimDraw: claimDraw, rematch: rematch, leave: leave, findRematch: findRematch,
     current: current, colorOf: colorOf, pointer: pointer, setPointer: setPointer,
-    startPolling: startPolling, stopPolling: stopPolling, startRealtime: startRealtime
+    startPolling: startPolling, stopPolling: stopPolling,
+    startRealtime: startRealtime, stopRealtime: stopRealtime
   };
 })();
 
@@ -3125,6 +3392,7 @@ const Cloud = (function () {
   let builtFlipped = null;
   let lastCheckKey = '';
   let aiToken = 0;
+  let pieceNodes = [];   // { el, sq, ch } — the pieces on the board layer
   function buildBoard() {
     const board = $('board');
     board.innerHTML = '';
@@ -3146,6 +3414,11 @@ const Cloud = (function () {
     fOrder.forEach(function (c) { const s = document.createElement('span'); s.textContent = files[c]; gf.appendChild(s); });
     rOrder.forEach(function (v) { const s = document.createElement('span'); s.textContent = String(v); gr.appendChild(s); });
     wrap.appendChild(gf); wrap.appendChild(gr);
+    const layer = document.createElement('div');
+    layer.className = 'pcs';
+    layer.id = 'pcs';
+    board.appendChild(layer);
+    pieceNodes = [];
     builtFlipped = S.flipped;
   }
 
@@ -3166,33 +3439,8 @@ const Cloud = (function () {
       const el = cells[k];
       const i = Number(el.dataset.sq);
       el.classList.toggle('lm', i === lmFrom || i === lmTo);
-      el.querySelectorAll('.pc').forEach(function (n) { n.remove(); });
-      if (S.ghost && S.ghost.sq === i) {
-        const g = document.createElement('div');
-        g.className = 'pc ghost';
-        g.innerHTML = pieceMarkup(S.ghost.type, S.ghost.color);
-        el.appendChild(g);
-        setTimeout(function () { if (g.parentNode) g.remove(); }, 240);
-      }
-      const p = pos.board[i];
-      if (!p) continue;
-      const color = p === p.toUpperCase() ? 'w' : 'b';
-      const d = document.createElement('div');
-      d.className = 'pc';
-      d.dataset.sq = i;
-      d.innerHTML = pieceMarkup(p.toLowerCase(), color);
-      if (S.anim && S.anim.to === i) {
-        const a = viewPos(S.anim.from), b = viewPos(i);
-        d.classList.add('moving');
-        d.style.transform = 'translate(' + ((a.c - b.c) * cs) + 'px,' + ((a.r - b.r) * cs) + 'px)';
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () { d.style.transform = 'translate(0,0)'; });
-        });
-        d.addEventListener('transitionend', function () { d.classList.remove('moving'); }, { once: true });
-        setTimeout(function () { d.classList.remove('moving'); }, 420);
-      }
-      el.appendChild(d);
     }
+    renderPieces(pos);
     S.anim = null; S.ghost = null;
     drawOverlay(pos);
     renderPlayers();
@@ -3200,6 +3448,90 @@ const Cloud = (function () {
     renderHistory();
     renderToolbar();
     renderReviewBar();
+  }
+
+  /* ---- pieces: their own layer, so a move glides instead of jumping ----
+     A piece keeps its element while it moves; only the transform changes,
+     and CSS animates it. Everything else (capture, undo, review, resync)
+     falls out of the same matching. */
+  function pct(n) { return (n * 100) + '%'; }
+
+  function placeNode(n) {
+    const v = viewPos(n.sq);
+    n.el.dataset.sq = n.sq;
+    n.el.style.transform = 'translate(' + pct(v.c) + ',' + pct(v.r) + ')';
+  }
+
+  function newNode(ch, sq) {
+    const el = document.createElement('div');
+    el.className = 'pc';
+    const color = ch === ch.toUpperCase() ? 'w' : 'b';
+    el.innerHTML = pieceMarkup(ch.toLowerCase(), color);
+    const n = { el: el, sq: sq, ch: ch, dying: false };
+    el._node = n;
+    placeNode(n);
+    const layer = $('pcs');
+    if (layer) layer.appendChild(el);
+    return n;
+  }
+
+  function killNode(n) {
+    n.dying = true;
+    const el = n.el;
+    if (!el || !el.parentNode) return;
+    el.classList.add('ghost');
+    setTimeout(function () { if (n.dying && el.parentNode) el.remove(); }, 260);
+  }
+
+  function reviveNode(n) {
+    if (!n.dying) return;
+    n.dying = false;
+    if (n.el) n.el.classList.remove('ghost');
+  }
+
+  function renderPieces(pos) {
+    if (!$('pcs')) return;
+    const taken = {};
+    const free = [];
+    pieceNodes.forEach(function (n) {
+      if (n.dying) { free.push(n); return; }
+      if (pos.board[n.sq] === n.ch && !taken[n.sq]) taken[n.sq] = n;
+      else free.push(n);
+    });
+    const need = [];
+    for (let i = 0; i < 64; i++) if (pos.board[i] && !taken[i]) need.push(i);
+    need.forEach(function (sq) {
+      const ch = pos.board[sq];
+      let best = -1, bestD = 1e9;
+      for (let k = 0; k < free.length; k++) {
+        const n = free[k];
+        if (n.ch !== ch) continue;
+        const d = Math.abs((n.sq % 8) - (sq % 8)) + Math.abs(Math.floor(n.sq / 8) - Math.floor(sq / 8));
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      if (best >= 0) {
+        const n = free.splice(best, 1)[0];
+        reviveNode(n);
+        n.sq = sq;
+        placeNode(n);
+        taken[sq] = n;
+      } else {
+        taken[sq] = newNode(ch, sq);
+      }
+    });
+    free.forEach(function (n) { killNode(n); });
+    pieceNodes = [];
+    for (const k in taken) pieceNodes.push(taken[k]);
+  }
+
+  /* the other player's name, from the match the server handed us */
+  function opponentName() {
+    const m = (typeof Match !== 'undefined') ? Match.current() : null;
+    if (!m) return '';
+    let u = null;
+    try { u = Cloud.uid(); } catch (e) { u = null; }
+    const nm = (m.white === u) ? m.black_name : m.white_name;
+    return String(nm || '').trim();
   }
 
   function uciSq(uci) {
@@ -3411,7 +3743,9 @@ const Cloud = (function () {
     if (S.endReason === 'leave') return S.result === 'win' ? t('byLeave') : t('onBye');
     if (S.endReason === 'time') return S.result === 'win' ? t('winByTime') : t('loseByTime');
     if (S.result === 'draw') return reasonText() || (S.endReason === 'stalemate' ? t('stalemate') : t('drawResult'));
-    return S.result === 'win' ? t('youWin') : t('youLose');
+    if (S.result === 'win') return t('youWin');
+    if (S.net) return (opponentName() || t('onFriend')) + ' ' + t('wonWord');
+    return t('youLose');
   }
 
   /* ---------------- SAN ---------------- */
@@ -3638,8 +3972,10 @@ const Cloud = (function () {
   function moveUci(m) { return sqName(m.from) + sqName(m.to) + (m.promotion || ''); }
 
   function applyMove(move, byAI, remote) {
-    /* online: the server decides. Send the move and wait for the snapshot. */
-    if (S.net && S.net.playing && !remote && !S.net.replay) { Online.submitMove(move); return; }
+    /* online: the board moves at once and the server confirms it in the
+       background. A rejected move comes back through onSync and the board
+       is rebuilt from the server's own copy. */
+    const optimistic = !!(S.net && S.net.playing && !remote && !S.net.replay);
     const before = S.state;
     const san = toSAN(move, before);
     S.state = E.applyMove(before, move);
@@ -3662,6 +3998,11 @@ const Cloud = (function () {
     render();
     if (S.net && S.net.playing) S.net.moves.push(moveUci(move));
     if (st.over && !(S.net && S.net.playing)) { finishGame(st); return; }
+    if (optimistic) {
+      Online.submitMove(move);
+      if (S.premove && S.state.turn === S.playerColor) { runPremove(); return; }
+      return;
+    }
     if (S.net && S.net.playing) {
       if (S.premove && S.state.turn === S.playerColor) { runPremove(); return; }
       return;
@@ -4906,11 +5247,100 @@ const Cloud = (function () {
 
   let endTimer = null;
 
-  function hideEnd() {
-    clearTimeout(endTimer);
+  const CROWN_SVG = '<svg viewBox="0 0 64 64" class="crown" aria-hidden="true">' +
+    '<defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#F5C453"/><stop offset="1" stop-color="#B97E1C"/>' +
+    '</linearGradient></defs>' +
+    '<path d="M8 44 L4 15 L20 28 L32 7 L44 28 L60 15 L56 44 Z" fill="url(#crG)" stroke="#8A5B12" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<rect x="8" y="46" width="48" height="9" rx="3" fill="url(#crG)" stroke="#8A5B12" stroke-width="1.6"/>' +
+    '<circle cx="32" cy="7" r="4" fill="#FFF6D6" stroke="#8A5B12" stroke-width="1.3"/>' +
+    '<circle cx="4" cy="15" r="3" fill="#FFF6D6" stroke="#8A5B12" stroke-width="1.2"/>' +
+    '<circle cx="60" cy="15" r="3" fill="#FFF6D6" stroke="#8A5B12" stroke-width="1.2"/>' +
+    '</svg>';
+
+  const HEART_SVG = '<svg viewBox="0 0 64 64" class="heart" aria-hidden="true">' +
+    '<defs><linearGradient id="hrG" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#FF9DAE"/><stop offset=".55" stop-color="#E0576B"/><stop offset="1" stop-color="#8E1E2F"/>' +
+    '</linearGradient></defs>' +
+    '<path d="M32 56C32 56 6 40.5 6 24.5C6 15.4 13.4 8 22.5 8C27.6 8 30.9 10.6 32 12.4C33.1 10.6 36.4 8 41.5 8C50.6 8 58 15.4 58 24.5C58 40.5 32 56 32 56Z" ' +
+    'fill="url(#hrG)" stroke="#7E2438" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M20 20C17 22 15.5 25 16 28" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  /* the winner's confetti: a short burst on its own canvas, nothing kept
+     once it falls */
+  let confettiRaf = null;
+  function stopConfetti() {
+    if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
+    const cv = $('endConfetti');
+    if (cv && cv.getContext) { try { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); } catch (e) {} }
+  }
+  function runConfetti() {
     const es = $('endScreen');
     if (!es) return;
-    es.classList.remove('show', 'mate', 'card');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let cv = $('endConfetti');
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.id = 'endConfetti';
+      cv.className = 'end-confetti';
+      es.appendChild(cv);
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = es.clientWidth || window.innerWidth;
+    const H = es.clientHeight || window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const colors = ['#F5C453', '#FFF6D6', '#C4B5FD', '#8B5CF6', '#FFFFFF', '#E9B949'];
+    const parts = [];
+    for (let i = 0; i < 130; i++) {
+      parts.push({
+        x: W * (0.5 + (Math.random() - 0.5) * 0.72),
+        y: H * (0.34 + Math.random() * 0.1),
+        vx: (Math.random() - 0.5) * 7,
+        vy: -3.6 - Math.random() * 6.6,
+        w: 4 + Math.random() * 5, h: 3 + Math.random() * 6,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.32,
+        c: colors[(Math.random() * colors.length) | 0]
+      });
+    }
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+    const t0 = performance.now();
+    let last = t0;
+    function frame(now) {
+      const dt = Math.min(2.4, (now - last) / 16.67) || 1;
+      last = now;
+      g.clearRect(0, 0, W, H);
+      let alive = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.vy += 0.24 * dt;
+        p.vx *= 0.995;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.y > H + 40) continue;
+        alive++;
+        g.save();
+        g.translate(p.x, p.y);
+        g.rotate(p.rot);
+        g.fillStyle = p.c;
+        g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        g.restore();
+      }
+      if (alive > 0 && now - t0 < 5200) confettiRaf = requestAnimationFrame(frame);
+      else { g.clearRect(0, 0, W, H); confettiRaf = null; }
+    }
+    confettiRaf = requestAnimationFrame(frame);
+  }
+
+  function hideEnd() {
+    clearTimeout(endTimer);
+    stopConfetti();
+    const es = $('endScreen');
+    if (!es) return;
+    es.classList.remove('show', 'mate', 'card', 'winner', 'loser', 'draw');
     es.setAttribute('aria-hidden', 'true');
   }
 
@@ -4923,34 +5353,46 @@ const Cloud = (function () {
     const draw = S.result === 'draw';
     const win = S.result === 'win';
     const topColor = S.playerColor === 'w' ? 'b' : 'w';
-    const winnerColor = draw ? null : (win ? S.playerColor : topColor);
-    const winnerName = draw ? '' : (win ? (S.profile.name || t('you')) : (S.net ? t('onFriend') : t('computer')));
+    const opp = S.net ? (opponentName() || t('onFriend')) : t('computer');
 
-    $('endBadge').innerHTML = winnerColor ? pieceMarkup('k', winnerColor) : '';
+    es.classList.remove('card', 'mate', 'winner', 'loser', 'draw');
+    es.classList.add(draw ? 'draw' : (win ? 'winner' : 'loser'));
+
+    /* two different endings: a crown for the winner, a heart for the loser */
+    $('endBadge').innerHTML = draw ? '' : (win ? CROWN_SVG : HEART_SVG);
+
     const title = $('endTitle');
     title.className = 'end-title' + (draw ? '' : (win ? ' win' : ' lose'));
     title.textContent = draw ? t('endDraw') : (win ? t('winTitle') : t('loseTitle'));
     $('endSub').textContent = reasonText() || endText();
-    $('endWinner').textContent = (!win && !draw && winnerColor) ? (t('winnerLabel') + ': ' + winnerName) : '';
+
+    let wline = '';
+    if (!draw) {
+      if (win) wline = S.net ? (t('vsLabel') + ': ' + opp) : '';
+      else wline = t('winnerLabel') + ': ' + (S.net ? opp : t('computer'));
+    }
+    $('endWinner').textContent = wline;
+
     $('endRematch').textContent = t('rematch');
     $('endNew').textContent = t('newGame');
     $('endHome').textContent = t('toHome');
     $('mateWord').textContent = t('checkmate');
 
-    es.classList.remove('card', 'mate');
-    if (mate) {
+    /* the gold slam belongs to the winner only */
+    if (mate && win) {
       const w = $('mateWord');
       w.style.animation = 'none'; void w.offsetWidth; w.style.animation = '';
       es.classList.add('mate');
     }
     es.classList.add('show');
     es.setAttribute('aria-hidden', 'false');
+    if (win && !draw) runConfetti(); else stopConfetti();
 
     clearTimeout(endTimer);
     endTimer = setTimeout(function () {
       es.classList.remove('mate');
       es.classList.add('card');
-    }, mate ? 1500 : 180);
+    }, (mate && win) ? 1500 : 180);
   }
 
   function showResign() {
@@ -5858,15 +6300,14 @@ const Cloud = (function () {
       dragMoved = true;
       const r = $('board').getBoundingClientRect();
       const c = r.width / 8;
-      const v = viewPos(dragFrom);
       const x = ev.clientX - r.left, y = ev.clientY - r.top;
-      dragEl.style.transform = 'translate(' + (x - (v.c + 0.5) * c) + 'px,' + (y - (v.r + 0.5) * c) + 'px)';
+      dragEl.style.transform = 'translate(' + (x - c / 2) + 'px,' + (y - c / 2) + 'px)';
     });
     function endDrag(ev) {
       if (!dragEl) return;
       const from = dragFrom;
       dragEl.classList.remove('drag');
-      dragEl.style.transform = '';
+      if (dragEl._node) placeNode(dragEl._node); else dragEl.style.transform = '';
       dragEl = null; dragFrom = -1;
       const i = pointToSq(ev.clientX, ev.clientY);
       if (!dragMoved) return;
@@ -5874,7 +6315,7 @@ const Cloud = (function () {
       tryMove(from, i);
     }
     board.addEventListener('pointerup', endDrag);
-    board.addEventListener('pointercancel', function () { if (dragEl) { dragEl.classList.remove('drag'); dragEl.style.transform = ''; dragEl = null; dragFrom = -1; render(); } });
+    board.addEventListener('pointercancel', function () { if (dragEl) { dragEl.classList.remove('drag'); if (dragEl._node) placeNode(dragEl._node); else dragEl.style.transform = ''; dragEl = null; dragFrom = -1; render(); } });
   }
 
 
@@ -5983,7 +6424,7 @@ const Cloud = (function () {
      snapshots into the board the player sees. Nothing here decides what is
      legal, and nothing here is trusted by the server. */
   const Online = (function () {
-    let code = null, roomRoot = null, subscribed = false;
+    let code = null, roomRoot = null, subscribed = false, rmAskKey = '';
 
     function backendOk() { return typeof Match !== 'undefined' && Match.ready(); }
     function isSigned() { try { return !!(Cloud && Cloud.signedIn && Cloud.signedIn()); } catch (e) { return false; } }
@@ -6097,14 +6538,14 @@ const Cloud = (function () {
       leave(true);
       const out = await Match.create({ color: col, clockMin: cm, name: myName() });
       code = out.code;
-      S.net = { code: code, playing: false, moves: [], seq: 0 };
+      S.net = { code: code, id: (out.match && out.match.id) || null, playing: false, moves: [], seq: 0 };
       showRoom();
     }
     async function join(c) {
       leave(true);
       const out = await Match.join(c, { name: myName() });
       code = (out.match && out.match.code) || c;
-      S.net = { code: code, playing: false, moves: [], seq: 0 };
+      S.net = { code: code, id: (out.match && out.match.id) || null, playing: false, moves: [], seq: 0 };
       if (out.match && out.match.status === 'active') beginFromServer(out.match);
       else showRoom();
     }
@@ -6146,9 +6587,9 @@ const Cloud = (function () {
       if ($('modalRoot')) closeModal();
       roomRoot = null;
       code = m.code;
-      S.net = { code: m.code, playing: true, moves: (m.moves || []).slice(), seq: m.seq, replay: true };
+      S.net = { code: m.code, id: m.id, playing: true, moves: (m.moves || []).slice(), seq: m.seq, replay: true };
       newGame({ color: col, diff: S.diff, clockMin: m.clock_min });
-      S.net = { code: m.code, playing: true, moves: [], seq: 0, replay: true };
+      S.net = { code: m.code, id: m.id, playing: true, moves: [], seq: 0, replay: true };
       for (let i = 0; i < (m.moves || []).length; i++) {
         const mv = uciToMove(S.state, m.moves[i]);
         if (mv) applyMove(mv, false, true);
@@ -6232,15 +6673,17 @@ const Cloud = (function () {
       code = m.code;
       if (m.status === 'waiting') { paint(); if (!roomRoot && !S.net.playing) showRoom(); return; }
       if (m.status === 'active') {
-        if (!S.net || !S.net.playing) { beginFromServer(m); return; }
+        if (!S.net || !S.net.playing || (S.net.id && S.net.id !== m.id)) { beginFromServer(m); return; }
         if (m.seq !== S.net.seq) { applyServerMoves(m); }
         if (m.draw_offer_by && m.draw_offer_by !== me()) { askDraw(); }
         return;
       }
       if (m.status === 'finished') {
         if (!S.net) return;
+        if (S.net.id && S.net.id !== m.id) { beginFromServer(m); return; }
         if (m.seq !== S.net.seq) applyServerMoves(m);
         if (!S.over) endFromServer(m);
+        if (m.rematch_offer_by && m.rematch_offer_by !== me()) askRematch();
         return;
       }
       if (m.status === 'abandoned') { if (S.net) { toast(t('onBye')); leave(true); } }
@@ -6270,14 +6713,9 @@ const Cloud = (function () {
     function submitMove(move) {
       if (!S.net || !S.net.playing) return false;
       const uci = moveUci(move);
-      S.thinking = true;
-      renderToolbar();
       Match.submit(uci, { w: Math.round(S.clock.w), b: Math.round(S.clock.b) }).then(function (res) {
-        S.thinking = false;
-        if (res && res.ok) { if (res.match) onSync(res.match); }
-        else if (res && res.match) { onSync(res.match); }
-        else { render(); }
-        renderToolbar();
+        if (res && res.match) onSync(res.match);
+        else if (res && res.code === 'network') toast(t('onReconnecting'));
       });
       return true;
     }
@@ -6321,11 +6759,15 @@ const Cloud = (function () {
       if (!S.net) return;
       Match.rematch().then(function (res) {
         if (res && res.match && res.match.status === 'active') { beginFromServer(res.match); return; }
-        if (res && res.ok) toast(t('onRematchSent'));
+        if (res && res.ok) { toast(t('onRematchSent')); const b = $('endRematch'); if (b) b.textContent = t('onRematchWaiting'); }
       });
     }
     function askRematch() {
+      const m = snap();
+      const key = (m ? m.id : '') + ':' + (m ? m.rematch_offer_by : '');
+      if (rmAskKey === key) return;
       if (document.getElementById('yesRm')) return;
+      rmAskKey = key;
       const body = '<div style="font-size:13px;color:var(--muted);line-height:1.7">' + t('onRematchAsk') + '</div>';
       const foot = '<button class="btn ghost" data-close="1" type="button">' + t('onDrawNo') + '</button>' +
                    '<button class="btn primary" id="yesRm" type="button">' + t('onDrawYes') + '</button>';
