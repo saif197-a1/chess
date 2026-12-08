@@ -3651,13 +3651,41 @@ const Cloud = (function () {
   }
 
   /* the other player's name, from the match the server handed us */
+  /* the opponent's display name: the name the match row carries, and if the
+     row has none (an older row, or a player who never set a username) their
+     profile, then their id. Never a bare "your friend". */
+  const oppNames = {};
+  function oppId() {
+    const m = (typeof Match !== 'undefined') ? Match.current() : null;
+    if (!m) return null;
+    let u = null;
+    try { u = Cloud.uid(); } catch (e) { u = null; }
+    if (!u) return null;
+    return (m.white === u) ? m.black : (m.black === u ? m.white : null);
+  }
+  function idTag(id) { return id ? '#' + String(id).slice(0, 6) : ''; }
   function opponentName() {
     const m = (typeof Match !== 'undefined') ? Match.current() : null;
     if (!m) return '';
     let u = null;
     try { u = Cloud.uid(); } catch (e) { u = null; }
     const nm = (m.white === u) ? m.black_name : m.white_name;
-    return String(nm || '').trim();
+    const raw = String(nm || '').trim();
+    if (raw) return raw;
+    const id = oppId();
+    if (!id) return '';
+    if (oppNames[id] === undefined) {
+      oppNames[id] = '';
+      try {
+        Cloud.profilesByIds([id]).then(function (ps) {
+          const p = (ps || [])[0];
+          oppNames[id] = String((p && (p.username || p.public_id)) || idTag(id));
+          try { render(); } catch (e) {}
+        }).catch(function () { oppNames[id] = idTag(id); });
+      } catch (e) { oppNames[id] = idTag(id); }
+      return idTag(id);
+    }
+    return oppNames[id] || idTag(id);
   }
 
   function uciSq(uci) {
@@ -3774,7 +3802,7 @@ const Cloud = (function () {
     $('avBottom').className = 'avatar ' + bottomColor + ' av-user';
     $('avBottom').innerHTML = avatarInner();
     $('avBottom').title = S.profile.name || t('you');
-    $('nameTop').textContent = S.net ? t('onFriend') : t('computer');
+    $('nameTop').textContent = S.net ? (opponentName() || t('onFriend')) : t('computer');
     $('nameBottom').textContent = S.profile.name || t('you');
 
     const adv = materialAdvantage();
@@ -6689,7 +6717,7 @@ const Cloud = (function () {
       if (!m || !u) return S.playerColor;
       return m.white === u ? 'w' : (m.black === u ? 'b' : S.playerColor);
     }
-    function myName() { return String(S.profile.name || '').slice(0, 24); }
+    function myName() { return String(S.profile.name || S.profile.pid || '').slice(0, 24); }
 
     function statusLine() {
       const m = snap();
