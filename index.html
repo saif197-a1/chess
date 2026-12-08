@@ -5824,7 +5824,7 @@ const Cloud = (function () {
     let sent = true;
     try {
       await Cloud.challengeSend({
-        toId: toId, name: S.profile.name || '', matchId: matchId, code: code, color: col, clockMin: cm
+        toId: toId, name: S.profile.name || S.profile.pid || '', matchId: matchId, code: code, color: col, clockMin: cm
       });
     } catch (e) { sent = false; }
     toast(sent ? t('frChalSent') : t('frChalFail'));
