@@ -1,7 +1,7 @@
-/* build dfc9095fe8fd7914c8c0b9ea0016395f */
-const CACHE = 'legend-chess-dfc9095fe8fd7914c8c0b9ea0016395f';
+/* build 0ddb9d235456185bad3df61254d6113e */
+const CACHE = 'legend-chess-0ddb9d235456185bad3df61254d6113e';
 /* theme.ogg is the background music, ~531 KB: precached so it plays offline too */
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png', 'theme.ogg'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png', 'theme.ogg', 'intro-poster.jpg'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -23,6 +23,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  /* the intro video streams with range requests: leave it to the browser */
+  if (/\.mp4$/i.test(url.pathname)) return;
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
   if (isDoc) {
     /* network first: a fresh upload is picked up at once; the cache is the offline fallback */

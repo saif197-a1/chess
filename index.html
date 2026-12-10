@@ -14,25 +14,31 @@
 var Themes = (function () {
   var LIST = [
     { id: 'night',    ar: 'ليل الأسطورة', en: 'Legend Night', g: '#08010F', a: '#D4A73A', l: '#E3DEF6', d: '#6C5CA6', meta: '#0A0014' },
-    { id: 'marble',   ar: 'الرخام',       en: 'Marble',       g: '#F4F1EA', a: '#8A6A2F', l: '#EFE9DC', d: '#4B5A4C', meta: '#F4F1EA' },
-    { id: 'tiraz',    ar: 'الطراز',       en: 'Tiraz',        g: '#EDE7DA', a: '#B23A2E', l: '#F5EFE1', d: '#14213D', meta: '#EDE7DA' },
-    { id: 'shubra',   ar: 'الأركيد',        en: 'Arcade',        g: '#050A10', a: '#00E5FF', l: '#D9F6FF', d: '#123A4D', meta: '#050A10' },
-    { id: 'qafila',   ar: 'القافلة',      en: 'Caravan',      g: '#221812', a: '#C4643B', l: '#E8D5B5', d: '#7A4B33', meta: '#221812' },
+    { id: 'marble', hidden: true,   ar: 'الرخام',       en: 'Marble',       g: '#F4F1EA', a: '#8A6A2F', l: '#EFE9DC', d: '#4B5A4C', meta: '#F4F1EA' },
+    { id: 'tiraz', hidden: true,    ar: 'الطراز',       en: 'Tiraz',        g: '#EDE7DA', a: '#B23A2E', l: '#F5EFE1', d: '#14213D', meta: '#EDE7DA' },
+    { id: 'shubra', hidden: true,   ar: 'الأركيد',        en: 'Arcade',        g: '#050A10', a: '#00E5FF', l: '#D9F6FF', d: '#123A4D', meta: '#050A10' },
+    { id: 'qafila', hidden: true,   ar: 'القافلة',      en: 'Caravan',      g: '#221812', a: '#C4643B', l: '#E8D5B5', d: '#7A4B33', meta: '#221812' },
     { id: 'makhtuta', ar: 'المخطوطة',     en: 'Manuscript',   g: '#EDE3CE', a: '#B08A2E', l: '#F6EEDC', d: '#B49B72', meta: '#EDE3CE' }
   ];
   var DEV = 'cc_theme', cur = 'night', acct = null, listeners = [];
   function find(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
+  /* the themes offered in settings right now; the hidden ones stay in LIST
+     and in themes.css so a later update can bring them back */
+  function visible() { return LIST.filter(function (t) { return !t.hidden; }); }
+  function isOn(id) { var t = find(id); return !!(t && !t.hidden); }
   function rd(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function wr(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function paint(id) {
-    var t = find(id) || LIST[0]; cur = t.id;
+    var t = find(id);
+    if (!t || t.hidden) t = visible()[0] || LIST[0];
+    cur = t.id;
     var de = document.documentElement;
     if (cur === 'night') de.removeAttribute('data-theme'); else de.setAttribute('data-theme', cur);
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.meta);
     listeners.forEach(function (f) { try { f(cur); } catch (e) {} });
   }
   function set(id) {
-    if (!find(id)) return;
+    if (!isOn(id)) return;
     paint(id); wr(DEV, id);
     if (acct) wr(DEV + ':' + acct, id);
   }
@@ -42,11 +48,12 @@ var Themes = (function () {
     if (uid === acct) return;
     acct = uid;
     var own = uid ? rd(DEV + ':' + uid) : null;
-    if (own && find(own)) { paint(own); wr(DEV, own); }
+    if (own && isOn(own)) { paint(own); wr(DEV, own); }
     else if (uid) wr(DEV + ':' + uid, cur);
   }
-  var saved = rd(DEV); if (saved && find(saved)) paint(saved);
-  return { list: LIST, get: function () { return cur; }, set: set, sync: sync, find: find,
+  var saved = rd(DEV);
+  if (saved) { paint(saved); if (!isOn(saved)) wr(DEV, cur); }  // a hidden saved theme falls back to the default
+  return { list: LIST, visible: visible, get: function () { return cur; }, set: set, sync: sync, find: find,
            onChange: function (f) { listeners.push(f); } };
 })();
 
@@ -663,9 +670,7 @@ body{font-family:var(--font);font-weight:500}
 .home-hero::before{content:'';position:absolute;top:-6%;left:50%;transform:translateX(-50%);
   width:74%;aspect-ratio:1/1;border-radius:50%;pointer-events:none;z-index:-1;
   background:radial-gradient(circle,rgb(var(--k-8b5cf6) / .34),rgb(var(--k-6a00f4) / .10) 55%,transparent 72%)}
-.appver{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px;
   font-size:11px;color:var(--muted);opacity:.75}
-.appver-logo{width:18px;height:18px;border-radius:20.5%;object-fit:contain;opacity:.9}
 @media (max-height:700px){ .home-logo{width:min(44vw,158px)} #homeView{gap:16px} }
 
 /* ---------- home buttons: smaller + icons ---------- */
@@ -1812,7 +1817,7 @@ textarea.tin,.tarea{height:auto;padding:var(--s3)}
 .pe-links{border-radius:var(--r-m)}
 .pe-links .arch-row{padding:0 var(--s3)}
 .pv-grid .ach,.ach{border-radius:var(--r-m)}
-.tlbl,.gut,.adv,.histCount,.hcount,.appver,.appver span,.fr-empty,.pe-lab,.pv-tlbl{font-size:var(--f-xs)}
+.tlbl,.gut,.adv,.histCount,.hcount,.fr-empty,.pe-lab,.pv-tlbl{font-size:var(--f-xs)}
 .gut span,.gut i,.gut b{font-size:var(--f-xs)}
 .pv-sec,.pv-sec span,.flag,.pfval,.field-sub,.acct-mail,.endSub,.end-sub,#endSub,#pfGamesVal,#pfFriendsVal,#pfAcctVal{font-size:var(--f-s)}
 .pe-links .field-sub{font-size:var(--f-s)}
@@ -2163,6 +2168,187 @@ html[data-theme="makhtuta"] .cstat{color:#4A3D28}
 
 /* a dialog with no body (title + buttons only) must not keep an empty padded row */
 .sheet-body:empty{display:none}
+
+/* the computer's picture in the chat: a chess piece, never a face */
+.cmsg .cav{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:rgb(var(--k-ffffff) / .06);border:1px solid rgb(var(--k-ffffff) / .14);align-self:flex-end;
+  margin-inline-end:var(--s2);opacity:.9}
+.cmsg .cav svg{width:14px;height:14px;display:block}
+
+/* his rule: the home buttons take 65% of the screen width, centred, not the full width */
+#homeView .home-actions{width:65vw;max-width:100%;margin-inline:auto}
+
+/* ===== 05:58 round ===== */
+/* opening name shows inside the game, next to whose turn it is */
+.statusline .opchip{display:inline-block;margin-inline-start:7px;padding:1px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;line-height:1.7;color:var(--gold);
+  background:rgb(var(--k-ffffff) / .06);border:1px solid var(--gold-dim);white-space:nowrap}
+/* the king's sentence is gone, so the numbers are the whole bubble */
+.king-bubble .king-chips:first-child{margin-top:0}
+/* «مباراة جديدة» carries the same fill as the primary «حلّل المباراة» button,
+   in every theme, with no halo or glow. Same tokens as .ebtn.primary, kept in
+   its own grid cell so the approved 2x2 end layout does not change. */
+.end-btns #endNew{background:linear-gradient(180deg,var(--c-8b5cf6),var(--c-6d3be0));
+  border-color:rgb(var(--k-a878ff) / .6);color:var(--c-ffffff);box-shadow:none}
+html[data-theme="shubra"] .end-btns #endNew{color:#050A10}
+
+/* ===== end-screen badge follows the theme accent ===== */
+/* The big circle above «خسارة/فوز» used to be a fixed maroon/purple tint in every
+   theme, so it looked foreign in the light and cyan themes. It now takes the
+   theme's own accent for the ring, the background tint and the halo, over the
+   same gradient the small avatar beside the stats uses (so the piece inside stays
+   readable). One rule covers win, loss and draw. */
+.end-badge,
+.endscreen.winner .end-badge,
+.endscreen.loser .end-badge,
+.endscreen.draw .end-badge{
+  background:radial-gradient(circle at 50% 34%,var(--purple-glow),transparent 72%),
+             linear-gradient(160deg,var(--c-efe9fa),var(--c-cfc4e6));
+  border-color:var(--purple-l);
+  color:var(--c-2a1b45);
+  box-shadow:0 0 24px -6px var(--purple-glow)}
+
+/* only two themes are offered right now, so let them fill the row evenly
+   (a future 6-theme grid keeps the original three columns) */
+.theme-grid:has(> .theme-chip:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+
+/* المخطوطة: the end card sits flat on the paper, outlined in the theme brown
+   instead of the purple/pink stroke and the floating shadow */
+html[data-theme="makhtuta"] .end-card,
+html[data-theme="makhtuta"] .endscreen.winner .end-card,
+html[data-theme="makhtuta"] .endscreen.loser .end-card,
+html[data-theme="makhtuta"] .endscreen.draw .end-card{
+  border-color:var(--purple-l);box-shadow:none}
+
+/* ===== theme chips: a real mini-board preview with a gold rim and a gold king ===== */
+.theme-chip{height:auto;min-height:84px;padding:11px 8px 9px;gap:8px;border-radius:var(--r-l);
+  background:
+    radial-gradient(120% 78% at 50% -12%,rgb(var(--k-ffffff) / .1),rgb(var(--k-ffffff) / 0) 62%),
+    linear-gradient(180deg,rgb(var(--k-ffffff) / .05),rgb(var(--k-000000) / .2))}
+.theme-chip.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 12px 24px -16px var(--gold)}
+.theme-sw{position:relative;display:block;width:42px;height:42px;border-radius:11px;overflow:hidden;
+  background:
+    linear-gradient(140deg,rgb(var(--k-ffffff) / .34),rgb(var(--k-ffffff) / 0) 46%),
+    repeating-conic-gradient(var(--tl) 0% 25%,var(--td) 0% 50%) 0 0 / 42px 42px;
+  border:1.5px solid var(--ta);
+  box-shadow:inset 0 0 0 1px rgb(var(--k-000000) / .3),inset 0 0 14px rgb(var(--k-000000) / .38),
+             0 8px 16px -10px rgb(var(--k-000000) / .85)}
+.theme-sw i{display:none}
+.theme-sw b{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 32% 26%,#FFF6D2,var(--ta) 56%,#7A5A12 100%);
+  border:1px solid rgb(var(--k-000000) / .4);
+  box-shadow:0 1px 3px rgb(var(--k-000000) / .55),inset 0 1px 1px rgb(var(--k-ffffff) / .7)}
+.theme-k{position:absolute;inset:0;display:grid;place-items:center;color:var(--ta)}
+.theme-k svg{width:62%;height:62%;filter:drop-shadow(0 1px 2px rgb(var(--k-000000) / .6))}
+.theme-nm{font-weight:600;letter-spacing:.01em}
+
+/* ===== new game flow: time line, start, types, then side/difficulty ===== */
+.ng-time{width:100%;display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;margin-bottom:12px;
+  border-radius:var(--r-l);border:1px solid var(--gold-dim);cursor:pointer;font:inherit;color:var(--text);
+  background:radial-gradient(130% 150% at 100% 0%,rgb(var(--k-ffffff) / .09),rgb(var(--k-ffffff) / .02) 62%)}
+.ng-time:active{transform:scale(.995)}
+.ng-time-ic{display:flex;color:var(--gold)}
+.ng-time-ic svg{width:20px;height:20px}
+.ng-time-lbl{font-size:var(--f-s);color:var(--muted)}
+.ng-time-val{margin-inline-start:auto;font-weight:800;color:var(--gold);font-size:var(--f-m)}
+.ng-time-chev{color:var(--muted);opacity:.6;font-size:16px;line-height:1}
+.ng-start{width:100%;height:56px;border-radius:var(--r-l);cursor:pointer;
+  border:1px solid rgb(var(--k-a878ff) / .55);
+  background:linear-gradient(180deg,var(--c-8b5cf6),var(--c-6d3be0));color:var(--c-ffffff);
+  font-family:var(--font);font-size:var(--f-l);font-weight:800;
+  box-shadow:0 12px 26px -16px rgb(var(--k-6d3be0) / .9)}
+html[data-theme="shubra"] .ng-start{color:#050A10}
+.ng-start:active{transform:scale(.99)}
+.ng-sec{display:flex;align-items:center;gap:8px;margin:20px 0 9px;font-size:var(--f-s);font-weight:700;color:var(--muted)}
+.ng-sec::before{content:'';width:16px;height:1px;background:var(--gold-dim)}
+.ng-types{display:flex;flex-direction:column;gap:8px}
+.ng-type{display:flex;align-items:center;gap:12px;height:54px;padding:0 14px;border-radius:var(--r-m);
+  border:1px solid var(--line);background:rgb(var(--k-ffffff) / .03);color:var(--text);
+  font:inherit;cursor:pointer;text-align:start;width:100%}
+.ng-type.on{border-color:var(--gold);background:rgb(var(--k-ffffff) / .07);box-shadow:0 0 0 1px var(--gold)}
+.ng-type-ic{display:flex;color:var(--muted)}
+.ng-type-ic svg{width:19px;height:19px}
+.ng-type.on .ng-type-ic{color:var(--gold)}
+.ng-type-lbl{font-size:var(--f-m);font-weight:600}
+.ng-type-chev{margin-inline-start:auto;color:var(--muted);opacity:.5;font-size:15px;line-height:1}
+.ng-fields .field{margin-top:14px}
+.ng-hint{margin-top:12px;font-size:var(--f-s);color:var(--muted);line-height:1.65}
+/* the time sheet */
+.tg-noclk{width:100%;height:52px;margin-bottom:2px;gap:8px}
+.tg-noclk svg{width:18px;height:18px}
+.tg-cat{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:var(--f-s);font-weight:700;color:var(--muted)}
+.tg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tg-pill{height:46px;border-radius:var(--r-m);border:1px solid var(--line);
+  background:rgb(var(--k-ffffff) / .04);color:var(--text);font-family:var(--font);
+  font-size:var(--f-m);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tg-pill.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent);box-shadow:0 0 0 1px var(--gold);color:var(--gold)}
+.tg-custom{margin-top:4px;padding:12px 12px 6px;border-radius:var(--r-m);
+  border:1px solid var(--line);background:rgb(var(--k-ffffff) / .03)}
+.tg-row{display:flex;align-items:center;justify-content:space-between;font-size:var(--f-s);color:var(--muted);margin:2px 0 8px}
+.tg-row-val{font-weight:800;color:var(--gold)}
+.tg-custom .slider{width:100%;margin-bottom:10px}
+
+/* quick start, the last-setup line and the two-line type rows */
+.ng-quick{width:100%;height:48px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:var(--r-l);border:1px solid var(--gold-dim);background:rgb(var(--k-ffffff) / .04);
+  color:var(--gold);font-family:var(--font);font-size:var(--f-m);font-weight:700;cursor:pointer}
+.ng-quick svg{width:17px;height:17px}
+.ng-quick:active{transform:scale(.995)}
+.ng-last{margin-top:10px;text-align:center;font-size:var(--f-s);color:var(--muted);line-height:1.6}
+.ng-last b{color:var(--text);font-weight:700}
+.ng-type{height:auto;min-height:54px;padding:9px 14px}
+.ng-type-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ng-type-sub{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3}
+.ng-type.on .ng-type-sub{color:var(--gold)}
+
+/* new-game sheet: tighter rhythm so side and difficulty fit without scrolling */
+.ng-time{padding:0 14px;margin-bottom:10px}
+.ng-time-lbl{margin-inline-end:auto}
+.ng-time-val{margin-inline-start:0;margin-inline-end:8px}
+.ng-time-chev{display:flex;color:var(--muted);opacity:.65}
+.ng-time-chev svg{width:16px;height:16px}
+.ng-start{height:54px}
+.ng-quick{height:44px;margin-top:8px}
+.ng-quick svg{width:16px;height:16px}
+.ng-last{margin-top:9px;font-size:11.5px}
+.ng-sec{margin:16px 0 8px}
+.ng-types{gap:7px}
+.ng-type{min-height:50px;padding:8px 13px}
+.ng-type-ic svg{width:18px;height:18px}
+.ng-type-mark{margin-inline-start:auto;display:flex;color:var(--gold)}
+.ng-type-mark svg{width:18px;height:18px}
+.ng-fields .field{margin-top:10px}
+.tg-grid.four{grid-template-columns:repeat(4,1fr)}
+.tg-pill{padding:0 6px;font-size:13px}
+
+/* ===== piece set picker: four chips, each previewing the white king and black queen ===== */
+.pcset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pcset-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  height:auto;min-height:70px;padding:8px 4px;border-radius:var(--r-m);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgb(var(--k-ffffff) / .05),rgb(var(--k-000000) / .18));cursor:pointer}
+.pcset-chip.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.pcset-prev{display:flex;align-items:stretch;justify-content:center;border-radius:8px;overflow:hidden;
+  border:1px solid var(--line);height:34px}
+.pcset-prev i{display:grid;place-items:center;width:26px}
+.pcset-prev .pl{background:var(--sq-light)}
+.pcset-prev .pd{background:var(--wood)}
+.pcset-prev svg{width:23px;height:23px;filter:drop-shadow(0 1px 1px rgb(var(--k-000000) / .35))}
+.pcset-nm{font-size:11px;color:var(--muted);font-weight:600}
+.pcset-chip.on .pcset-nm{color:var(--gold)}
+
+/* ---- opening video (plays once per session, above the boot splash) ---- */
+.intro{position:fixed;inset:0;z-index:3200;background:#07020E;overflow:hidden;
+  transition:opacity .55s ease,visibility .55s ease}
+.intro[hidden]{display:none}
+.intro.out{opacity:0;visibility:hidden}
+.intro-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent;display:block;
+  opacity:0;transition:opacity .45s ease}
+.intro.on .intro-v{opacity:1}
+.intro-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:1;transition:opacity .45s ease}
+.intro.on .intro-poster{opacity:0}
+.intro::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(120% 85% at 50% 44%,rgb(var(--k-4a2096) / .55) 0%,rgb(var(--k-100322) / .96) 56%,#08010F 100%)}
 /* ===== STAGE 2 THEMES (generated by gen_themes.py from themes_spec.py; do not edit by hand) ===== */
 svg[viewBox="0 0 45 45"] [fill="#F6F3FF" i],svg[viewBox="0 0 45 45"] [style*="fill:#F6F3FF" i]{fill:var(--pw-f,#F6F3FF)!important}
 svg[viewBox="0 0 45 45"] [stroke="#4A3A85" i],svg[viewBox="0 0 45 45"] [style*="stroke:#4A3A85" i]{stroke:var(--pw-s,#4A3A85)!important}
@@ -3233,6 +3419,55 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <meta name="twitter:image" content="https://saif197-a1.github.io/chess/og.png">
 </head>
 <body>
+<div class="intro" id="intro">
+  <img class="intro-poster" id="introPoster" src="intro-poster.jpg" alt="">
+  <video class="intro-v" id="introV" src="intro.mp4" muted autoplay playsinline webkit-playsinline
+         preload="auto" disablepictureinpicture aria-hidden="true"></video>
+</div>
+<script>
+/* Opening video. Plays once per session, before the home screen, with no controls.
+   iOS Safari and mobile Chrome refuse autoplay with sound, so it tries sound first
+   and falls back to silent on its own. The poster is the video's own first frame,
+   so nothing flashes between the poster and the first painted frame. */
+(function () {
+  var el = document.getElementById('intro');
+  if (!el) return;
+  var v = document.getElementById('introV');
+  var KEY = 'cc_intro_v1';
+  var closed = false;
+  function seen() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function done() {
+    if (closed) return;
+    closed = true;
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    el.classList.add('out');
+    try { v.pause(); } catch (e) {}
+    setTimeout(function () {
+      try { v.removeAttribute('src'); v.load(); } catch (e) {}
+      el.setAttribute('hidden', '');
+    }, 600);
+  }
+  /* no file, no session left, or offline: never block the app on the intro */
+  if (!v || seen() || navigator.onLine === false) { el.setAttribute('hidden', ''); return; }
+  /* the session flag goes down at the start, so a reload mid-video never replays it */
+  try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+  function silent() { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(done); }
+  function loud() {
+    v.muted = false;
+    var p = v.play();
+    if (p && p.catch) p.catch(silent);   /* refused: carry on silent, no controls */
+  }
+  function firstFrame() { el.classList.add('on'); }
+  v.addEventListener('playing', firstFrame);
+  v.addEventListener('loadeddata', firstFrame);
+  v.addEventListener('ended', done);
+  v.addEventListener('error', done);
+  /* the poster is the first frame, so a slow connection shows the video's own
+     image at once; if nothing can play at all, the app opens after 9s */
+  setTimeout(function () { if (!el.classList.contains('on')) done(); }, 9000);
+  loud();
+})();
+</script>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="sp-bg"></div>
   <div class="sp-pieces" id="spPieces"></div>
@@ -3374,12 +3609,10 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
     <div class="chat-head">
       <button class="chat-back" id="chatBack" type="button"></button>
       <span class="chat-ttl" id="chatTtl"></span>
-      <span class="cstat" id="chatStat"></span>
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="chat-tray">
       <button class="cemo-t" id="chatEmoT" type="button" aria-label="emoji">🙂</button>
-      <div class="chat-chips" id="chatChips"></div>
     </div>
     <div class="chat-emoji" id="chatEmoji" hidden></div>
     <div class="chat-composer">
@@ -3402,7 +3635,6 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
     <div class="king" id="kingRow" hidden>
       <div class="king-av avatar w" id="kingAv" role="img"></div>
       <div class="king-bubble">
-        <p class="king-line" id="kingLine"></p>
         <div class="king-chips" id="kingChips"></div>
       </div>
     </div>
@@ -3829,7 +4061,13 @@ if (typeof globalThis !== 'undefined' && !globalThis.Chess) globalThis.Chess = A
 /* Chess pieces: Colin M. L. Burnett set (CC BY-SA 3.0), recoloured to the app palette. */
 const PIECE_RAW = {"w": {"k": "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#4A3A85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"> <path stroke-linejoin=\"miter\" d=\"M22.5 11.63V6M20 8h5\"/> <path fill=\"#F6F3FF\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\"/> <path fill=\"#F6F3FF\" d=\"M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7\"/> <path d=\"M12.5 30c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0\"/> </g>", "q": "<g style=\"fill:#F6F3FF;stroke:#4A3A85;stroke-width:1.5;stroke-linejoin:round\"> <path d=\"M 9,26 C 17.5,24.5 30,24.5 36,26 L 38.5,13.5 L 31,25 L 30.7,10.9 L 25.5,24.5 L 22.5,10 L 19.5,24.5 L 14.3,10.9 L 14,25 L 6.5,13.5 L 9,26 z\"/> <path d=\"M 9,26 C 9,28 10.5,28 11.5,30 C 12.5,31.5 12.5,31 12,33.5 C 10.5,34.5 11,36 11,36 C 9.5,37.5 11,38.5 11,38.5 C 17.5,39.5 27.5,39.5 34,38.5 C 34,38.5 35.5,37.5 34,36 C 34,36 34.5,34.5 33,33.5 C 32.5,31 32.5,31.5 33.5,30 C 34.5,28 36,28 36,26 C 27.5,24.5 17.5,24.5 9,26 z\"/> <path d=\"M 11.5,30 C 15,29 30,29 33.5,30\" style=\"fill:none\"/> <path d=\"M 12,33.5 C 18,32.5 27,32.5 33,33.5\" style=\"fill:none\"/> <circle cx=\"6\" cy=\"12\" r=\"2\" /> <circle cx=\"14\" cy=\"9\" r=\"2\" /> <circle cx=\"22.5\" cy=\"8\" r=\"2\" /> <circle cx=\"31\" cy=\"9\" r=\"2\" /> <circle cx=\"39\" cy=\"12\" r=\"2\" /> </g>", "r": "<g style=\"opacity:1; fill:#F6F3FF; fill-opacity:1; fill-rule:evenodd; stroke:#4A3A85; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\" transform=\"translate(0,0.3)\"> <path d=\"M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14\" style=\"stroke-linecap:butt;\" /> <path d=\"M 34,14 L 31,17 L 14,17 L 11,14\" /> <path d=\"M 31,17 L 31,29.5 L 14,29.5 L 14,17\" style=\"stroke-linecap:butt; stroke-linejoin:miter;\" /> <path d=\"M 31,29.5 L 32.5,32 L 12.5,32 L 14,29.5\" /> <path d=\"M 11,14 L 34,14\" style=\"fill:none; stroke:#4A3A85; stroke-linejoin:miter;\" /> </g>", "b": "<g style=\"opacity:1; fill:none; fill-rule:evenodd; fill-opacity:1; stroke:#4A3A85; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\" transform=\"translate(0,0.6)\"> <g style=\"fill:#F6F3FF; stroke:#4A3A85; stroke-linecap:butt;\"> <path d=\"M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z\"/> <path d=\"M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z\"/> <path d=\"M 25 8 A 2.5 2.5 0 1 1 20,8 A 2.5 2.5 0 1 1 25 8 z\"/> </g> <path d=\"M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18\" style=\"fill:none; stroke:#4A3A85; stroke-linejoin:miter;\"/> </g>", "n": "<g style=\"opacity:1; fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#4A3A85; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\" transform=\"translate(0,0.3)\"> <path d=\"M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18\" style=\"fill:#F6F3FF; stroke:#4A3A85;\" /> <path d=\"M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10\" style=\"fill:#F6F3FF; stroke:#4A3A85;\" /> <path d=\"M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z\" style=\"fill:#4A3A85; stroke:#4A3A85;\" /> <path d=\"M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z\" transform=\"matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)\" style=\"fill:#4A3A85; stroke:#4A3A85;\" /> </g>", "p": "<path d=\"m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z\" style=\"opacity:1; fill:#F6F3FF; fill-opacity:1; fill-rule:nonzero; stroke:#4A3A85; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\"/>"}, "b": {"k": "<g style=\"fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#2B2050; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\"> <path d=\"M 22.5,11.63 L 22.5,6\" style=\"fill:none; stroke:#2B2050; stroke-linejoin:miter;\" id=\"path6570\"/> <path d=\"M 22.5,25 C 22.5,25 27,17.5 25.5,14.5 C 25.5,14.5 24.5,12 22.5,12 C 20.5,12 19.5,14.5 19.5,14.5 C 18,17.5 22.5,25 22.5,25\" style=\"fill:#2B2050;fill-opacity:1; stroke-linecap:butt; stroke-linejoin:miter;\"/> <path d=\"M 12.5,37 C 18,40.5 27,40.5 32.5,37 L 32.5,30 C 32.5,30 41.5,25.5 38.5,19.5 C 34.5,13 25,16 22.5,23.5 L 22.5,27 L 22.5,23.5 C 20,16 10.5,13 6.5,19.5 C 3.5,25.5 12.5,30 12.5,30 L 12.5,37\" style=\"fill:#2B2050; stroke:#2B2050;\"/> <path d=\"M 20,8 L 25,8\" style=\"fill:none; stroke:#2B2050; stroke-linejoin:miter;\"/> <path d=\"M 32,29.5 C 32,29.5 40.5,25.5 38.03,19.85 C 34.15,14 25,18 22.5,24.5 L 22.5,26.6 L 22.5,24.5 C 20,18 10.85,14 6.97,19.85 C 4.5,25.5 13,29.5 13,29.5\" style=\"fill:none; stroke:#B9B0F0;\"/> <path d=\"M 12.5,30 C 18,27 27,27 32.5,30 M 12.5,33.5 C 18,30.5 27,30.5 32.5,33.5 M 12.5,37 C 18,34 27,34 32.5,37\" style=\"fill:none; stroke:#B9B0F0;\"/> </g>", "q": "<g style=\"fill:#2B2050;stroke:#2B2050;stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round\"> <path d=\"M 9,26 C 17.5,24.5 30,24.5 36,26 L 38.5,13.5 L 31,25 L 30.7,10.9 L 25.5,24.5 L 22.5,10 L 19.5,24.5 L 14.3,10.9 L 14,25 L 6.5,13.5 L 9,26 z\" style=\"stroke-linecap:butt;fill:#2B2050\" /> <path d=\"m 9,26 c 0,2 1.5,2 2.5,4 1,1.5 1,1 0.5,3.5 -1.5,1 -1,2.5 -1,2.5 -1.5,1.5 0,2.5 0,2.5 6.5,1 16.5,1 23,0 0,0 1.5,-1 0,-2.5 0,0 0.5,-1.5 -1,-2.5 -0.5,-2.5 -0.5,-2 0.5,-3.5 1,-2 2.5,-2 2.5,-4 -8.5,-1.5 -18.5,-1.5 -27,0 z\" /> <path d=\"M 11.5,30 C 15,29 30,29 33.5,30\" /> <path d=\"m 12,33.5 c 6,-1 15,-1 21,0\" /> <circle cx=\"6\" cy=\"12\" r=\"2\" /> <circle cx=\"14\" cy=\"9\" r=\"2\" /> <circle cx=\"22.5\" cy=\"8\" r=\"2\" /> <circle cx=\"31\" cy=\"9\" r=\"2\" /> <circle cx=\"39\" cy=\"12\" r=\"2\" /> <path d=\"M 11,38.5 A 35,35 1 0 0 34,38.5\" style=\"fill:none; stroke:#2B2050;stroke-linecap:butt;\" /> <g style=\"fill:none; stroke:#B9B0F0;\"> <path d=\"M 11,29 A 35,35 1 0 1 34,29\" /> <path d=\"M 12.5,31.5 L 32.5,31.5\" /> <path d=\"M 11.5,34.5 A 35,35 1 0 0 33.5,34.5\" /> <path d=\"M 10.5,37.5 A 35,35 1 0 0 34.5,37.5\" /> </g> </g>", "r": "<g style=\"opacity:1; fill:#2B2050; fill-opacity:1; fill-rule:evenodd; stroke:#2B2050; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\" transform=\"translate(0,0.3)\"> <path d=\"M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 12.5,32 L 14,29.5 L 31,29.5 L 32.5,32 L 12.5,32 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 14,29.5 L 14,16.5 L 31,16.5 L 31,29.5 L 14,29.5 z \" style=\"stroke-linecap:butt;stroke-linejoin:miter;\" /> <path d=\"M 14,16.5 L 11,14 L 34,14 L 31,16.5 L 14,16.5 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14 L 11,14 z \" style=\"stroke-linecap:butt;\" /> <path d=\"M 12,35.5 L 33,35.5 L 33,35.5\" style=\"fill:none; stroke:#B9B0F0; stroke-width:1; stroke-linejoin:miter;\" /> <path d=\"M 13,31.5 L 32,31.5\" style=\"fill:none; stroke:#B9B0F0; stroke-width:1; stroke-linejoin:miter;\" /> <path d=\"M 14,29.5 L 31,29.5\" style=\"fill:none; stroke:#B9B0F0; stroke-width:1; stroke-linejoin:miter;\" /> <path d=\"M 14,16.5 L 31,16.5\" style=\"fill:none; stroke:#B9B0F0; stroke-width:1; stroke-linejoin:miter;\" /> <path d=\"M 11,14 L 34,14\" style=\"fill:none; stroke:#B9B0F0; stroke-width:1; stroke-linejoin:miter;\" /> </g>", "b": "<g style=\"opacity:1; fill:none; fill-rule:evenodd; fill-opacity:1; stroke:#2B2050; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\" transform=\"translate(0,0.6)\"> <g style=\"fill:#2B2050; stroke:#2B2050; stroke-linecap:butt;\"> <path d=\"M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z\"/> <path d=\"M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z\"/> <path d=\"M 25 8 A 2.5 2.5 0 1 1 20,8 A 2.5 2.5 0 1 1 25 8 z\"/> </g> <path d=\"M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18\" style=\"fill:none; stroke:#B9B0F0; stroke-linejoin:miter;\"/> </g>", "n": "<g style=\"opacity:1; fill:none; fill-opacity:1; fill-rule:evenodd; stroke:#2B2050; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\" transform=\"translate(0,0.3)\"> <path d=\"M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18\" style=\"fill:#2B2050; stroke:#2B2050;\" /> <path d=\"M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10\" style=\"fill:#2B2050; stroke:#2B2050;\" /> <path d=\"M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z\" style=\"fill:#B9B0F0; stroke:#B9B0F0;\" /> <path d=\"M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z\" transform=\"matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)\" style=\"fill:#B9B0F0; stroke:#B9B0F0;\" /> <path d=\"M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z \" style=\"fill:#B9B0F0; stroke:none;\" /> </g>", "p": "<path d=\"m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z\" style=\"opacity:1; fill:#2B2050; fill-opacity:1; fill-rule:nonzero; stroke:#2B2050; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;\"/>"}};
 
-function pieceMarkup(type, color) {
+function pieceMarkup(type, color, setOverride) {
+  /* an extra set, when one is chosen, draws the piece itself */
+  const setId = setOverride || (typeof window !== 'undefined' && window.PIECE_SET_ID) || 'classic';
+  if (setId !== 'classic' && typeof PIECE_SETS !== 'undefined' && PIECE_SETS.svgOf) {
+    const alt = PIECE_SETS.svgOf(setId, type, color);
+    if (alt) return '<svg viewBox="0 0 45 45" aria-hidden="true">' + alt + '</svg>';
+  }
   const isB = color === 'b';
   const set = PIECE_RAW[isB ? 'b' : 'w'] || PIECE_RAW.w;
   let g = set[type] || '';
@@ -3848,8 +4086,396 @@ if (typeof module !== 'undefined') module.exports = { PIECE_RAW, pieceMarkup };
 
 </script>
 <script>
+/* Extra piece sets, drawn here rather than taken from anywhere:
+   flat   — solid geometric silhouettes with a hairline outline
+   bold   — chunky rounded pieces with a heavy dark contour
+   glass  — curved bodies with a gloss gradient and a specular streak
+   Every set is drawn on the same 45x45 grid as the default set, so a piece can
+   be swapped without touching layout. Each set paints its own colours: white
+   pieces carry a dark line and black pieces a light one, so both read on the
+   light and the dark squares of every theme. */
+
+const PIECE_SETS = (function () {
+  const GEO = {
+    /* ---------------- flat: straight lines, geometric ---------------- */
+    flat: {
+      p: [['p', 'M22.5 6.4a5.1 5.1 0 1 1-.02 0z'],
+          ['p', 'M17.4 18.2h10.2l3.9 15.2H13.5z'],
+          ['p', 'M12.6 33.4h19.8a2.3 2.3 0 0 1 2.3 2.3v4.1H10.3v-4.1a2.3 2.3 0 0 1 2.3-2.3z']],
+      r: [['p', 'M10.6 8.4h5.3v3.7h4.2V8.4h5.1v3.7h4.2V8.4h5.3v9.4H10.6z'],
+          ['p', 'M13.2 17.8h18.6l1.3 15.4H11.9z'],
+          ['p', 'M10.8 33.2h23.4a2.2 2.2 0 0 1 2.2 2.2v4.4H8.6v-4.4a2.2 2.2 0 0 1 2.2-2.2z'],
+          ['l', 'M13.6 21.4h17.8'],
+          ['l', 'M13.2 25.6h18.6']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'],
+          ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'],
+          ['c', 11.4, 22.4, 0.9]],
+      b: [['l', 'M22.5 3.2v5.6'],
+          ['l', 'M19.6 6h5.8'],
+          ['p', 'M22.5 7.8 33.4 19.6 32 27.6H13L11.6 19.6Z'],
+          ['l', 'M22.5 11.2l4.8 10'],
+          ['p', 'M14.6 27.6h15.8l1 4.2H13.6z'],
+          ['p', 'M12.9 33.4h19.2a2.3 2.3 0 0 1 2.3 2.3v4.1H10.6v-4.1a2.3 2.3 0 0 1 2.3-2.3z']],
+      q: [['c', 12, 9.4, 1.7], ['c', 22.5, 6.8, 1.7], ['c', 33, 9.4, 1.7],
+          ['p', 'M9.6 26.6 12 11.4l6.5 8.6L22.5 8.2l4 11.8 6.5-8.6 2.4 15.2z'],
+          ['p', 'M9.6 26.6h25.8l-1.2 4.6H10.8z'],
+          ['p', 'M12.4 33.4h20.2a2.3 2.3 0 0 1 2.3 2.3v4.1H10.1v-4.1a2.3 2.3 0 0 1 2.3-2.3z']],
+      k: [['l', 'M22.5 3.8v7.2'], ['l', 'M19.2 6.9h6.6'],
+          ['p', 'M22.5 11.2c4.8 0 8.6 3.6 8.6 8 0 3.1-1.8 5.7-4.2 6.9H18.1c-2.4-1.2-4.2-3.8-4.2-6.9 0-4.4 3.8-8 8.6-8z'],
+          ['p', 'M12.4 26.6h20.2l.9 4.6H11.5z'],
+          ['p', 'M11.2 33.4h22.6a2.3 2.3 0 0 1 2.3 2.3v4.1H8.9v-4.1a2.3 2.3 0 0 1 2.3-2.3z']]
+    },
+
+    /* ---------------- bold: heavy contour, rounded, chunky ---------------- */
+    bold: {
+      p: [['p', 'M22.5 6.2a5.4 5.4 0 1 1-.02 0z'],
+          ['p', 'M16.6 17.6h11.8c1.6 0 2.9 1.2 3.2 2.8l2.4 12.4H11z'],
+          ['p', 'M13.4 33.2h18.2c2.6 0 4.6 2 4.6 4.6v2.6H8.8v-2.6c0-2.6 2-4.6 4.6-4.6z']],
+      r: [['p', 'M11.4 7.8h5.6a1 1 0 0 1 1 1v3.1h2.6V8.8a1 1 0 0 1 1-1h1.8a1 1 0 0 1 1 1v3.1h2.6V8.8a1 1 0 0 1 1-1h5.6a1 1 0 0 1 1 1v9.6a1 1 0 0 1-1 1H11.4a1 1 0 0 1-1-1V8.8a1 1 0 0 1 1-1z'],
+          ['p', 'M13.6 19.6h17.8c1.5 0 2.7 1.2 2.8 2.7l.7 12.1H10.1l.7-12.1c.1-1.5 1.3-2.7 2.8-2.7z'],
+          ['p', 'M12.6 33.2h19.8c2.5 0 4.5 2 4.5 4.5v2.7H8.1v-2.7c0-2.5 2-4.5 4.5-4.5z'],
+          ['l', 'M14.4 23.6h16.2'],
+          ['l', 'M14 27.6h17']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'],
+          ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'],
+          ['l', 'M26.6 8.4c3.6 2 6 5.4 7 9.8'],
+          ['c', 11.4, 22.4, 0.9]],
+      b: [['l', 'M22.5 3.8v5'], ['l', 'M19.5 6.3h6'],
+          ['p', 'M22.5 8.6c7 3.4 10.2 8.2 10.2 13 0 2.2-1.2 4-3 5.2H15.3c-1.8-1.2-3-3-3-5.2 0-4.8 3.2-9.6 10.2-13z'],
+          ['l', 'M22.5 12.4l5 8.4'],
+          ['p', 'M15.4 27.2h14.2c1.4 0 2.6 1.1 2.8 2.5l.4 2.5H12.2l.4-2.5c.2-1.4 1.4-2.5 2.8-2.5z'],
+          ['p', 'M13.6 33.2h17.8c2.5 0 4.5 2 4.5 4.5v2.7H9.1v-2.7c0-2.5 2-4.5 4.5-4.5z']],
+      q: [['c', 11.8, 9.2, 1.9], ['c', 22.5, 6.2, 1.9], ['c', 33.2, 9.2, 1.9],
+          ['p', 'M9.8 26.8 12 11.6c.2-1.1 1.6-1.4 2.3-.6l5.4 7.2 2.1-9.4c.3-1.2 1.9-1.2 2.2 0l2.1 9.4 5.4-7.2c.7-.8 2.1-.5 2.3.6l2.2 15.2z'],
+          ['p', 'M10 26.8h25c1.4 0 2.5 1.1 2.5 2.5v2.3H7.5v-2.3c0-1.4 1.1-2.5 2.5-2.5z'],
+          ['p', 'M13.2 33.2h18.6c2.5 0 4.5 2 4.5 4.5v2.7H8.7v-2.7c0-2.5 2-4.5 4.5-4.5z']],
+      k: [['l', 'M22.5 3.4v7.6'], ['l', 'M18.9 6.8h7.2'],
+          ['p', 'M22.5 10.8c5.1 0 9.1 3.9 9.1 8.6 0 3.3-1.9 6.1-4.5 7.4H17.9c-2.6-1.3-4.5-4.1-4.5-7.4 0-4.7 4-8.6 9.1-8.6z'],
+          ['p', 'M12.2 26.8h20.6c1.4 0 2.5 1.1 2.5 2.5v2.3H9.7v-2.3c0-1.4 1.1-2.5 2.5-2.5z'],
+          ['p', 'M12.4 33.2h20.2c2.5 0 4.5 2 4.5 4.5v2.7H7.9v-2.7c0-2.5 2-4.5 4.5-4.5z']]
+    },
+
+    /* ---------------- glass: curved bodies, gloss ---------------- */
+    glass: {
+      p: [['p', 'M22.5 6.6c3 0 5.4 2.4 5.4 5.4 0 1.7-.8 3.2-2 4.2 2.9 1.6 4.8 4.7 5.6 9.2.3 1.9.5 4 .6 6.2H13.9c.1-2.2.3-4.3.6-6.2.8-4.5 2.7-7.6 5.6-9.2-1.2-1-2-2.5-2-4.2 0-3 2.4-5.4 5.4-5.4z'],
+          ['p', 'M12.4 31.6h20.2c1.9 0 3.4 1.5 3.4 3.4v5.4H9v-5.4c0-1.9 1.5-3.4 3.4-3.4z'],
+          ['l', 'M14.4 24.8c1.6-.7 3.2-1 5-1'],
+          ['l', 'M14.2 34.6h16.6']],
+      r: [['p', 'M11.2 8.2h6.2v4h3.2v-4h3.8v4h3.2v-4h6.2v9.6H11.2z'],
+          ['p', 'M14.6 17.8h15.8c1.2 0 2.2 1 2.3 2.2l1 14.4H11.3l1-14.4c.1-1.2 1.1-2.2 2.3-2.2z'],
+          ['p', 'M11.6 33.6h21.8c1.9 0 3.4 1.5 3.4 3.4v3.4H8.2v-3.4c0-1.9 1.5-3.4 3.4-3.4z'],
+          ['l', 'M15.4 22.4h14.2'], ['l', 'M15 27.4h15'], ['l', 'M14.8 32h15.4']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'],
+          ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'],
+          ['c', 11.4, 22.4, 0.9]],
+      b: [['l', 'M22.5 3.8v5'], ['l', 'M19.6 6.3h5.8'],
+          ['p', 'M22.5 8.4c7.2 3.4 10.4 8.2 10.4 13 0 2.3-1.2 4.1-3 5.3H15.1c-1.8-1.2-3-3-3-5.3 0-4.8 3.2-9.6 10.4-13z'],
+          ['l', 'M22.5 12.2l5 8.6'],
+          ['p', 'M15 27h15c1.8 0 3.2 1.3 3.4 3l.4 3.2H11.2l.4-3.2c.2-1.7 1.6-3 3.4-3z'],
+          ['p', 'M12.6 33.6h19.8c1.9 0 3.4 1.5 3.4 3.4v3.4H9.2v-3.4c0-1.9 1.5-3.4 3.4-3.4z']],
+      q: [['c', 11.6, 8.8, 1.9], ['c', 22.5, 5.8, 1.9], ['c', 33.4, 8.8, 1.9],
+          ['p', 'M9.4 27.2 11.8 11c.2-1.3 1.9-1.7 2.7-.6l5.2 7 2-9.6c.3-1.4 2.3-1.4 2.6 0l2 9.6 5.2-7c.8-1.1 2.5-.7 2.7.6l2.4 16.2z'],
+          ['p', 'M9.6 27.2h25.8c1.7 0 3.1 1.4 3.1 3.1v2.4H6.5v-2.4c0-1.7 1.4-3.1 3.1-3.1z'],
+          ['p', 'M12.2 33.6h20.6c1.9 0 3.4 1.5 3.4 3.4v3.4H8.8v-3.4c0-1.9 1.5-3.4 3.4-3.4z']],
+      k: [['l', 'M22.5 3.2v7.8'], ['l', 'M18.7 6.6h7.6'],
+          ['p', 'M22.5 10.6c5.4 0 9.6 4.1 9.6 9 0 3.4-2 6.4-4.8 7.7H17.7c-2.8-1.3-4.8-4.3-4.8-7.7 0-4.9 4.2-9 9.6-9z'],
+          ['p', 'M11.8 27.2h21.4c1.7 0 3.1 1.4 3.1 3.1v2.4H8.7v-2.4c0-1.7 1.4-3.1 3.1-3.1z'],
+          ['p', 'M12.4 33.6h20.2c1.9 0 3.4 1.5 3.4 3.4v3.4H9v-3.4c0-1.9 1.5-3.4 3.4-3.4z']]
+    },
+
+    /* ---------------- wood: warm carved pieces, soft curves, grain ---------------- */
+    wood: {
+      p: [['p', 'M22.5 6.6a5.4 5.4 0 1 1 0 10.8 5.4 5.4 0 0 1 0-10.8z'],
+          ['p', 'M22.5 16.4c4.1 0 6.5 3.1 6.5 7 0 3.8-2.9 6.6-3.9 10h-5.2c-1-3.4-3.9-6.2-3.9-10 0-3.9 2.4-7 6.5-7z'],
+          ['p', 'M13.6 33.4c0-1.5 1.2-2.6 2.7-2.6h12.4c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H16.6c-1.7 0-3-1.3-3-3z'],
+          ['l', 'M20.4 21.6c-.5 3.2-1.2 5.6-2 8.2']],
+      r: [['p', 'M11.8 8.6c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6v3.2h2.2V8.6c0-.9.7-1.6 1.6-1.6h1.8c.9 0 1.6.7 1.6 1.6v3.2h2.2V8.6c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6v7.6H11.8z'],
+          ['p', 'M15.6 16.2h13.8c0 5.4-1.4 9.6-1.4 14.2H17c0-4.6-1.4-8.8-1.4-14.2z'],
+          ['p', 'M16.2 30.4h12.6c1.4 0 2.5 1.1 2.5 2.5v.5H13.7v-.5c0-1.4 1.1-2.5 2.5-2.5z'],
+          ['p', 'M13.6 33.4c0-1.5 1.2-2.6 2.7-2.6h12.4c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H16.6c-1.7 0-3-1.3-3-3z'],
+          ['l', 'M15.8 23.2c4.4 1.8 8.8 1.8 13.4 0']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'], ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'],
+          ['l', 'M27.2 12.2c2.8 2.6 4.6 6 5.2 9.6'],
+          ['l', 'M17.6 27.4c2.6 1.2 4.6 1.8 6.8 2'],
+          ['c', 11.4, 22.4, 0.9]],
+      b: [['p', 'M22.5 5a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z'],
+          ['p', 'M22.5 7.8c4 3.8 7.2 7.8 7.2 11.8 0 2.9-1.7 5.2-3.9 6.4h-6.6c-2.2-1.2-3.9-3.5-3.9-6.4 0-4 3.2-8 7.2-11.8z'],
+          ['l', 'M22.5 13.4v6.4'],
+          ['p', 'M17.4 25.4h10.2c1.3 0 2.3 1 2.3 2.2s-1 2.2-2.3 2.2H17.4c-1.3 0-2.3-1-2.3-2.2s1-2.2 2.3-2.2z'],
+          ['p', 'M19.6 29.8h5.8c0 1.7.5 2.8 1.1 4.2h-8c.6-1.4 1.1-2.5 1.1-4.2z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z']],
+      q: [['p', 'M11.8 21.4 13.6 11.4c.2-1 1.5-1.3 2.1-.4l4.3 5.6 2-8.4c.3-1.2 2-1.2 2.3 0l2 8.4 4.3-5.6c.6-.9 1.9-.6 2.1.4l1.8 10z'],
+          ['l', 'M11.8 21.4h21.4'],
+          ['c', 13.6, 10.4, 1.6], ['c', 22.5, 6.9, 1.6], ['c', 31.4, 10.4, 1.6],
+          ['p', 'M15.8 21.4c0 4.6-1.4 8.6-2 12h17.4c-.6-3.4-2-7.4-2-12z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z']],
+      k: [['l', 'M22.5 3.4v8.6'], ['l', 'M19.2 6.4h6.6'],
+          ['p', 'M15.4 10.8h14.2c1 0 1.8.8 1.8 1.8v4.2c0 1.6-1.3 2.9-2.9 2.9H16.5c-1.6 0-2.9-1.3-2.9-2.9v-4.2c0-1 .8-1.8 1.8-1.8z'],
+          ['p', 'M17.2 19.7h10.6c0 4.6-1.3 9.1-1.8 13.7H19c-.5-4.6-1.8-9.1-1.8-13.7z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z']]
+    },
+
+    /* ---------------- line: minimal geometric, monoline, no fill ---------------- */
+    line: {
+      p: [['p', 'M22.5 6.8a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2z'],
+          ['p', 'M18.2 17.4h8.6'],
+          ['p', 'M19.4 17.4 21.2 33.4h2.6l1.8-16'],
+          ['p', 'M14.6 33.4h15.8v6.4H14.6z']],
+      r: [['p', 'M12.6 8.4h4.6v2.8h3.6V8.4h3.4v2.8h3.6V8.4h4.6v7.2H12.6z'],
+          ['p', 'M16.4 15.6 18.2 33.4h8.6l1.8-17.8'],
+          ['p', 'M13.4 33.4h18.2v6.4H13.4z']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'], ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'], ['c', 11.4, 22.4, 0.9]],
+      b: [['p', 'M22.5 5.2a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z'],
+          ['p', 'M22.5 9.4 28.4 19.4c1 1.7-.2 3.4-2.2 3.4h-7.4c-2 0-3.2-1.7-2.2-3.4z'],
+          ['p', 'M17.6 23.2h9.8'],
+          ['p', 'M19.2 23.2 17.8 33.4h9.4l-1.4-10.2'],
+          ['p', 'M14.2 33.4h16.6v6.4H14.2z']],
+      q: [['c', 13.4, 10.6, 1.2], ['c', 22.5, 8.2, 1.2], ['c', 31.6, 10.6, 1.2],
+          ['p', 'M11.6 20.4 13.4 10.6 18 16.2 22.5 8.2 27 16.2 31.6 10.6 33.4 20.4z'],
+          ['p', 'M15.4 20.4 13.6 33.4h17.8l-1.8-13'],
+          ['p', 'M12.6 33.4h19.8v6.4H12.6z']],
+      k: [['l', 'M22.5 3.4v7.6'], ['l', 'M19.2 6.6h6.6'],
+          ['p', 'M15.4 11.2h14.2v5.6c0 1.2-1 2-2.2 2H17.6c-1.2 0-2.2-.8-2.2-2z'],
+          ['p', 'M16.8 18.8 15.2 33.4h14.6l-1.6-14.6'],
+          ['p', 'M12.8 33.4h19.4v6.4H12.8z']]
+    },
+
+    /* ---------------- orn: engraved Arabic/Islamic feel, gold edges ---------------- */
+    orn: {
+      p: [['p', 'M22.5 6.8a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'],
+          ['f', 'M17.4 16.4h10.2v2H17.4z'],
+          ['p', 'M22.5 15.6 29.2 24c0 3.4-2.2 6-3.4 9.4h-6.6c-1.2-3.4-3.4-6-3.4-9.4z'],
+          ['f', 'M22.5 20 26.4 24.6c0 2.4-1.1 4.3-1.9 6.2h-4c-.8-1.9-1.9-3.8-1.9-6.2z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z'],
+          ['f', 'M13.8 35.4h17.4v1.7H13.8z']],
+      r: [['p', 'M11.8 8.6c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6v3.2h2.2V8.6c0-.9.7-1.6 1.6-1.6h1.8c.9 0 1.6.7 1.6 1.6v3.2h2.2V8.6c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6v7.6H11.8z'],
+          ['f', 'M12.4 14.4h20v2h-20z'],
+          ['p', 'M15.6 16.2h13.8c0 5.4-1.4 9.6-1.4 14.2H17c0-4.6-1.4-8.8-1.4-14.2z'],
+          ['f', 'M22.5 19.8c2.3 1.9 3.6 3.9 3.6 6v5.2h-7.2v-5.2c0-2.1 1.3-4.1 3.6-6z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z'],
+          ['f', 'M13.8 35.4h17.4v1.7H13.8z']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'], ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'],
+          ['l', 'M27 12.4c2.8 2.7 4.5 6 5 9.6'],
+          ['l', 'M16.8 27.6c2.6 1.2 4.5 1.7 6.6 1.9'],
+          ['c', 11.2, 22.2, 1.1]],
+      b: [['c', 22.5, 5.4, 1.5],
+          ['p', 'M22.5 7.6c4.4 4 7.6 8 7.6 12 0 2.9-1.8 5.2-4 6.4h-7.2c-2.2-1.2-4-3.5-4-6.4 0-4 3.2-8 7.6-12z'],
+          ['f', 'M22.5 12.8c-2.3 2.5-3.8 5-3.8 7.2 0 1.7.9 3.2 2.1 4.1h3.4c1.2-.9 2.1-2.4 2.1-4.1 0-2.2-1.5-4.7-3.8-7.2z'],
+          ['p', 'M17.4 25.4h10.2c1.3 0 2.3 1 2.3 2.2s-1 2.2-2.3 2.2H17.4c-1.3 0-2.3-1-2.3-2.2s1-2.2 2.3-2.2z'],
+          ['f', 'M17.4 26.2h10.2v1.8H17.4z'],
+          ['p', 'M19.6 29.8h5.8c0 1.7.5 2.8 1.1 4.2h-8c.6-1.4 1.1-2.5 1.1-4.2z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z'],
+          ['f', 'M13.8 35.4h17.4v1.7H13.8z']],
+      q: [['c', 13.6, 10.4, 1.6], ['c', 22.5, 6.9, 1.6], ['c', 31.4, 10.4, 1.6],
+          ['p', 'M11.8 21.4 13.6 11.4c.2-1 1.5-1.3 2.1-.4l4.3 5.6 2-8.4c.3-1.2 2-1.2 2.3 0l2 8.4 4.3-5.6c.6-.9 1.9-.6 2.1.4l1.8 10z'],
+          ['f', 'M12.6 20.6h19.8v2H12.6z'],
+          ['p', 'M15.8 21.4c0 4.6-1.4 8.6-2 12h17.4c-.6-3.4-2-7.4-2-12z'],
+          ['f', 'M22.5 23.2 26.3 27.4 22.5 31.8 18.7 27.4z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z'],
+          ['f', 'M13.8 35.4h17.4v1.7H13.8z']],
+      k: [['l', 'M22.5 3.4v8.6'], ['l', 'M19.2 6.4h6.6'],
+          ['p', 'M15.4 10.8h14.2c1 0 1.8.8 1.8 1.8v4.2c0 1.6-1.3 2.9-2.9 2.9H16.5c-1.6 0-2.9-1.3-2.9-2.9v-4.2c0-1 .8-1.8 1.8-1.8z'],
+          ['c', 22.5, 13.9, 1.5],
+          ['p', 'M17.2 19.7h10.6c0 4.6-1.3 9.1-1.8 13.7H19c-.5-4.6-1.8-9.1-1.8-13.7z'],
+          ['f', 'M22.5 21.6 26 25.4 22.5 29.8 19 25.4z'],
+          ['p', 'M12.2 33.4c0-1.5 1.2-2.6 2.7-2.6h15.2c1.5 0 2.7 1.1 2.7 2.6v4.2c0 1.7-1.3 3-3 3H15.2c-1.7 0-3-1.3-3-3z'],
+          ['f', 'M13.8 35.4h17.4v1.7H13.8z']]
+    },
+
+    /* ---------------- cyber: neon hologram, sharp geometry, lit edges ---------------- */
+    cyber: {
+      p: [['p', 'M22.5 6.4 27.4 9.4v6l-4.9 3-4.9-3v-6z'],
+          ['p', 'M18.6 18.4h7.8l1.6 14.6h-11z'],
+          ['p', 'M13.6 33h17.8v6.6H13.6z']],
+      r: [['p', 'M12.4 8h5v3.4h3.2V8h3.8v3.4h3.2V8h5v7.6H12.4z'],
+          ['p', 'M15.6 15.6h13.8l1.2 17.4H14.4z'],
+          ['p', 'M13 33h18.8v6.6H13z']],
+      n: [['p', 'M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18'], ['p', 'M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10'],
+          ['l', 'M27 12.4c2.8 2.7 4.5 6 5 9.6'],
+          ['c', 11.2, 22.4, 0.9]],
+      b: [['c', 22.5, 5.6, 1.5],
+          ['p', 'M22.5 8 29.4 19.4 22.5 26.6 15.6 19.4z'],
+          ['p', 'M16.6 26.6h11.8l1 3.4H15.6z'],
+          ['p', 'M17.2 30h10.6l1.2 3H16z'],
+          ['p', 'M13.6 33h17.8v6.6H13.6z']],
+      q: [['c', 13.4, 10.6, 1.5], ['c', 22.5, 8, 1.5], ['c', 31.6, 10.6, 1.5],
+          ['p', 'M11.6 21 13.4 10.6 18 16.4 22.5 8 27 16.4 31.6 10.6 33.4 21z'],
+          ['p', 'M15.6 21h13.8l1.4 12H14.2z'],
+          ['p', 'M13 33h18.8v6.6H13z']],
+      k: [['l', 'M22.5 3.2v8.4'], ['l', 'M19 6.4h7'],
+          ['p', 'M15.4 11.2h14.2v5.2l-2.4 2.8H17.8l-2.4-2.8z'],
+          ['p', 'M17.2 19.2h10.6l1.2 13.8H16z'],
+          ['p', 'M13 33h18.8v6.6H13z']]
+    }
+  };
+
+  const PAINT = {
+    cyber: {
+      w: { body: 'fill="url(#pgCyberW)" stroke="#3E9E9C" stroke-width="1.6" stroke-linejoin="miter"',
+           line: 'fill="none" stroke="#3E9E9C" stroke-width="1.2" stroke-linecap="round"',
+           dot: 'fill="#2F8482" stroke="none"',
+           hi: 'fill="none" stroke="#FFFFFF" stroke-width="1" opacity=".55"',
+           f2: 'fill="#3E9E9C" stroke="none"' },
+      b: { body: 'fill="url(#pgCyberB)" stroke="#7B6BD6" stroke-width="1.6" stroke-linejoin="miter"',
+           line: 'fill="none" stroke="#9A8CE6" stroke-width="1.2" stroke-linecap="round"',
+           dot: 'fill="#B0A4EE" stroke="none"',
+           hi: 'fill="none" stroke="#CFC7FA" stroke-width="1" opacity=".4"',
+           f2: 'fill="#7B6BD6" stroke="none"' }
+    },
+    orn: {
+      w: { body: 'fill="url(#pgOrnW)" stroke="#A8811F" stroke-width="1.8" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#6E4E12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"',
+           dot: 'fill="#6E4E12" stroke="none"',
+           hi: 'fill="none" stroke="#FFF8E2" stroke-width="1.2"',
+           f2: 'fill="#6E4E12" stroke="none"' },
+      b: { body: 'fill="url(#pgOrnB)" stroke="#D9B44A" stroke-width="1.8" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#EFCF85" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"',
+           dot: 'fill="#EFCF85" stroke="none"',
+           hi: 'fill="none" stroke="#FFE9AE" stroke-width="1.2" opacity=".4"',
+           f2: 'fill="#EFCF85" stroke="none"' }
+    },
+    wood: {
+      w: { body: 'fill="url(#pgWoodW)" stroke="#5A3A21" stroke-width="1.5" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#A9805A" stroke-width=".9" stroke-linecap="round"',
+           dot: 'fill="#4A2F1A" stroke="none"',
+           hi: 'fill="none" stroke="#FFF6E4" stroke-width="1.2" stroke-linecap="round" opacity=".5"' },
+      b: { body: 'fill="url(#pgWoodB)" stroke="#1A110A" stroke-width="1.5" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#A97B4A" stroke-width=".9" stroke-linecap="round"',
+           dot: 'fill="#F0DCBE" stroke="none"',
+           hi: 'fill="none" stroke="#FFD9A8" stroke-width="1.2" stroke-linecap="round" opacity=".35"' }
+    },
+    line: {
+      w: { body: 'fill="none" stroke="#1C1C26" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"',
+           line: 'fill="none" stroke="#1C1C26" stroke-width="1.8" stroke-linecap="round"',
+           dot: 'fill="#1C1C26" stroke="none"',
+           hi: 'fill="none" stroke="#1C1C26" stroke-width="1.8"',
+           halo: 'fill="none" stroke="#F4F4FA" stroke-width="3.9" stroke-linejoin="round" stroke-linecap="round"' },
+      b: { body: 'fill="none" stroke="#F3F3FA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"',
+           line: 'fill="none" stroke="#F3F3FA" stroke-width="1.8" stroke-linecap="round"',
+           dot: 'fill="#F3F3FA" stroke="none"',
+           hi: 'fill="none" stroke="#F3F3FA" stroke-width="1.8"',
+           halo: 'fill="none" stroke="#17171F" stroke-width="3.9" stroke-linejoin="round" stroke-linecap="round"' }
+    },
+    flat: {
+      w: { body: 'fill="#FFFFFF" stroke="#101014" stroke-width="0.9" stroke-linejoin="miter"',
+           line: 'fill="none" stroke="#101014" stroke-width="0.85" stroke-linecap="butt"',
+           dot: 'fill="#15151A" stroke="none"',
+           hi: 'fill="none" stroke="#FFFFFF" stroke-width="1"' },
+      b: { body: 'fill="#12121A" stroke="#12121A" stroke-width="0.9" stroke-linejoin="miter"',
+           line: 'fill="none" stroke="#EDEDF6" stroke-width="0.85" stroke-linecap="butt"',
+           dot: 'fill="#EDEDF6" stroke="none"',
+           hi: 'fill="none" stroke="#17171F" stroke-width="1"' }
+    },
+    bold: {
+      w: { body: 'fill="#FFFFFF" stroke="#0E1015" stroke-width="2.6" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#0E1015" stroke-width="2.2" stroke-linecap="round"',
+           dot: 'fill="#14161B" stroke="none"',
+           hi: 'fill="none" stroke="#FFFFFF" stroke-width="1"' },
+      b: { body: 'fill="#262B35" stroke="#0B0D11" stroke-width="2.6" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#E9EDF6" stroke-width="2.2" stroke-linecap="round"',
+           dot: 'fill="#E9EDF6" stroke="none"',
+           hi: 'fill="none" stroke="#262B35" stroke-width="1"' }
+    },
+    glass: {
+      w: { body: 'fill="url(#pgGlassW)" stroke="#48502F" stroke-width="1.5" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#48502F" stroke-width="1.1" stroke-linecap="round"',
+           dot: 'fill="#48502F" stroke="none"',
+           hi: 'fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".95"' },
+      b: { body: 'fill="url(#pgGlassB)" stroke="#D3DAF0" stroke-width="1.5" stroke-linejoin="round"',
+           line: 'fill="none" stroke="#C9D2EC" stroke-width="1.1" stroke-linecap="round"',
+           dot: 'fill="#C9D2EC" stroke="none"',
+           hi: 'fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity=".45"' }
+    }
+  };
+
+  /* gloss: a specular streak laid over the body of the glass set */
+  const GLOSS = {
+    p: 'M19.6 9.6c2 0 3.4 1.4 3.4 3.2',
+    r: 'M13.4 10.6v6.6', n: 'M25.4 12.4c2.4 1.6 4 4 4.8 7.2',
+    b: 'M19.4 12.6c2.6 1.8 4.2 4.2 4.8 7.2', q: 'M13.4 13.4l1.2 10', k: 'M18.4 14.4c2.6 1.4 4.2 3.4 4.8 6'
+  };
+
+  function svgOf(setId, type, color) {
+    const geo = GEO[setId][type] || [];
+    const P = PAINT[setId][color === 'b' ? 'b' : 'w'];
+    function draw(paint, skipDots) {
+      let o = '';
+      geo.forEach(function (it) {
+        if (it[0] === 'p') o += '<path d="' + it[1] + '" ' + paint.body + '/>';
+        else if (it[0] === 'l') o += '<path d="' + it[1] + '" ' + paint.line + '/>';
+        else if (it[0] === 'f') o += '<path d="' + it[1] + '" ' + (paint.f2 || 'fill="none"') + '/>';
+        else if (it[0] === 'c' && !skipDots) o += '<circle cx="' + it[1] + '" cy="' + it[2] + '" r="' + it[3] + '" ' + paint.dot + '/>';
+      });
+      return o;
+    }
+    /* the monoline set sits on a contrasting halo, so it reads on both square colours */
+    let out = P.halo ? draw({ body: P.halo, line: P.halo, dot: P.halo }, true) + draw(P) : draw(P);
+    if (setId === 'glass' && GLOSS[type]) out += '<path d="' + GLOSS[type] + '" ' + P.hi + '/>';
+    /* bold pieces carry an inner shadow, which is what separates them from flat */
+    if (setId === 'bold') out = '<g filter="url(#pgBoldShadow)">' + out + '</g>';
+    /* cyber pieces glow: the blurred copy of the neon strokes sits under the piece */
+    if (setId === 'cyber') out = '<g filter="url(#pgNeon)">' + out + '</g>';
+    return out;
+  }
+
+  return { ids: ['flat', 'bold', 'glass', 'wood', 'line', 'orn', 'cyber'], svgOf: svgOf };
+})();
+
+/* one gradient pair for the glass set, injected once */
+function pieceSetDefs() {
+  if (document.getElementById('pgDefs')) return;
+  const d = document.createElement('div');
+  d.id = 'pgDefs';
+  d.setAttribute('aria-hidden', 'true');
+  d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML = '<svg width="0" height="0"><defs>' +
+    '<linearGradient id="pgGlassW" x1="0" y1="0" x2="0.35" y2="1">' +
+      '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F4F8EC"/><stop offset="1" stop-color="#D8E2C6"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgGlassB" x1="0" y1="0" x2="0.35" y2="1">' +
+      '<stop offset="0" stop-color="#4A4A56"/><stop offset=".5" stop-color="#22222B"/><stop offset="1" stop-color="#0B0B0F"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgCyberW" x1="0" y1="0" x2=".3" y2="1">' +
+      '<stop offset="0" stop-color="#F4F8FA"/><stop offset=".55" stop-color="#DCE6EA"/><stop offset="1" stop-color="#BFCFD6"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgCyberB" x1="0" y1="0" x2=".3" y2="1">' +
+      '<stop offset="0" stop-color="#2C2745"/><stop offset=".55" stop-color="#1B1729"/><stop offset="1" stop-color="#100D1A"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgOrnW" x1="0" y1="0" x2=".3" y2="1">' +
+      '<stop offset="0" stop-color="#FDF8E9"/><stop offset=".55" stop-color="#EFE1C0"/><stop offset="1" stop-color="#DBC69A"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgOrnB" x1="0" y1="0" x2=".3" y2="1">' +
+      '<stop offset="0" stop-color="#2C2338"/><stop offset=".5" stop-color="#171021"/><stop offset="1" stop-color="#0A0710"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgWoodW" x1="0" y1="0" x2=".35" y2="1">' +
+      '<stop offset="0" stop-color="#F6E8CC"/><stop offset=".5" stop-color="#E3C89F"/><stop offset="1" stop-color="#C49E6C"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="pgWoodB" x1="0" y1="0" x2=".35" y2="1">' +
+      '<stop offset="0" stop-color="#7C5432"/><stop offset=".5" stop-color="#4A2E1A"/><stop offset="1" stop-color="#28180D"/>' +
+    '</linearGradient>' +
+    '<filter id="pgNeon" x="-18%" y="-18%" width="136%" height="136%">' +
+      '<feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="nb"/>' +
+      '<feComponentTransfer in="nb" result="nbo"><feFuncA type="linear" slope=".4"/></feComponentTransfer>' +
+      '<feMerge><feMergeNode in="nbo"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+    '</filter>' +
+    '<filter id="pgBoldShadow" x="-25%" y="-25%" width="150%" height="150%">' +
+      '<feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>' +
+      '<feGaussianBlur stdDeviation="1.5"/><feOffset dx="1.4" dy="2" result="off"/>' +
+      '<feFlood flood-color="#000000" flood-opacity=".55"/>' +
+      '<feComposite in2="off" operator="in"/>' +
+      '<feComposite in2="SourceAlpha" operator="in"/>' +
+      '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode/></feMerge>' +
+    '</filter>' +
+    '</defs></svg>';
+  document.body.appendChild(d);
+}
+
+if (typeof module !== 'undefined') module.exports = { PIECE_SETS, pieceSetDefs };
+
+</script>
+<script>
 /* Icons: Lucide (ISC). Inner markup of each 24x24 stroke icon. */
-const ICONS = {"user": "<circle cx=\"12\" cy=\"8\" r=\"5\"/> <path d=\"M20 21a8 8 0 0 0-16 0\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>", "trophy": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/> <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/> <path d=\"M4 22h16\"/> <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/> <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/> <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/> <path d=\"M2 12h20\"/>", "power": "<path d=\"M12 2v10\"/> <path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/>", "clockOff": "<circle cx=\"12\" cy=\"12\" r=\"9\" opacity=\".45\"/> <path d=\"M12 7.5V12l3 2\" opacity=\".45\"/> <path d=\"M4 4l16 16\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/> <path d=\"M12 7.5V12l3 2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/> <path d=\"M12 7v5l4 2\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "redo": "<path d=\"m15 14 5-5-5-5\"/> <path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "flip": "<path d=\"M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3\"/> <path d=\"M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3\"/> <path d=\"M4 12H2\"/> <path d=\"M10 12H8\"/> <path d=\"M16 12h-2\"/> <path d=\"M22 12h-2\"/>", "newgame": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "draw": "<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/> <path d=\"m21 3 1 11h-2\"/> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/> <path d=\"M3 4h8\"/>", "resign": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/> <path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "settings": "<path d=\"M20 7h-9\"/> <path d=\"M14 17H5\"/> <circle cx=\"17\" cy=\"17\" r=\"3\"/> <circle cx=\"7\" cy=\"7\" r=\"3\"/>", "close": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "chevron": "<path d=\"m6 9 6 6 6-6\"/>", "play": "<polygon points=\"6 3 20 12 6 21 6 3\"/>", "plus": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "trash": "<path d=\"M3 6h18\"/> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/> <circle cx=\"6\" cy=\"18\" r=\"3\"/> <circle cx=\"18\" cy=\"16\" r=\"3\"/>", "speaker": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/> <path d=\"M16 9a5 5 0 0 1 0 6\"/> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>", "speakerOff": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/> <path d=\"M16 9a5 5 0 0 1 0 6\"/> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/> <line x1=\"2\" y1=\"2\" x2=\"22\" y2=\"22\"/>", "chat": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>", "more": "<circle cx=\"12\" cy=\"12\" r=\"1\"/> <circle cx=\"19\" cy=\"12\" r=\"1\"/> <circle cx=\"5\" cy=\"12\" r=\"1\"/>", "arrow": "<path d=\"m12 19-7-7 7-7\"/> <path d=\"M19 12H5\"/>", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/> <circle cx=\"6\" cy=\"12\" r=\"3\"/> <circle cx=\"18\" cy=\"19\" r=\"3\"/> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>"};
+const ICONS = {"user": "<circle cx=\"12\" cy=\"8\" r=\"5\"/> <path d=\"M20 21a8 8 0 0 0-16 0\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>", "trophy": "<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/> <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/> <path d=\"M4 22h16\"/> <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/> <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/> <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/> <path d=\"M2 12h20\"/>", "power": "<path d=\"M12 2v10\"/> <path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/>", "clockOff": "<circle cx=\"12\" cy=\"12\" r=\"9\" opacity=\".45\"/> <path d=\"M12 7.5V12l3 2\" opacity=\".45\"/> <path d=\"M4 4l16 16\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/> <path d=\"M12 7.5V12l3 2\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/> <path d=\"M12 7v5l4 2\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "redo": "<path d=\"m15 14 5-5-5-5\"/> <path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "flip": "<path d=\"M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3\"/> <path d=\"M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3\"/> <path d=\"M4 12H2\"/> <path d=\"M10 12H8\"/> <path d=\"M16 12h-2\"/> <path d=\"M22 12h-2\"/>", "newgame": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "draw": "<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/> <path d=\"m21 3 1 11h-2\"/> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/> <path d=\"M3 4h8\"/>", "resign": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/> <path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "settings": "<path d=\"M20 7h-9\"/> <path d=\"M14 17H5\"/> <circle cx=\"17\" cy=\"17\" r=\"3\"/> <circle cx=\"7\" cy=\"7\" r=\"3\"/>", "close": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>", "chevron": "<path d=\"m6 9 6 6 6-6\"/>", "play": "<polygon points=\"6 3 20 12 6 21 6 3\"/>", "plus": "<path d=\"M5 12h14\"/> <path d=\"M12 5v14\"/>", "trash": "<path d=\"M3 6h18\"/> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/> <circle cx=\"6\" cy=\"18\" r=\"3\"/> <circle cx=\"18\" cy=\"16\" r=\"3\"/>", "speaker": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/> <path d=\"M16 9a5 5 0 0 1 0 6\"/> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>", "speakerOff": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/> <path d=\"M16 9a5 5 0 0 1 0 6\"/> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/> <line x1=\"2\" y1=\"2\" x2=\"22\" y2=\"22\"/>", "chat": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>", "more": "<circle cx=\"12\" cy=\"12\" r=\"1\"/> <circle cx=\"19\" cy=\"12\" r=\"1\"/> <circle cx=\"5\" cy=\"12\" r=\"1\"/>", "arrow": "<path d=\"m12 19-7-7 7-7\"/> <path d=\"M19 12H5\"/>", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>", "zap": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/> <circle cx=\"6\" cy=\"12\" r=\"3\"/> <circle cx=\"18\" cy=\"19\" r=\"3\"/> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>"};
 function icon(name, cls){
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" class="' + (cls||'') + '" aria-hidden="true">' + (ICONS[name]||'') + '</svg>';
@@ -3932,7 +4558,7 @@ var King = (function () {
       w_time: ['الساعة خلّصت عليه قبل ما تخلّص عليه. تمام، بس كمّل لحد الماتّ المرة الجاية.', 'كسبتها بالوقت مش بالماتّ. حلوة، بس مش فخر.'],
       w_long: ['{n} نقلة. طوّلت عليه لحد ما وقع. صبر محترم.', 'لعبة طويلة، {n} نقلة، وفضلت واقف. أحترم ده.'],
       w_default: ['كسبت. كان ممكن تكسب أنضف، بس الاسم مكتوب جنبك.', 'ماتش مقبول وكسبته. اكتب ده في سجلك.'],
-      l_blunder: ['غلطة في نقلة {n}. هناك خسرت الماتش، والباقي كان تحصيل حاصل.', 'نقلة {n} هي اللي خسّرتك. افتكرها.'],
+      l_blunder: ['غلطة في نقلة {n}. هناك خسرت الماتش، والباقي كان تحصيل حاصل.'],
       l_throw: ['كنت قدام بـ{x} نقاط وخسرت. الكسبان اللي بيضيّع أخطر حاجة في الشطرنج.', 'كانت في إيدك بـ{x} نقاط وفلتت. دي مش خسارة، دي هدية.'],
       l_time: ['الساعة خلّصت عليك مش الخصم. وقتك ده سلاحك، ما تسيبوش يتحاسب عليك.', 'خسرت بالوقت. الفكرة كانت كويسة بس متأخرة.'],
       l_fast: ['اتماتّيت في {n} نقلة. ما لحقتش أحكم عليك.', '{n} نقلة وخلصت. دي مش خسارة، دي مرور.'],
@@ -3952,7 +4578,7 @@ var King = (function () {
       w_time: ['Their clock ran out before you finished them. Fine, but finish the job next time.', 'You won on time, not by mate. Good, not proud.'],
       w_long: ['{n} moves. You wore them down until they fell. Respect.', 'A long fight, {n} moves, and you stood. I respect that.'],
       w_default: ['You won. It could have been cleaner, but your name is on it.', 'A fair game and you took it. Write that down.'],
-      l_blunder: ['A blunder on move {n}. That is where you lost it. The rest was formality.', 'Move {n} cost you the game. Remember it.'],
+      l_blunder: ['A blunder on move {n}. That is where you lost it. The rest was formality.'],
       l_throw: ['You were {x} points ahead and lost. Throwing a winning position is the most dangerous thing in chess.', 'It was in your hands, {x} points up. That was not a loss, it was a gift.'],
       l_time: ['Your clock beat you, not them. Time is your weapon. Do not let it be used against you.', 'Lost on time. The idea was good, just late.'],
       l_fast: ['Mated in {n} moves. I had no time to judge you.', '{n} moves and over. That was not a loss, it was a drive-by.'],
@@ -4031,7 +4657,8 @@ const I18N = {
     youWin:'كسبت', youLose:'الحاسوب كسب', drawResult:'تعادل',
     rematch:'إعادة المباراة', analyzeLoss:'حلّل المباراة وشوف أكبر غلطة', biggestMistakeMark:'أكبر غلطة', toHome:'الرئيسية', winTitle:'فوز', loseTitle:'خسارة', endDraw:'تعادل', winnerLabel:'الفائز', vsLabel:'ضد', wonWord:'كسب',
     byAgreement:'بالاتفاق', byStalemate:'جمود',
-    gamesTitle:'سجل المباريات', gamesEmpty:'مفيش مباريات محفوظة لسه. العب أول مباراة.', clearAll:'مسح الكل', themeLabel:'المظهر', delGame:'مسح المباراة', movesCount:'نقلة', cleared:'اتمسح',
+    gamesTitle:'سجل المباريات', gamesEmpty:'مفيش مباريات محفوظة لسه. العب أول مباراة.', clearAll:'مسح الكل', themeLabel:'المظهر',
+    piecesLabel:'شكل القطع', pcsClassic:'الكلاسيكي', pcsFlat:'مسطّح', pcsBold:'بارز', pcsGlass:'زجاجي', pcsWood:'خشبي', pcsLine:'خطّي', pcsOrn:'زخرفي', pcsCyber:'سايبر', delGame:'مسح المباراة', movesCount:'نقلة', cleared:'اتمسح',
     analyze:'تحليل المباراة', analyzing:'بيحلل المباراة…', kingReview:'الملك بيراجع النقلات…', chatTitle:'الشات', chatShort:'شات', chatSend:'إرسال',
     chatHint:'اكتب رسالة قصيرة', chatEmpty:'مفيش رسايل لسه. ابدأ بكلمة.', chatOffline:'غير متصل — الرسايل مش هتوصل',
     chatLiveNote:'متصل — الرسايل بتروح لصاحبك لحظيًا ومش بتتحفظ', chatAiNote:'بتراسل الحاسوب — الرسايل مش بتخرج من جهازك',
@@ -4049,6 +4676,11 @@ const I18N = {
     difficulty:'الصعوبة', easy:'سهل', medium:'متوسط', hard:'صعب',
     clock:'الساعة', clockOff:'بدون', minutes:'دقائق',
     start:'ابدأ', cancel:'إلغاء',
+    ngStart:'ابدأ المباراة', ngType:'نوع اللعب', ngVsComputer:'ضد الكمبيوتر', ngVsFriend:'صديق على نفس الجهاز', ngOnline:'أونلاين',
+    ngTime:'الوقت', ngNoClock:'بدون ساعة', ngBullet:'برق', ngBlitz:'خاطف', ngRapid:'متأني', ngCustom:'تخصيص',
+    ngMin:'د', ngSec:'ث', ngStartTime:'وقت البداية', ngIncrement:'المضاف لكل نقلة', ngPickTime:'اختار الوقت',
+    ngFriendHint:'لعبة على نفس الجهاز — اللون والصعوبة مش مستخدمين هنا.',
+    ngLast:'آخر إعداد', ngQuick:'٣ دقائق ضد الكمبيوتر', ngToday:'افتتاح اليوم',
     onTitle:'العب مع صاحبك', onPick:'تحب تعمل إيه؟', onCreate:'أعمل غرفة', onJoin:'أنضم بكود', onCode:'الكود', onGo:'يلا',
     onRoomTitle:'غرفة اللعب', 
     acct:'الحساب', acctOff:'مش مسجل', acctSignIn:'تسجيل الدخول', acctSignUp:'حساب جديد', acctEmail:'الإيميل', acctPass:'الباسورد', acctGoogle:'الدخول بجوجل', acctOut:'خروج', acctSignedAs:'مسجل باسم', acctConfirm:'راجع إيميلك لتأكيد الحساب وبعدها سجّل دخول', acctErr:'حصلت مشكلة، جرب تاني', acctNeed:'اكتب الإيميل والباسورد', acctShort:'الباسورد لازم ٦ حروف على الأقل', acctSynced:'اتزامنت', authSwapUp:'معنديش حساب — أعمل حساب جديد', authSwapIn:'عندي حساب بالفعل — تسجيل الدخول', homeLogin:'تسجيل الدخول', friends:'الأصدقاء', frAdd:'أضف صديق باليوزر نيم أو الـ ID', frSearchPh:'اسم اللاعب أو الـ ID', frFind:'بحث', frRequests:'طلبات صداقة', frList:'أصدقائي', frEmpty:'لسه مفيش أصدقاء. ابحث بالـ ID وابعت طلب.', frSend:'إضافة', frSent:'الطلب اتبعت', frAccept:'قبول', frReject:'رفض', frRemove:'حذف', frPending:'في انتظار الموافقة', frNoRes:'مفيش نتائج', frYourId:'الـ ID بتاعك', frCopy:'نسخ', frCopied:'اتنسخ', idCopyHint:'النسخ التلقائي مش شغال هنا. الـ ID متحدد في الخانة — اضغط عليه مطوّل واختار «نسخ».', idNeed:'لسه مفيش ID ليك. سجّل دخولك الأول، وبعدها يبقى عندك ID تشاركه مع أصحابك.', frErr:'حصلت مشكلة، جرب تاني', frAdded:'بقيتوا أصدقاء', frDeclined:'اترفض', frRemoved:'اتشال', frOutgoing:'طلبات بعتتها', frChallenge:'تحدي', frChalTo:'هتحدي صديقك', onDrawDeclined:'صاحبك رفض التعادل', frSendChal:'ابعت التحدي', frChalSent:'التحدي اتبعت — مستني قبوله', frChalFail:'مش قادر أبعت التحدي دلوقتي', frChalDeclined:'صاحبك رفض التحدي', invTitle:'Invite request', invDeclined:'رفضت الدعوة', frShare:'شارك', frShareLine:'ضيفني في الشطرنج — الـ ID:', frShared:'اللينك اتنسخ', guestMerged:'تقدمك القديم اتزامن مع حسابك', frNoStats:'لسه مفيش مباريات', frRate:'التقييم', pfRecord:'سجلك حسب الوقت', pfLast:'آخر المباريات', pfAch:'الإنجازات', frOnline:'متصل الآن', frSeen:'آخر ظهور', minUnit:'دقيقة', unlimited:'بدون وقت', achFirst:'أول فوز', ach10:'10 مباريات', ach50:'50 مباراة', achStreak3:'3 كسب ورا بعض', achStreak5:'5 كسب ورا بعض', ach1400:'تقييم 1400', guestPlay:'العب كضيف', acctSettings:'إعدادات الحساب', acctChangePass:'تغيير كلمة السر', acctChangeEmail:'تغيير الإيميل', acctNewPass:'كلمة السر الجديدة', acctNewMail:'الإيميل الجديد', acctSaved:'اتحفظ ✅', acctMailSent:'راجع إيميلك الجديد لتأكيد التغيير', acctPassShort:'كلمة السر لازم ٦ حروف على الأقل', acctSame:'دي نفس كلمة السر القديمة، اكتب واحدة جديدة',
@@ -4120,7 +4752,8 @@ const I18N = {
     youWin:'You win', youLose:'Computer wins', drawResult:'Draw',
     rematch:'Rematch', analyzeLoss:'Analyse the game and see your biggest mistake', biggestMistakeMark:'Biggest mistake', toHome:'Home', winTitle:'Victory', loseTitle:'Defeat', endDraw:'Draw', winnerLabel:'Winner', vsLabel:'vs', wonWord:'wins',
     byAgreement:'By agreement', byStalemate:'Stalemate',
-    gamesTitle:'Game history', gamesEmpty:'No saved games yet. Play your first game.', clearAll:'Clear all', themeLabel:'Theme', delGame:'Delete game', movesCount:'moves', cleared:'Cleared',
+    gamesTitle:'Game history', gamesEmpty:'No saved games yet. Play your first game.', clearAll:'Clear all', themeLabel:'Theme',
+    piecesLabel:'Piece set', pcsClassic:'Classic', pcsFlat:'Flat', pcsBold:'Bold', pcsGlass:'Glass', pcsWood:'Wood', pcsLine:'Line', pcsOrn:'Ornamental', pcsCyber:'Cyber', delGame:'Delete game', movesCount:'moves', cleared:'Cleared',
     analyze:'Analyse game', analyzing:'Analysing…', kingReview:'The king is reviewing…', chatTitle:'Chat', chatShort:'Chat', chatSend:'Send',
     chatHint:'Type a short message', chatEmpty:'No messages yet. Say hello.', chatOffline:'Offline — messages will not arrive',
     chatLiveNote:'Live — messages reach your friend instantly and are not saved', chatAiNote:'You are talking to the computer — nothing leaves this device',
@@ -4138,6 +4771,11 @@ const I18N = {
     difficulty:'Difficulty', easy:'Easy', medium:'Medium', hard:'Hard',
     clock:'Clock', clockOff:'Off', minutes:'min',
     start:'Start', cancel:'Cancel',
+    ngStart:'Start game', ngType:'Game type', ngVsComputer:'Vs computer', ngVsFriend:'Friend, same device', ngOnline:'Online',
+    ngTime:'Time', ngNoClock:'No clock', ngBullet:'Bullet', ngBlitz:'Blitz', ngRapid:'Rapid', ngCustom:'Custom',
+    ngMin:'m', ngSec:'s', ngStartTime:'Starting time', ngIncrement:'Increment per move', ngPickTime:'Pick a time',
+    ngFriendHint:'Same device game — side and difficulty do not apply.',
+    ngLast:'Last setup', ngQuick:'3 min vs computer', ngToday:'Opening of the day',
     onTitle:'Play a friend', onPick:'What do you want to do?', onCreate:'Create a room', onJoin:'Join with a code', onCode:'Room code', onGo:'Go',
     onRoomTitle:'Game room', 
     acct:'Account', acctOff:'Not signed in', acctSignIn:'Sign in', acctSignUp:'Create account', acctEmail:'Email', acctPass:'Password', acctGoogle:'Continue with Google', acctOut:'Sign out', acctSignedAs:'Signed in as', acctConfirm:'Check your email to confirm, then sign in', acctErr:'Something went wrong, try again', acctNeed:'Enter your email and password', acctShort:'Password needs 6 characters or more', acctSynced:'Synced', authSwapUp:'No account yet? Create one', authSwapIn:'Already have an account? Sign in', homeLogin:'Sign in', friends:'Friends', frAdd:'Add a friend by username or ID', frSearchPh:'Player name or ID', frFind:'Search', frRequests:'Friend requests', frList:'My friends', frEmpty:'No friends yet. Search an ID and send a request.', frSend:'Add', frSent:'Request sent', frAccept:'Accept', frReject:'Decline', frRemove:'Remove', frPending:'Request pending', frNoRes:'No results', frYourId:'Your ID', frCopy:'Copy', frCopied:'Copied', idCopyHint:'Automatic copy is not available here. Your ID is selected in the box — long-press it and choose Copy.', idNeed:'You do not have an ID yet. Sign in first and you will get an ID to share with friends.', frErr:'Something went wrong, try again', frAdded:'You are friends now', frDeclined:'Declined', frRemoved:'Removed', frOutgoing:'Sent requests', frChallenge:'Challenge', frChalTo:'Challenge', onDrawDeclined:'Your opponent declined the draw', frSendChal:'Send challenge', frChalSent:'Challenge sent — waiting for their answer', frChalFail:'Could not send the challenge', frChalDeclined:'Your friend declined the challenge', invTitle:'Invite request', invDeclined:'Invite declined', frShare:'Share', frShareLine:'Add me on Chess — ID:', frShared:'Link copied', guestMerged:'Your earlier progress is now on your account', frNoStats:'No games yet', frRate:'Rating', pfRecord:'Record by time', pfLast:'Recent games', pfAch:'Achievements', frOnline:'Online now', frSeen:'Last seen', minUnit:'min', unlimited:'No clock', achFirst:'First win', ach10:'10 games', ach50:'50 games', achStreak3:'3 wins in a row', achStreak5:'5 wins in a row', ach1400:'Rating 1400', guestPlay:'Play as guest', acctSettings:'Account settings', acctChangePass:'Change password', acctChangeEmail:'Change email', acctNewPass:'New password', acctNewMail:'New email', acctSaved:'Saved', acctMailSent:'Check your new email to confirm the change', acctPassShort:'Password needs 6 characters or more', acctSame:'That is the same as your old password, pick a new one',
@@ -5840,7 +6478,7 @@ const Cloud = (function () {
     flipped: false, playerColor: 'w',
     lang: 'ar', sound: true, haptics: true, coords: true,
     view: 'home', music: false, musicVol: 0.35,
-    diff: 'mid', clockMin: 0,
+    diff: 'mid', clockMin: 0, clockInc: 0, pieceSet: 'classic',
     clock: { on: false, base: 600, w: 600, b: 600, last: 0, timer: null },
     lowWarned: {},
     statDone: false,
@@ -5950,6 +6588,24 @@ const Cloud = (function () {
   }
 
   /* ---------------- prefs ---------------- */
+  /* the chosen piece set is a global the drawing code reads, so a piece can be
+     swapped in anywhere (board, theme chips, avatars) without threading state */
+  function applyPieceSet() {
+    window.PIECE_SET_ID = S.pieceSet || 'classic';
+    if (S.pieceSet && S.pieceSet !== 'classic' && typeof pieceSetDefs === 'function') pieceSetDefs();
+  }
+  function setPieceSet(id) {
+    S.pieceSet = (typeof PIECE_SETS !== 'undefined' && PIECE_SETS.ids.indexOf(id) >= 0) ? id : 'classic';
+    applyPieceSet();
+    savePrefs();
+    /* pieces already on the board keep their own element, so repaint them in place */
+    if (typeof pieceNodes !== 'undefined' && pieceNodes) {
+      pieceNodes.forEach(function (n) {
+        if (!n || !n.el || !n.ch) return;
+        n.el.innerHTML = pieceMarkup(n.ch.toLowerCase(), n.ch === n.ch.toUpperCase() ? 'w' : 'b');
+      });
+    }
+  }
   function loadPrefs() {
     try {
       const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {};
@@ -5962,14 +6618,19 @@ const Cloud = (function () {
       if (typeof p.musicVol === 'number') S.musicVol = p.musicVol;
       if (p.diff) S.diff = p.diff;
       if (typeof p.clockMin === 'number') S.clockMin = p.clockMin;
+      if (typeof p.clockInc === 'number') S.clockInc = p.clockInc;
+      if (p.ng && typeof p.ng === 'object') S.ngSaved = p.ng;
+      if (typeof p.pieceSet === 'string' && ((typeof PIECE_SETS !== 'undefined' && PIECE_SETS.ids.indexOf(p.pieceSet) >= 0) || p.pieceSet === 'classic')) S.pieceSet = p.pieceSet;
     } catch (e) {}
     SoundSystem.setEnabled(S.sound);
+    applyPieceSet();
   }
   function savePrefs() {
     try {
       localStorage.setItem(PREF_KEY, JSON.stringify({
         lang: S.lang, sound: S.sound, haptics: S.haptics, coords: S.coords, premove: S.premoveOn,
-        music: S.music, musicVol: S.musicVol, diff: S.diff, clockMin: S.clockMin
+        music: S.music, musicVol: S.musicVol, diff: S.diff, clockMin: S.clockMin, clockInc: S.clockInc,
+        ng: S.ngSaved || null, pieceSet: S.pieceSet
       }));
     } catch (e) {}
   }
@@ -6006,7 +6667,7 @@ const Cloud = (function () {
     const gf = document.createElement('div'); gf.className = 'gut files';
     const gr = document.createElement('div'); gr.className = 'gut ranks';
     const fOrder = S.flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
-    const rOrder = S.flipped ? [0, 1, 2, 3, 4, 5, 6, 7] : [8, 7, 6, 5, 4, 3, 2, 1];
+    const rOrder = S.flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
     fOrder.forEach(function (c) { const s = document.createElement('span'); s.textContent = files[c]; gf.appendChild(s); });
     rOrder.forEach(function (v) { const s = document.createElement('span'); s.textContent = String(v); gr.appendChild(s); });
     wrap.appendChild(gf); wrap.appendChild(gr);
@@ -6356,7 +7017,10 @@ const Cloud = (function () {
     const st = judgeNow();
     if (st.check) txt += ' — ' + t('check');
     if (isLocal()) txt = '<span class="side-dot ' + S.state.turn + '"></span>' + txt;
-    el.innerHTML = (st.check ? '<span class="danger">' : '') + txt + (st.check ? '</span>' : '');
+    let opChip = '';
+    const opNow = openingName(S.history.map(function (h) { return h.san; }));
+    if (opNow) opChip = ' <span class="opchip">' + esc(S.lang === 'en' ? opNow.en : opNow.ar) + '</span>';
+    el.innerHTML = (st.check ? '<span class="danger">' : '') + txt + (st.check ? '</span>' : '') + opChip;
   }
   function reasonText() {
     if (S.endReason === 'checkmate') return t('checkmate');
@@ -6495,9 +7159,25 @@ const Cloud = (function () {
     S.playerColor = color;
     S.diff = opts.diff || S.diff;
     S.clockMin = (opts.clockMin === undefined) ? S.clockMin : opts.clockMin;
+    S.clockInc = (opts.clockInc === undefined) ? (S.clockInc || 0) : opts.clockInc;
     S.state = startPos;
     S.startState = E.parseFen(startFen);
     S.history = []; S.redo = [];
+    /* opening of the day: the line is played into the history before the game starts */
+    if (opts.preload && opts.preload.length) {
+      for (let pi = 0; pi < opts.preload.length; pi++) {
+        const want = opts.preload[pi];
+        const legal = E.legalMoves(S.state);
+        for (let lk = 0; lk < legal.length; lk++) {
+          if (toSAN(legal[lk], S.state) !== want) continue;
+          const after = E.applyMove(S.state, legal[lk]);
+          S.history.push({ move: legal[lk], san: want, stateAfter: after, byAI: false });
+          S.state = after;
+          S.lastMove = { from: legal[lk].from, to: legal[lk].to };
+          break;
+        }
+      }
+    }
     S.selected = -1; S.legal = []; S.lastMove = null; S.anim = null;
     S.over = false; S.result = null; S.endReason = null; S.thinking = false;
     S.review = -1; S.lowWarned = {}; S.statDone = false; S.recorded = false; S.t0 = Date.now(); chatReset();
@@ -6562,6 +7242,8 @@ const Cloud = (function () {
     const before = S.state;
     const san = toSAN(move, before);
     S.state = E.applyMove(before, move);
+    /* increment: the side that just moved collects its bonus before the other one starts */
+    if (S.clock.on && S.clockInc > 0) S.clock[before.turn] += S.clockInc;
     S.history.push({ move: move, san: san, stateAfter: S.state, byAI: !!byAI });
     S.redo.length = 0;
     S.lastMove = { from: move.from, to: move.to };
@@ -7010,7 +7692,6 @@ const Cloud = (function () {
 
   /* ---------------- chat ---------------- */
   const CHAT = { msgs: [], unread: 0, open: false, last: 0, lastRecv: 0 };
-  const CHAT_PRESETS = ['chatP1', 'chatP2', 'chatP3', 'chatP4', 'chatP5'];
   const CHAT_EMOJI = ['\u{1F44F}', '\u{1F525}', '\u{1F605}', '\u{1F914}', '\u{1F451}', '\u{1F602}'];
 
   /* chat exists against the computer and against a friend online;
@@ -7058,7 +7739,10 @@ const Cloud = (function () {
       return;
     }
     box.innerHTML = '<div class="clist-in">' + CHAT.msgs.map(function (m) {
-      return '<div class="cmsg' + (m.mine ? ' me' : '') + '"><span class="cbub"><span class="ctxt"></span>' + chatTick(m) + '</span></div>';
+      /* the computer's picture is a chess piece, never a face */
+      const cav = m.ai ? '<span class="cav" aria-hidden="true">' + pieceMarkup('k', 'w') + '</span>' : '';
+      return '<div class="cmsg' + (m.mine ? ' me' : '') + (m.ai ? ' ai' : '') + '">' + cav +
+        '<span class="cbub"><span class="ctxt"></span>' + chatTick(m) + '</span></div>';
     }).join('') + '</div>';
     const txts = box.querySelectorAll('.ctxt');
     CHAT.msgs.forEach(function (m, i) { if (txts[i]) txts[i].textContent = m.text; });
@@ -7074,39 +7758,230 @@ const Cloud = (function () {
     el.className = 'cstat' + (live ? '' : ' off');
   }
 
+  /* the computer's lines. Many per kind, and a line never comes back until its
+     whole pool has been used, so two games do not read the same. The board's
+     state also colours the answer: a king that is a piece down does not brag. */
   const AI_LINES = {
     ar: {
-      nice: ['نقلة كويسة، بس متحمسش.', 'شفتها. اللوحة لسه مفتوحة.'],
-      gg: ['لعبة تستاهل. كمل للآخر.', 'الكلام بعد الماتّ أحلى.'],
-      wait: ['مستني. الساعة بتتحرك.', 'خد وقتك، أنا مش مستعجل.'],
-      luck: ['الحظ مش بيلعب. أنا بلعب.', 'بالتوفيق، هتحتاجه.'],
-      bad: ['غلطة، وأنا شفتها.', 'دي هتتكلفك غالي.'],
-      generic: ['اتكلم بالشطرنج. الكلام مش بينقذ الملك.', 'ركز على اللوحة.', 'أنا بسمعك، بس النقلات هي اللي بتحكم.']
+      greet: [
+        'أهلًا 👑 خد راحتك، اللوحة مستنياك.',
+        'نورت. يلا نشوف هتعمل إيه النهاردة ♟️',
+        'أهلًا بيك. أنا قاعد مكاني ومش هتحرك 😌',
+        'يا هلا. القطع جاهزة والوقت بيجري ⏳',
+        'أهلًا. أنا مش بحب الكلام الكثير، بس اتفضل ✨'
+      ],
+      nice: [
+        'نقلة كويسة، بس متحمسش 😏',
+        'شفتها. اللوحة لسه مفتوحة 👀',
+        'تمام، كده بتنطق ♟️',
+        'مش وحشة. بس أنا لسه صاحي 😌',
+        'إيه الشطارة دي؟ 😄 كمّل بنفس الروح.',
+        'نقلة محترمة. بس المات لسه بعيد 👑',
+        'عجباني. بس متنساش إن أنا بارد 😎',
+        'كويس. خد بالك من الناحية التانية 👀',
+        'دي نقلة حد شاطر. خلينا نشوف اللي بعدها 👀',
+        'ماشي، سجلتها 📝 كمّل.'
+      ],
+      gg: [
+        'العفو. الكلام بعد المات أحلى 👑',
+        'شكرًا ليك. بس أنا مش بوزع مجاملات ♟️',
+        'ولا يهمك. ركز على اللوحة ♟️',
+        'تمام. شكرًا على الأدب، بس أنا مش هتراجع 😅',
+        'الله يكرمك. المباراة لسه فيها كلام ♟️'
+      ],
+      wait: [
+        'مستني. الساعة بتتحرك ⏳',
+        'خد وقتك، أنا مش مستعجل 😌',
+        'براحتك. أنا مش هزهق 😌',
+        'الوقت بتاعك، بس الحساب عندي ⏱️',
+        'ماشي. بس متطولش، أنا بفقد صبري ♟️'
+      ],
+      luck: [
+        'الحظ مش بيلعب. أنا بلعب 😏',
+        'بالتوفيق، هتحتاجه فعلاً 🍀',
+        'شكرًا. بس التوفيق مش هينفعك في الإندجيم 😏',
+        'يوفقك، بس النقلات هي اللي بتحكم ♟️',
+        'ربنا معاك. أنا معايا اللوحة 😌'
+      ],
+      bad: [
+        'غلطة، وأنا شفتها 👀',
+        'دي هتتكلفك غالي 💸',
+        'أوه. القطعة دي كانت غالية 😬',
+        'شكرًا على الهدية 🎁',
+        'لا تعليق. أنا هاخد النقلة دي 😌',
+        'غلطة صغيرة، بس كفاية عليّا 😌',
+        'معلش، بتحصل. بس أنا مش هسامح فيها 😏'
+      ],
+      generic: [
+        'اتكلم بالشطرنج. الكلام مش بينقذ الملك 👑',
+        'ركز على اللوحة 👀',
+        'أنا بسمعك، بس النقلات هي اللي بتحكم ♟️',
+        'كلام حلو. اللوحة بتقول حاجة تانية ♟️',
+        'قول اللي تحبه، أنا مشغول بالبورد 😌',
+        'سيبك من الكلام وخد النقلة ♟️',
+        'ماشي يا عم، بس الملك مش هيتحرك لوحده 👑',
+        'الكلام مجاني. المات مش مجاني 😏',
+        'أنا قاعد أسمع، بس عيني على الإيڤال 👀',
+        'حاضر. نكمل كلام بعد ما تلعب حاجة ✨'
+      ],
+      ahead: [
+        'الموقف معايا. بتلعب على أمل 😌',
+        'خد بالك، أنا مش بحب أطول في المباراة ⏱️',
+        'الأرقام في صالحي. مش محتاج أستعجل ⏱️',
+        'لو عايز تعادل قولي، أنا سامعك 😏',
+        'أنا ماسك اللوحة من نصها. بص حواليك 👑'
+      ],
+      behind: [
+        'ماشي، كسبت دي. بس المباراة لسه طويلة ♟️',
+        'استنى، أنا لسه بصحصح 😤',
+        'إيه الشطارة دي؟ أنا هظبط الدنيا 😤',
+        'مش هسيبها كده. خد بالك ⚔️',
+        'أنا متأخر، مش خسران 😌',
+        'كمل كده وشوف آخرتها 👀'
+      ],
+      emoji: [
+        'الإيموجي مش هينقذ الملك 👑',
+        '😂 ماشي، أنا فاهم.',
+        'إيموجي حلو. النقلة أحلى ♟️',
+        '👀 أنا شايفك.',
+        '😌 تمام، كمّل.',
+        '🔥 حماس زيادة عن اللزوم 😄'
+      ]
     },
     en: {
-      nice: ['A fair move. Do not get excited.', 'I saw it. The board is still open.'],
-      gg: ['A game worth playing. Finish it.', 'Talk is better after mate.'],
-      wait: ['I am waiting. The clock is not.', 'Take your time. I am not in a hurry.'],
-      luck: ['Luck does not play. I do.', 'Good luck. You will need it.'],
-      bad: ['A mistake, and I saw it.', 'That will cost you.'],
-      generic: ['Speak chess. Words do not save a king.', 'Keep your eyes on the board.', 'I hear you. The moves decide.']
+      greet: [
+        'Welcome 👑 take your time, the board is waiting.',
+        'Hey. Let us see what you have today ♟️',
+        'Hello. I am sitting still and I am not moving 😌',
+        'Hi there. Pieces are set and the clock is running ⏳',
+        'Welcome. I am not big on talking, but go ahead ✨'
+      ],
+      nice: [
+        'A fair move. Do not get excited 😏',
+        'I saw it. The board is still open 👀',
+        'Good, that one had a point ♟️',
+        'Not bad. I am still awake though 😌',
+        'Where did that come from? 😄 Keep it up.',
+        'A respectable move. Mate is still far 👑',
+        'I like it. Remember I am the patient one 😎',
+        'Fine. Watch the other side of the board 👀',
+        'That is a strong player move. Show me the next one 👀',
+        'Noted 📝 carry on.'
+      ],
+      gg: [
+        'A game worth playing. Finish it 👑',
+        'Talk is better after mate ♟️',
+        'No problem. Keep your eyes on the board ♟️',
+        'Thanks. I am still not going easy 😅',
+        'Appreciated. This game is not over ♟️'
+      ],
+      wait: [
+        'I am waiting. The clock is not ⏳',
+        'Take your time. I am not in a hurry 😌',
+        'Go ahead. I do not get bored 😌',
+        'Your time, my count ⏱️',
+        'Fine, but do not take all day ♟️'
+      ],
+      luck: [
+        'Luck does not play. I do 😏',
+        'Good luck. You will need it 🍀',
+        'Thanks, but luck does not win endgames 😏',
+        'All the best. The moves decide ♟️',
+        'May the best king win. Mine is closer 😌'
+      ],
+      bad: [
+        'A mistake, and I saw it 👀',
+        'That will cost you 💸',
+        'Ouch. That piece was expensive 😬',
+        'Thank you for the gift 🎁',
+        'No comment. I will take the move 😌',
+        'A small slip. Enough for me 😌',
+        'It happens. I am not forgiving it though 😏'
+      ],
+      generic: [
+        'Speak chess. Words do not save a king 👑',
+        'Keep your eyes on the board 👀',
+        'I hear you. The moves decide ♟️',
+        'Nice words. The board says otherwise ♟️',
+        'Say what you like, I am busy with the position 😌',
+        'Less talk, take the move ♟️',
+        'Sure. Your king will not move by itself 👑',
+        'Talk is free. Mate is not 😏',
+        'I am listening. My eyes are on the eval 👀',
+        'Fine. We can talk after you play something ✨'
+      ],
+      ahead: [
+        'The position is mine. You are playing on hope 😌',
+        'Careful, I do not like long games ⏱️',
+        'The numbers are on my side. No need to rush ⏱️',
+        'If you want a draw, just say it 😏',
+        'I hold the middle of this board. Look around 👑'
+      ],
+      behind: [
+        'Fine, you won that one. The game is long ♟️',
+        'Wait. I am still waking up 😤',
+        'Where did that come from? I will fix it 😤',
+        'I am not leaving it like this ⚔️',
+        'I am behind, not beaten 😌',
+        'Keep going and see how it ends 👀'
+      ],
+      emoji: [
+        'An emoji will not save the king 👑',
+        '😂 fair enough.',
+        'Nice emoji. A nice move is better ♟️',
+        '👀 I see you.',
+        '😌 alright, go on.',
+        '🔥 a bit too excited 😄'
+      ]
     }
   };
+
+  const CHAT_SEEN_KEY = 'cc_chatseen_v1';
+  let chatSeen = null;
+  function chatSeenList() {
+    if (chatSeen) return chatSeen;
+    try { chatSeen = JSON.parse(localStorage.getItem(CHAT_SEEN_KEY) || '[]') || []; } catch (e) { chatSeen = []; }
+    if (!Array.isArray(chatSeen)) chatSeen = [];
+    return chatSeen;
+  }
+  /* picks a line the computer has not used yet; only when a whole pool is spent
+     does it start over, so a short session never hears the same thing twice */
+  function aiPick(pool) {
+    const seen = chatSeenList();
+    const fresh = pool.filter(function (l) { return seen.indexOf(l) < 0; });
+    const use = fresh.length ? fresh : pool;
+    const line = use[Math.floor(Math.random() * use.length)];
+    seen.push(line);
+    while (seen.length > 160) seen.shift();
+    try { localStorage.setItem(CHAT_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+    return line;
+  }
+  function aiMoodKey() {
+    /* material from the computer's side of the board */
+    const adv = materialAdvantage() * (S.playerColor === 'w' ? -1 : 1);
+    if (adv >= 3) return 'ahead';
+    if (adv <= -3) return 'behind';
+    return '';
+  }
   function aiReply(text) {
     const s = String(text || '').toLowerCase();
+    const L = AI_LINES[S.lang === 'en' ? 'en' : 'ar'];
     let k = 'generic';
-    if (/حلو|جامد|برافو|جميل|good|nice|great|well/.test(s)) k = 'nice';
+    if (/^(سلام|السلام|هاي|اهلا|أهلا|ازيك|إزيك|hi|hello|hey|salam)/.test(s)) k = 'greet';
     else if (/شكرا|شكراً|thanks|thank/.test(s)) k = 'gg';
     else if (/استنى|استنيني|لحظة|ثانية|wait|sec/.test(s)) k = 'wait';
     else if (/بالتوفيق|luck/.test(s)) k = 'luck';
     else if (/غلط|اسف|آسف|sorry|bad|oops/.test(s)) k = 'bad';
-    else if (/^[^a-z\u0621-\u064A0-9]{1,4}$/.test(s)) k = 'nice';
-    const pool = AI_LINES[S.lang === 'en' ? 'en' : 'ar'][k];
-    const line = pool[Math.floor(Math.random() * pool.length)];
+    else if (/حلو|جامد|برافو|جميل|عاش|good|nice|great|well/.test(s)) k = 'nice';
+    else if (/^[^a-z\u0621-\u064A0-9]{1,6}$/.test(s)) k = 'emoji';
+    let pool = L[k];
+    const mood = aiMoodKey();
+    if (mood && (k === 'generic' || Math.random() < 0.45)) pool = L[mood].concat(k === 'generic' ? [] : L[k]);
+    const line = aiPick(pool);
     setTimeout(function () {
       if (S.over) return;
       chatAdd({ mine: false, ai: true, text: line });
-    }, 650);
+    }, 520 + Math.min(1500, line.length * 26));
   }
 
   function chatDoSend(text) {
@@ -7173,9 +8048,6 @@ const Cloud = (function () {
   }
 
   function chatMount() {
-    if ($('chatChips')) $('chatChips').innerHTML = CHAT_PRESETS.map(function (k, i) {
-      return '<button type="button" class="cchip" data-i="' + i + '">' + t(k) + '</button>';
-    }).join('');
     if ($('chatEmoji')) $('chatEmoji').innerHTML = CHAT_EMOJI.map(function (e) {
       return '<button type="button" class="cemo" data-e="' + e + '">' + e + '</button>';
     }).join('');
@@ -7220,10 +8092,6 @@ const Cloud = (function () {
     const go = function () { const i = $('chatIn'); const v = i ? i.value : ''; if (i) i.value = ''; chatDoSend(v); };
     if ($('chatGo')) $('chatGo').addEventListener('click', go);
     if ($('chatIn')) $('chatIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    if ($('chatChips')) $('chatChips').addEventListener('click', function (e) {
-      const b = e.target && e.target.closest ? e.target.closest('.cchip') : null;
-      if (b) chatDoSend(t(CHAT_PRESETS[Number(b.dataset.i)]));
-    });
     if ($('chatEmoji')) $('chatEmoji').addEventListener('click', function (e) {
       const b = e.target && e.target.closest ? e.target.closest('.cemo') : null;
       if (b) chatDoSend(b.dataset.e);
@@ -8331,50 +9199,218 @@ const Cloud = (function () {
       });
   }
 
-  function showPlayMenu() {
-    const body =
-      '<div class="picklist">' +
-        '<button class="pickcard" id="pickAi" type="button">' +
-          '<span class="pk-ic">' + icon('newgame') + '</span>' +
-          '<span><b>' + t('pickAi') + '</b></span>' +
-          '<span class="pk-arrow">' + (S.lang === 'ar' ? '\u2039' : '\u203a') + '</span>' +
-        '</button>' +
-        '<button class="pickcard" id="pickOnline" type="button">' +
-          '<span class="pk-ic">' + icon('globe') + '</span>' +
-          '<span><b>' + t('pickOnline') + '</b></span>' +
-          '<span class="pk-arrow">' + (S.lang === 'ar' ? '\u2039' : '\u203a') + '</span>' +
-        '</button>' +
-      '</div>';
-    openModal(t('playTitle'), body, '', function (root) {
-      root.querySelector('#pickAi').addEventListener('click', function () { closeModal(); showNewGame(); });
-      root.querySelector('#pickOnline').addEventListener('click', function () { closeModal(); Online.open(); });
-    }, { logo: true });
+  /* ---------------- new game flow ----------------
+     one sheet: the time line, the start button and a one-tap quick start at the
+     top, then the game types, then side and difficulty. The time itself lives on
+     its own sheet, grouped by how long a game takes. */
+  const NG = { type: 'ai', color: 'w', diff: 'mid', clockMin: 0, clockInc: 0, init: false };
+
+  /* one fixed opening per calendar day: the same line for everyone, new at midnight */
+  const OPENING_POOL = ['e4 e5 Nf3 Nc6 Bc4', 'e4 e5 Nf3 Nc6 Bb5', 'e4 c5 Nf3 Nc6 d4', 'e4 e6',
+                        'e4 c6', 'e4 d5', 'd4 d5 c4', 'd4 Nf6 c4 g6 Nc3 Bg7', 'c4', 'd4 f5'];
+
+  /* the day's line: the side alternates every calendar day (today white, tomorrow
+     black, ...) and the opening itself changes every two days, so the daily game
+     is never the same side two days running and the opening is always played whole */
+  function dayNumber() {
+    const d = new Date();
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
+  function openingSide() {
+    return (dayNumber() % 2 === 0) ? 'w' : 'b';
+  }
+  function openingOfDay() {
+    const side = openingSide();
+    const day = dayNumber();
+    const pool = OPENING_POOL.filter(function (s) { return openingTurn(s) === side; });
+    const sans = pool[Math.floor(day / 2) % pool.length];
+    const nm = OPENINGS[sans] || ['', ''];
+    return { sans: sans, ar: nm[0], en: nm[1], side: side };
+  }
+  /* the side to move after the line, worked out on the engine's own legal moves */
+  function openingTurn(sans) {
+    let pos = E.parseFen(E.START);
+    const list = sans.split(' ');
+    for (let i = 0; i < list.length; i++) {
+      const legal = E.legalMoves(pos);
+      let hit = null;
+      for (let k = 0; k < legal.length; k++) { if (toSAN(legal[k], pos) === list[i]) { hit = legal[k]; break; } }
+      if (!hit) break;
+      pos = E.applyMove(pos, hit);
+    }
+    return pos.turn;
+  }
+
+  function ngTimeText(min, inc) {
+    if (!min) return t('ngNoClock');
+    let out = min + ' ' + t('ngMin');
+    if (inc) out += ' + ' + inc + ' ' + t('ngSec');
+    return out;
+  }
+  function ngSideText(v) { return v === 'b' ? t('black') : (v === 'r' ? t('random') : t('white')); }
+  function ngDiffText(v) { return v === 'easy' ? t('easy') : (v === 'hard' ? t('hard') : t('medium')); }
 
   function showNewGame() {
     if (S.net) Online.leave();
+    if (!NG.init) {
+      const saved = S.ngSaved;
+      if (saved) {
+        if (saved.type) NG.type = saved.type;
+        if (saved.color) NG.color = saved.color;
+        if (saved.diff) NG.diff = saved.diff;
+        if (typeof saved.clockMin === 'number') NG.clockMin = saved.clockMin;
+        if (typeof saved.clockInc === 'number') NG.clockInc = saved.clockInc;
+      } else {
+        NG.diff = S.diff || 'mid'; NG.clockMin = S.clockMin || 0; NG.clockInc = S.clockInc || 0;
+      }
+      NG.init = true;
+    }
+    const chev = S.lang === 'ar' ? '\u2039' : '\u203a';
+    const od = openingOfDay();
+    const odName = S.lang === 'en' ? od.en : od.ar;
+    const typeRow = function (id, ic, label, sub) {
+      return '<button class="ng-type' + (NG.type === id ? ' on' : '') + '" type="button" data-type="' + id + '">' +
+        '<span class="ng-type-ic">' + icon(ic) + '</span>' +
+        '<span class="ng-type-tx"><span class="ng-type-lbl">' + label + '</span>' +
+          (sub ? '<span class="ng-type-sub">' + sub + '</span>' : '') + '</span>' +
+        '<span class="ng-type-mark">' + (NG.type === id ? icon('check') : '') + '</span></button>';
+    };
     const body =
-      '<div class="field"><div><div class="field-label">' + t('side') + '</div></div>' +
-        segHtml('segSide', [{ v: 'w', l: t('white') }, { v: 'b', l: t('black') }, { v: 'r', l: t('random') }], 'w') + '</div>' +
-      '<div class="field"><div><div class="field-label">' + t('difficulty') + '</div></div>' +
-        segHtml('segDiff', [{ v: 'easy', l: t('easy') }, { v: 'mid', l: t('medium') }, { v: 'hard', l: t('hard') }], S.diff) + '</div>' +
-      '<div class="field"><div><div class="field-label">' + t('clock') + '</div></div>' +
-        segHtml('segClock', [{ v: '0', l: t('clockOff') }, { v: '5', l: '5' }, { v: '10', l: '10' }, { v: '15', l: '15' }], String(S.clockMin)) + '</div>';
-    const foot = '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
-                 '<button class="btn primary" id="startBtn" type="button">' + t('start') + '</button>';
-    openModal(t('newGameTitle'), body, foot, function (root) {
-      let side = 'w', diff = S.diff, clockMin = S.clockMin;
-      bindSeg(root, 'segSide', function (v) { side = v; });
-      bindSeg(root, 'segDiff', function (v) { diff = v; });
-      bindSeg(root, 'segClock', function (v) { clockMin = Number(v); });
-      root.querySelector('#startBtn').addEventListener('click', function () {
+      '<button class="ng-time" id="ngTime" type="button">' +
+        '<span class="ng-time-ic">' + icon(NG.clockMin ? 'clock' : 'clockOff') + '</span>' +
+        '<span class="ng-time-lbl">' + t('ngTime') + '</span>' +
+        '<span class="ng-time-val">' + ngTimeText(NG.clockMin, NG.clockInc) + '</span>' +
+        '<span class="ng-time-chev">' + icon('arrow') + '</span>' +
+      '</button>' +
+      '<button class="ng-start" id="ngStart" type="button">' + t('ngStart') + '</button>' +
+      '<button class="ng-quick" id="ngQuick" type="button">' + icon('zap') +
+        '<span>' + t('ngQuick') + '</span></button>' +
+      '<div class="ng-last">' + t('ngLast') + ': <b>' + ngTimeText(NG.clockMin, NG.clockInc) + '</b> · ' +
+        ngDiffText(NG.diff) + ' · ' + ngSideText(NG.color) + '</div>' +
+      '<div class="ng-sec"><span>' + t('ngType') + '</span></div>' +
+      '<div class="ng-types">' +
+        typeRow('ai', 'play', t('ngVsComputer')) +
+        typeRow('friend', 'user', t('ngVsFriend')) +
+        typeRow('online', 'globe', t('ngOnline')) +
+        typeRow('opening', 'star', t('ngToday'), odName + ' · ' + (od.side === 'w' ? t('white') : t('black'))) +
+      '</div>' +
+      '<div class="ng-fields" id="ngFields"' + (NG.type === 'friend' ? ' hidden' : '') + '>' +
+        '<div class="field" id="ngSideField"' + (NG.type === 'opening' ? ' style="display:none"' : '') + '><div><div class="field-label">' + t('side') + '</div></div>' +
+          segHtml('segSide', [{ v: 'w', l: t('white') }, { v: 'b', l: t('black') }, { v: 'r', l: t('random') }], NG.color) + '</div>' +
+        '<div class="field"><div><div class="field-label">' + t('difficulty') + '</div></div>' +
+          segHtml('segDiff', [{ v: 'easy', l: t('easy') }, { v: 'mid', l: t('medium') }, { v: 'hard', l: t('hard') }], NG.diff) + '</div>' +
+      '</div>' +
+      '<div class="ng-hint" id="ngHint"' + (NG.type === 'friend' ? '' : ' hidden') + '>' + t('ngFriendHint') + '</div>';
+    openModal(t('newGameTitle'), body, '', function (root) {
+      root.querySelector('#ngTime').addEventListener('click', showTimeSheet);
+      root.querySelectorAll('.ng-type').forEach(function (b) {
+        b.addEventListener('click', function () {
+          NG.type = b.getAttribute('data-type');
+          root.querySelectorAll('.ng-type').forEach(function (x) {
+            x.classList.toggle('on', x === b);
+            const mk = x.querySelector('.ng-type-mark');
+            if (mk) mk.innerHTML = (x === b) ? icon('check') : '';
+          });
+          const f = root.querySelector('#ngFields'), h = root.querySelector('#ngHint');
+          const friend = NG.type === 'friend';
+          if (f) f.hidden = friend;
+          if (h) h.hidden = !friend;
+          const sf = root.querySelector('#ngSideField');
+          if (sf) sf.style.display = (NG.type === 'opening') ? 'none' : '';
+        });
+      });
+      bindSeg(root, 'segSide', function (v) { NG.color = v; });
+      bindSeg(root, 'segDiff', function (v) { NG.diff = v; });
+      const remember = function () {
+        S.ngSaved = { type: NG.type, color: NG.color, diff: NG.diff, clockMin: NG.clockMin, clockInc: NG.clockInc };
+        S.diff = NG.diff; S.clockMin = NG.clockMin; S.clockInc = NG.clockInc;
+        savePrefs();
+      };
+      root.querySelector('#ngQuick').addEventListener('click', function () {
+        NG.type = 'ai'; NG.clockMin = 3; NG.clockInc = 0;
+        remember();
         closeModal();
-        const color = side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side;
-        newGame({ color: color, diff: diff, clockMin: clockMin });
+        newGame({ color: NG.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : NG.color,
+                  diff: NG.diff, clockMin: 3, clockInc: 0 });
+      });
+      root.querySelector('#ngStart').addEventListener('click', function () {
+        closeModal();
+        if (NG.type === 'online') { Online.open(); return; }
+        if (NG.type === 'opening') {
+          remember();
+          newGame({ color: od.side, diff: NG.diff, clockMin: NG.clockMin, clockInc: NG.clockInc,
+                    preload: od.sans.split(' ') });
+          return;
+        }
+        remember();
+        const color = NG.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : NG.color;
+        newGame({ color: color, diff: NG.diff, clockMin: NG.clockMin, clockInc: NG.clockInc,
+                  local: NG.type === 'friend', autoFlip: NG.type === 'friend' });
       });
     }, { logo: true });
   }
 
+  /* kept for the old callers: the play menu and the new-game sheet are one screen now */
+  function showPlayMenu() { showNewGame(); }
+
+  function showTimeSheet() {
+    const cats = [
+      { k: 'ngBullet', opts: [[1, 0], [2, 0], [1, 1]] },
+      { k: 'ngBlitz', opts: [[3, 0], [5, 0], [3, 2]] },
+      { k: 'ngRapid', opts: [[10, 0], [15, 0], [20, 0], [30, 0]] }
+    ];
+    const pill = function (m, i) {
+      return '<button class="tg-pill' + ((NG.clockMin === m && NG.clockInc === i) ? ' on' : '') + '" type="button"' +
+        ' data-m="' + m + '" data-i="' + i + '">' + (i ? m + '+' + i : m + ' ' + t('ngMin')) + '</button>';
+    };
+    let html = '<button class="tg-pill tg-noclk' + (NG.clockMin ? '' : ' on') + '" type="button" data-m="0" data-i="0">' +
+      icon('clockOff') + '<span>' + t('ngNoClock') + '</span></button>';
+    cats.forEach(function (c) {
+      html += '<div class="tg-cat"><span>' + t(c.k) + '</span></div>' +
+        '<div class="tg-grid' + (c.opts.length > 3 ? ' four' : '') + '">' + c.opts.map(function (o) { return pill(o[0], o[1]); }).join('') + '</div>';
+    });
+    html += '<div class="tg-cat"><span>' + t('ngCustom') + '</span></div>' +
+      '<div class="tg-custom">' +
+        '<div class="tg-row"><span>' + t('ngStartTime') + '</span>' +
+          '<span class="tg-row-val" id="tgMinVal">' + (NG.clockMin || 0) + ' ' + t('ngMin') + '</span></div>' +
+        '<input class="slider" id="tgMin" type="range" min="0" max="120" step="1" value="' + (NG.clockMin || 0) + '">' +
+        '<div class="tg-row"><span>' + t('ngIncrement') + '</span>' +
+          '<span class="tg-row-val" id="tgIncVal">' + (NG.clockInc || 0) + ' ' + t('ngSec') + '</span></div>' +
+        '<input class="slider" id="tgInc" type="range" min="0" max="60" step="1" value="' + (NG.clockInc || 0) + '">' +
+      '</div>';
+    openModal(t('ngPickTime'), html,
+      '<button class="btn primary" id="tgDone" type="button">' + t('done') + '</button>',
+      function (root) {
+        const syncPills = function () {
+          root.querySelectorAll('.tg-pill').forEach(function (b) {
+            b.classList.toggle('on', Number(b.getAttribute('data-m')) === NG.clockMin && Number(b.getAttribute('data-i')) === NG.clockInc);
+          });
+        };
+        const paintVals = function () {
+          root.querySelector('#tgMinVal').textContent = (NG.clockMin || 0) + ' ' + t('ngMin');
+          root.querySelector('#tgIncVal').textContent = (NG.clockInc || 0) + ' ' + t('ngSec');
+        };
+        root.querySelectorAll('.tg-pill').forEach(function (b) {
+          b.addEventListener('click', function () {
+            NG.clockMin = Number(b.getAttribute('data-m'));
+            NG.clockInc = Number(b.getAttribute('data-i'));
+            root.querySelector('#tgMin').value = NG.clockMin;
+            root.querySelector('#tgInc').value = NG.clockInc;
+            paintVals(); syncPills();
+          });
+        });
+        const mi = root.querySelector('#tgMin'), ic = root.querySelector('#tgInc');
+        mi.addEventListener('input', function () { NG.clockMin = Number(mi.value); paintVals(); syncPills(); });
+        ic.addEventListener('input', function () { NG.clockInc = Number(ic.value); paintVals(); syncPills(); });
+        /* back to the new-game sheet, both from «تم» and from the sheet's own close */
+        const back = function () { closeModal(); setTimeout(showNewGame, 70); };
+        root.querySelector('#tgDone').addEventListener('click', back);
+        root.querySelector('.sheet-close').addEventListener('click', back);
+      });
+  }
+
+  /* kept for the old callers: the play menu and the new-game sheet are one screen now */
+  function showPlayMenu() { showNewGame(); }
 
   let endTimer = null;
 
@@ -8396,6 +9432,8 @@ const Cloud = (function () {
     '<path d="M32 56C32 56 6 40.5 6 24.5C6 15.4 13.4 8 22.5 8C27.6 8 30.9 10.6 32 12.4C33.1 10.6 36.4 8 41.5 8C50.6 8 58 15.4 58 24.5C58 40.5 32 56 32 56Z" ' +
     'fill="url(#hrG)" stroke="#7E2438" stroke-width="1.5" stroke-linejoin="round"/>' +
     '<path d="M20 20C17 22 15.5 25 16 28" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M32 12.4 L27 20.5 L35 26.5 L28.5 33.5 L35.5 40.5 L29.5 47.5 L32 56" fill="none" stroke="#7E2438"' +
+    ' stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
     '</svg>';
 
   /* the winner's confetti: a short burst on its own canvas, nothing kept
@@ -8528,7 +9566,8 @@ const Cloud = (function () {
       if (!av.firstChild) av.innerHTML = '<span class="av-piece">' + pieceMarkup('k', 'w') + '</span>';
       av.setAttribute('aria-label', t('kingSays'));
     }
-    $('kingLine').textContent = v.line;
+    /* he asked for the king's sentence to go: the bubble is the numbers only.
+       v.line is still computed in king.js but nothing renders it now. */
     const grid = $('kingChips');
     grid.classList.toggle('four', v.chips.length > 2);
     grid.innerHTML = v.chips.map(function (c) {
@@ -8574,8 +9613,8 @@ const Cloud = (function () {
     es.classList.remove('card', 'mate', 'winner', 'loser', 'draw');
     es.classList.add(draw ? 'draw' : (win ? 'winner' : 'loser'));
 
-    /* two different endings: a crown for the winner, a heart for the loser */
-    $('endBadge').innerHTML = draw ? DRAW_SVG : (win ? CROWN_SVG : ('<span class="downk" aria-hidden="true">' + pieceMarkup('k', 'w') + '</span>'));
+    /* two different endings: a crown for the winner, a broken heart for the loser */
+    $('endBadge').innerHTML = draw ? DRAW_SVG : (win ? CROWN_SVG : HEART_SVG);
 
     const local = isLocal();
     const title = $('endTitle');
@@ -9379,12 +10418,21 @@ const Cloud = (function () {
       '<div class="field"><div class="field-label">' + t('language') + '</div>' +
         segHtml('segLang', [{ v: 'ar', l: 'العربية' }, { v: 'en', l: 'English' }], S.lang) + '</div>' +
       '<div class="field col theme-field"><div class="field-label">' + t('themeLabel') + '</div>' +
-        '<div class="theme-grid" id="themeGrid" role="radiogroup">' + Themes.list.map(function (th) {
+        '<div class="theme-grid" id="themeGrid" role="radiogroup">' + Themes.visible().map(function (th) {
           return '<button type="button" class="theme-chip' + (Themes.get() === th.id ? ' on' : '') + '" role="radio" aria-checked="' + (Themes.get() === th.id) + '" data-theme-id="' + th.id + '" ' +
             'style="--tg:' + th.g + ';--ta:' + th.a + ';--tl:' + th.l + ';--td:' + th.d + '">' +
-            '<span class="theme-sw"><i></i><i></i><i></i><i></i><b></b></span>' +
+            '<span class="theme-sw"><i></i><i></i><i></i><i></i><b></b>' +
+              '<span class="theme-k" aria-hidden="true">' + pieceMarkup('k', 'w') + '</span></span>' +
             '<span class="theme-nm">' + (S.lang === 'en' ? th.en : th.ar) + '</span></button>';
         }).join('') + '</div></div>' +
+      '<div class="field col pcset-field"><div class="field-label">' + t('piecesLabel') + '</div>' +
+        '<div class="pcset-grid" id="pcsetGrid" role="radiogroup">' +
+          [['classic', t('pcsClassic')], ['flat', t('pcsFlat')], ['wood', t('pcsWood')], ['cyber', t('pcsCyber')]].map(function (it) {
+            const on = (S.pieceSet || 'classic') === it[0];
+            return '<button type="button" class="pcset-chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-set="' + it[0] + '">' +
+              '<span class="pcset-prev"><i class="pl">' + pieceMarkup('n', 'w', it[0]) + '</i><i class="pd">' + pieceMarkup('n', 'b', it[0]) + '</i></span>' +
+              '<span class="pcset-nm">' + it[1] + '</span></button>';
+          }).join('') + '</div></div>' +
       '<div class="field"><div><div class="field-label">' + t('sound') + '</div></div>' +
         '<div class="switch ' + (S.sound ? 'on' : '') + '" id="swSound"></div></div>' +
       '<div class="field"><div><div class="field-label">' + t('haptics') + '</div></div>' +
@@ -9400,9 +10448,18 @@ const Cloud = (function () {
           '<span class="vol-ic" id="volMute" role="button" aria-label="' + t('musicVol') + '"></span>' +
           '<span class="vol-pct" id="volPct">' + Math.round(S.musicVol * 100) + '%</span>' +
           '<input class="slider vol-slider" id="musicVol" type="range" min="0" max="100" step="1" value="' + Math.round(S.musicVol * 100) + '">' +
-        '</div></div>' +
-      '<div class="appver"><img class="appver-logo" src="' + LOGO_SRC + '" alt=""><span>v50 · ' + t('brand') + '</span></div>';
+        '</div></div>';
     openModal(t('settingsTitle'), body, '<button class="btn primary" data-close="1" type="button">' + t('done') + '</button>', function (root) {
+      root.querySelectorAll('.pcset-chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          setPieceSet(b.getAttribute('data-set'));
+          root.querySelectorAll('.pcset-chip').forEach(function (x) {
+            const on = x === b;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-checked', on ? 'true' : 'false');
+          });
+        });
+      });
       root.querySelectorAll('.theme-chip').forEach(function (b) {
         b.addEventListener('click', function () {
           Themes.set(b.getAttribute('data-theme-id'));
