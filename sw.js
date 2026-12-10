@@ -1,5 +1,5 @@
-/* build 80a034ecb49425da5e8a60db3a30b76c */
-const CACHE = 'legend-chess-80a034ecb49425da5e8a60db3a30b76c';
+/* build ec5b4bd3084a8f1df600f8d5d72973c5 */
+const CACHE = 'legend-chess-ec5b4bd3084a8f1df600f8d5d72973c5';
 /* theme.ogg is the background music, ~531 KB: precached so it plays offline too */
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png', 'theme.ogg', 'intro-poster.jpg',
   'home-header.webp', 'home-logo.webp', 'home-hero.webp', 'home-trophy.webp',
@@ -14,7 +14,7 @@ const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon
   'end-house.png',
   'end-play.png',
   'end-replay.png',
-  'end-share.png'
+  'end-share.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
