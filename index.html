@@ -12487,6 +12487,7 @@ window.hmi = function (n) {
       S.over = true; S.result = null; S.winner = null; S.endReason = 'leave';
       stopClock();
     }
+    clearLive();
     S.started = false;
     aiToken++;
     hideEnd();
