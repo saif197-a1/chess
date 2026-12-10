@@ -2984,7 +2984,7 @@ html[dir="ltr"] .end-pair .ebtn{direction:ltr}
 
 /* ---- end screen v3: matched to the REF-STATS crop, 3D icon pack (2026-12-10) ---- */
 .endscreen::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:url(a/end-bg.webp) 50% 0/cover no-repeat}
+  background:url(end-bg.webp) 50% 0/cover no-repeat}
 .endscreen .end-card{width:min(92vw,364px);padding:0 0 18px;border-radius:26px;
   background:linear-gradient(180deg,rgba(45,24,74,.95),rgba(26,14,44,.97) 58%,rgba(18,10,32,.98));
   border:1px solid rgba(185,139,255,.40);
@@ -3175,7 +3175,7 @@ body.end-open .app{overflow:hidden}
 /* ================= end screen v9: reference layout, no card ================= */
 .endscreen{place-items:stretch;background:#0a0514}
 .endscreen::before{content:'';position:absolute;inset:0;z-index:0;
-  background:#0a0514 url(a/end-bg.webp) center/cover no-repeat}
+  background:#0a0514 url(end-bg.webp) center/cover no-repeat}
 .end-glow,.end-rays{display:none}
 .endscreen .end-card{position:relative;z-index:2;width:100%;max-width:none;height:100%;max-height:none;
   border:0;border-radius:0;background:none;box-shadow:none;
@@ -3283,7 +3283,7 @@ body.end-open .app{overflow:hidden}
 /* ================= end screens v13: no stats card, photo background, CC0 wreath ================= */
 /* 1) background: the CC0 walnut/maple set, treated in the build (CREDITS.txt) */
 .endscreen{background:#08040f}
-.endscreen::before{background:#08040f url(a/end-bg.webp) center/cover no-repeat}
+.endscreen::before{background:#08040f url(end-bg.webp) center/cover no-repeat}
 /* 2) one wreath behind the circle, thin branches, tips at 10 and 2 */
 .end-laurel.r{display:none!important}
 .end-laurel.l{width:190px;height:124px;top:50%;left:50%;bottom:auto;right:auto;opacity:1;
@@ -8214,10 +8214,10 @@ window.hmi = function (n) {
    box each one is painted in (see web/a/ and CREDITS.txt). */
 (function () {
   var s = document.documentElement.style;
-  s.setProperty('--hm-header', 'url("a/home-header.webp")');
-  s.setProperty('--hm-art', 'url("a/home-hero.webp")');
-  s.setProperty('--hm-cup', 'url("a/home-trophy.webp")');
-  window.HM_LOGO = 'a/home-logo.webp';
+  s.setProperty('--hm-header', 'url("home-header.webp")');
+  s.setProperty('--hm-art', 'url("home-hero.webp")');
+  s.setProperty('--hm-cup', 'url("home-trophy.webp")');
+  window.HM_LOGO = 'home-logo.webp';
 })();
 
 </script>
@@ -11653,7 +11653,7 @@ window.hmi = function (n) {
   /* 3D icons come from a licensed pack, not drawn by hand (Fluent Emoji 3D, MIT — CREDITS.txt) */
   const A3 = function (n, cls) {
     const src = n.indexOf('.') > 0 ? n : n + '.png';
-    return '<img class="a3' + (cls ? ' ' + cls : '') + '" src="a/' + src + '" alt="" aria-hidden="true">';
+    return '<img class="a3' + (cls ? ' ' + cls : '') + '" src="' + src + '" alt="" aria-hidden="true">';
   };
   const BROKEN_SVG = '<svg viewBox="0 0 64 64" class="broken" aria-hidden="true">' +
     '<defs><linearGradient id="bkG" x1="0" y1="0" x2="0" y2="1">' +
@@ -11933,7 +11933,7 @@ window.hmi = function (n) {
     const a = END_ART[key] || END_ART.win;
     const img = $('endImg'), shot = $('ecShot');
     if (!img || !shot) return;
-    if (img.getAttribute('src') !== 'a/' + a.f) img.src = 'a/' + a.f;
+    if (img.getAttribute('src') !== a.f) img.src = a.f;
     const place = function () {
       const w = shot.clientWidth || 390;
       const scale = w / a.w;
@@ -12119,7 +12119,7 @@ window.hmi = function (n) {
     }
     const lL = $('endLaurelL'), lR = $('endLaurelR');
     const lname = draw ? 'end-wreath-silver' : (win ? 'end-wreath-gold' : 'end-wreath-copper');
-    if (lL) lL.innerHTML = '<img src="a/' + lname + '.webp" alt="">';
+    if (lL) lL.innerHTML = '<img src="' + lname + '.webp" alt="">';
     if (lR) lR.innerHTML = '';
 
     /* the four cells: moves and time at once, accuracy and blunders when the
@@ -14949,7 +14949,7 @@ window.hmi = function (n) {
 
     /* ---- profile card ---- */
     function paintProfile() {
-      ht('hmPav', '<img src="a/avatar-1.webp" alt="">');
+      ht('hmPav', '<img src="avatar-1.webp" alt="">');
       tx('hmName', myLabel());
       ht('hmPencil', ic('pencil-simple-fill'));
       tx('hmState', t('frOnline'));
@@ -14973,7 +14973,7 @@ window.hmi = function (n) {
     /* the three portraits the design ships with, in order */
     function friendAvatar(i) {
       const n = [2, 3, 1][i % 3];
-      return '<img src="a/avatar-' + n + '.webp" alt="">';
+      return '<img src="avatar-' + n + '.webp" alt="">';
     }
     function friendTile(f, i) {
       const sub = f.online ? (ic('matches') + t('frOnline')) : esc(f.seenText || '');

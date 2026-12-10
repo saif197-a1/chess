@@ -1,20 +1,20 @@
-/* build edbeaa81f2eca24d5ab0aa3e4ed26b70 */
-const CACHE = 'legend-chess-edbeaa81f2eca24d5ab0aa3e4ed26b70';
+/* build 713441ab0c951c8f8ef143b9620eae6b */
+const CACHE = 'legend-chess-713441ab0c951c8f8ef143b9620eae6b';
 /* theme.ogg is the background music, ~531 KB: precached so it plays offline too */
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png', 'theme.ogg', 'intro-poster.jpg',
-  'a/home-header.webp', 'a/home-logo.webp', 'a/home-hero.webp', 'a/home-trophy.webp',
-  'a/avatar-1.webp', 'a/avatar-2.webp', 'a/avatar-3.webp',
-  'a/end-bg.webp',
-  'a/end-crown.webp','a/end-crown-ref.webp','a/end-win.webp','a/end-draw.webp','a/end-lose.webp',
-  'a/end-broken.webp',
-  'a/end-scale.webp',
-  'a/end-wreath-gold.webp',
-  'a/end-wreath-silver.webp',
-  'a/end-wreath-copper.webp',
-  'a/end-house.png',
-  'a/end-play.png',
-  'a/end-replay.png',
-  'a/end-share.png'
+  'home-header.webp', 'home-logo.webp', 'home-hero.webp', 'home-trophy.webp',
+  'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp',
+  'end-bg.webp',
+  'end-crown.webp','end-crown-ref.webp','end-win.webp','end-draw.webp','end-lose.webp',
+  'end-broken.webp',
+  'end-scale.webp',
+  'end-wreath-gold.webp',
+  'end-wreath-silver.webp',
+  'end-wreath-copper.webp',
+  'end-house.png',
+  'end-play.png',
+  'end-replay.png',
+  'end-share.png'
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
