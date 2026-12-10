@@ -1,6 +1,7 @@
-/* build f637be37afee4fa4dc89c545de63d6ad */
-const CACHE = 'legend-chess-f637be37afee4fa4dc89c545de63d6ad';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png'];
+/* build dfc9095fe8fd7914c8c0b9ea0016395f */
+const CACHE = 'legend-chess-dfc9095fe8fd7914c8c0b9ea0016395f';
+/* theme.ogg is the background music, ~531 KB: precached so it plays offline too */
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png', 'theme.ogg'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
