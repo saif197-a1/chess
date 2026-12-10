@@ -1,7 +1,9 @@
-/* build 68f37c4e2c7c540e9cf0897ed9545af4 */
-const CACHE = 'legend-chess-68f37c4e2c7c540e9cf0897ed9545af4';
-/* theme.ogg is the background music, ~531 KB: precached so it plays offline too */
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png', 'og.png', 'theme.ogg', 'intro-poster.jpg',
+/* build c54fe47fc8cd31c776275dac2b6ed92b */
+const CACHE = 'legend-chess-c54fe47fc8cd31c776275dac2b6ed92b';
+/* the install precache is the shell only. og.png (378 KB) is never used by the app
+   and theme.ogg (543 KB) is only needed once the music starts, so both stay out:
+   they are cached by the fetch handler on first real use instead. */
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png', 'intro-poster.jpg',
   'home-header.webp', 'home-logo.webp', 'home-hero.webp', 'home-trophy.webp',
   'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp',
   'end-bg.webp',
@@ -38,6 +40,9 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
   /* the intro video streams with range requests: leave it to the browser */
   if (/\.mp4$/i.test(url.pathname)) return;
+  /* og.png is for link previews only: it is never fetched by the app, so it is
+     never cached either, and it never rides along with an install */
+  if (/\/og\.png$/i.test(url.pathname)) return;
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
   if (isDoc) {
     /* network first: a fresh upload is picked up at once; the cache is the offline fallback */
@@ -50,6 +55,7 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
+  /* the music file is cached the first time it is actually played */
   e.respondWith(caches.match(req).then(function (hit) {
     return hit || fetch(req).then(function (res) {
       const copy = res.clone();

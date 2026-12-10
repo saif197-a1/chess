@@ -1697,6 +1697,7 @@ body{background:transparent}
    ===================================================================== */
 :root{
   --g:16px;
+  --navgap:calc(14px + env(safe-area-inset-bottom));
   --h-s:32px; --h-m:40px; --h-l:48px; --h-xl:56px;
   --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:24px;
   --f-xs:11px; --f-s:12.5px; --f-m:14px; --f-l:16px; --f-xl:20px; --f-xxl:30px;
@@ -3771,13 +3772,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
    screen, always clear of the home indicator, on every page and every length. */
 .hm-nav{position:fixed;z-index:60;left:50%;transform:translateX(-50%);right:auto;
   width:calc(100% - 2 * var(--g) - 26px);max-width:calc(560px - 2 * var(--g) - 26px);
-  bottom:calc(38px + env(safe-area-inset-bottom));margin:0}
-.pvx-nav{bottom:calc(10px + env(safe-area-inset-bottom))}
+  bottom:var(--navgap);margin:0}
+/* one bar, one place: the home bar used to sit at 38px and the inner pages at
+   10px, so the bar jumped between screens. --navgap is the single source and
+   the page paddings are built from it plus the bar's own 60px height. */
+.pvx-nav{bottom:var(--navgap)}
 /* nothing hides under it: the home column and every page keep a clear strip at
    the end that is exactly the bar plus its gap */
-body:has(#homeView.active) .app{padding-bottom:calc(114px + env(safe-area-inset-bottom))}
+body:has(#homeView.active) .app{padding-bottom:calc(var(--navgap) + 76px)}
 #profileView .pv,#friendsView .pv,#chalView .pv,#achView .pv{
-  min-height:calc(100dvh - 28px);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  min-height:calc(100dvh - 28px);padding-bottom:calc(var(--navgap) + 76px)}
 
 /* the two numbers on التحديات used to be told apart only by a hover title, which
    a phone never shows: the chip now says whose rating it is, and the card says
@@ -4906,8 +4910,8 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <body>
 <div class="intro" id="intro">
   <img class="intro-poster" id="introPoster" src="intro-poster.jpg" alt="">
-  <video class="intro-v" id="introV" src="intro.mp4" muted autoplay playsinline webkit-playsinline
-         preload="auto" disablepictureinpicture aria-hidden="true"></video>
+  <video class="intro-v" id="introV" muted playsinline webkit-playsinline
+         preload="metadata" disablepictureinpicture aria-hidden="true"></video>
 </div>
 <script>
 /* Opening video. Plays once per session, before the home screen, with no controls.
@@ -4952,10 +4956,44 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
   v.addEventListener('loadeddata', firstFrame);
   v.addEventListener('ended', done);
   v.addEventListener('error', done);
-  /* the poster is the first frame, so a slow connection shows the video's own
-     image at once; if nothing can play at all, the app opens after 9s */
-  setTimeout(function () { if (!el.classList.contains('on')) done(); }, 9000);
-  loud();
+  /* the video is not fetched with the page: the poster (its own first frame, 36 KB)
+     holds the screen while the HTML, CSS and the home art get the connection first.
+     Only once the page has painted and the browser is idle do we attach the file. */
+  var started = false;
+  function start() {
+    if (closed || started) return;
+    started = true;
+    v.preload = 'auto';
+    v.src = 'intro.mp4';
+    try { v.load(); } catch (e) {}
+    /* ready in 3.5s or the opening closes itself, smoothly, on the poster */
+    setTimeout(function () { if (!played) done(); }, 3500);
+    /* and a hard stop: a link slow enough to keep the video loading must never
+       hold the app behind the poster */
+    setTimeout(function () { done(); }, 9000);
+    loud();
+  }
+  /* the video waits until the page has painted its first frame: the whole app is
+     one 3.8 MB document, so on a slow link load/DOMContentLoaded only arrive after
+     everything is downloaded and the poster would sit alone for 20s. The first
+     contentful paint is the honest "the page has something on screen" moment, and
+     the opening takes its turn right after it. If paint is never reported, 4s. */
+  function idle(fn) {
+    var fired = false;
+    function go() {
+      if (fired) return;
+      fired = true;
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 900 });
+      else setTimeout(fn, 120);
+    }
+    try {
+      new PerformanceObserver(function (l, o) {
+        l.getEntries().forEach(function (e) { if (e.name === 'first-contentful-paint') { o.disconnect(); go(); } });
+      }).observe({ type: 'paint', buffered: true });
+    } catch (e) {}
+    setTimeout(go, 4000);
+  }
+  idle(start);
 })();
 </script>
 <div class="splash" id="splash" aria-hidden="true">
@@ -5065,7 +5103,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 
   <section class="view" id="authView">
     <div class="home-hero">
-      <img class="home-logo" id="authMark" alt="">
+      <img class="home-logo" id="authMark" alt="" loading="lazy" decoding="async">
       <h1 class="home-title" id="authTitle"></h1>
     </div>
     <div class="auth-card">
@@ -5185,7 +5223,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
   <div class="mate-stamp" id="mateStamp"><span class="mate-word" id="mateWord"></span></div>
   <div class="end-card" id="endCard">
     <div class="ec-shot" id="ecShot">
-      <img class="ec-img" id="endImg" alt="">
+      <img class="ec-img" id="endImg" alt="" loading="lazy" decoding="async">
       <div class="ec-code" id="ecCode">
         <svg class="cc-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
           <linearGradient id="ccGold" x1="0" y1="0" x2="0" y2="1">
@@ -5196,7 +5234,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
             <stop offset="0" stop-color="#E9E2EA"/><stop offset=".5" stop-color="#C6B8C2"/><stop offset="1" stop-color="#8E7F8C"/></linearGradient>
         </defs></svg>
         <div class="cc-head">
-          <img class="cc-logo" id="ccLogo" alt="">
+          <img class="cc-logo" id="ccLogo" alt="" loading="lazy" decoding="async">
           <span class="cc-title" id="ccRes"></span>
           <span class="cc-hsp"></span>
         </div>
@@ -5248,7 +5286,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 </div>
 
 <div class="bye" id="bye">
-  <img class="bye-logo" id="byeLogo" alt="">
+  <img class="bye-logo" id="byeLogo" alt="" loading="lazy" decoding="async">
   <button class="hbtn primary" id="byeBtn" type="button"></button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -10287,7 +10325,7 @@ window.hmi = function (n) {
   }
   function avatarOf(a) {
     const v = String(a || '');
-    if (v.indexOf('img:') === 0) return '<img class="av-img" src="' + v.slice(4) + '" alt="">';
+    if (v.indexOf('img:') === 0) return '<img class="av-img" src="' + v.slice(4) + '" alt="" loading="lazy" decoding="async">';
     const piece = v.indexOf('piece:') === 0 ? v.slice(6) : 'n';
     return '<span class="av-piece">' + pieceMarkup(piece, 'w') + '</span>';
   }
@@ -15271,7 +15309,9 @@ window.hmi = function (n) {
 
     /* ---- profile card ---- */
     function paintProfile() {
-      ht('hmPav', '<img src="avatar-1.webp" alt="">');
+      /* the home card used to hardcode the stock avatar, so a photo uploaded on
+         the profile page never showed up here. The stock art stays the default. */
+      ht('hmPav', S.profile.avatar ? avatarInner() : '<img src="avatar-1.webp" alt="">');
       tx('hmName', myLabel());
       ht('hmPencil', ic('pencil-simple-fill'));
       tx('hmState', t('frOnline'));
