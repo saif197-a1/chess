@@ -2518,10 +2518,10 @@ body:not(.chrome-off) .app{gap:0;padding:0;justify-content:flex-start}
 .hm-dtitle{font-size:12.5px;font-weight:700;line-height:1.2}
 .hm-dayIc svg{width:16px;height:16px;color:#F2C17C}
 .hm-calIc svg{width:21px;height:21px;color:#A78BFA}
-.hm-cup{display:block;margin:2px auto 0;width:76px;height:51px;
-  background:var(--hm-cup) center/contain no-repeat;
-  -webkit-mask-image:radial-gradient(closest-side,#000 66%,rgba(0,0,0,.5) 84%,transparent 100%);
-  mask-image:radial-gradient(closest-side,#000 66%,rgba(0,0,0,.5) 84%,transparent 100%)}
+/* the trophy keeps its own alpha and its own 217x190 ratio: the radial mask
+   used to cut the laurel tips off and made the cup read as hollow */
+.hm-cup{display:block;margin:2px auto 0;width:66px;height:58px;
+  background:var(--hm-cup) center/contain no-repeat}
 .hm-dtext{text-align:right;font-size:9.5px;font-weight:600;color:#B9A9DA;margin-top:1px}
 .hm-prog{display:flex;align-items:center;gap:8px;margin-top:5px;direction:rtl}
 .hm-num{font-size:10px;font-weight:800;white-space:nowrap;direction:ltr}
@@ -2835,8 +2835,11 @@ body:has(#profileView.active) .topbar{display:none}
   box-shadow:inset 0 0 44px -22px rgba(214,168,74,.7),0 14px 30px -22px rgba(0,0,0,.9)}
 .chz-info{grid-area:info;display:flex;flex-direction:column;gap:4px;min-width:0}
 .chz-art{grid-area:art;display:flex;align-items:center;justify-content:center}
-.chz-cup{display:block;width:92px;height:89px;background:var(--hm-cup) center/contain no-repeat;
-  filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));mix-blend-mode:screen}
+/* the cup is drawn with its own alpha: screen-blending it on a dark card washed
+   the cut-out edges into a pale halo, which read as "the cup is not filled".
+   The artwork is left alone and the shadow stays, the blend goes. */
+.chz-cup{display:block;width:92px;height:81px;background:var(--hm-cup) center/contain no-repeat;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.42))}
 .chz-ct{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800;color:#F2C17C}
 .chz-ok{display:inline-flex;width:16px;height:16px;color:#2FD16B}
 .chz-ok svg{width:16px;height:16px}
@@ -3737,7 +3740,7 @@ body.end-open .app{overflow:hidden}
 .cc-hb-p3{width:72px;height:72px;left:64px;top:8px;transform:rotate(-4deg)}
 
 /* page-level: kill horizontal overflow + system scrollbar line on the edge (2026-12-10) */
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 html{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 
@@ -3757,6 +3760,80 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 #homeBtn::after{left:-7px;right:-7px;top:-7px;bottom:-7px}
 #histToggle::after{left:0;right:0;top:-4px;bottom:-4px}
 #moreClose::after{left:-4px;right:-4px;top:-4px;bottom:-4px}
+
+/* ---- v30: the bottom bar stays on screen (2026-12-10) ----
+   The bar lived inside the page as position:sticky, and it stopped sticking the
+   moment a page grew taller than the screen: body carried overflow-x:hidden,
+   which quietly turns the body into a scroll container and kills sticky for
+   everything inside it. That is why on التحديات the bar dropped below the fold
+   and only its icons showed, with the labels cut by the screen edge.
+   The guard is clip now (no scroll container), and the bar is fixed: always on
+   screen, always clear of the home indicator, on every page and every length. */
+.hm-nav{position:fixed;z-index:60;left:50%;transform:translateX(-50%);right:auto;
+  width:calc(100% - 2 * var(--g) - 26px);max-width:calc(560px - 2 * var(--g) - 26px);
+  bottom:calc(38px + env(safe-area-inset-bottom));margin:0}
+.pvx-nav{bottom:calc(10px + env(safe-area-inset-bottom))}
+/* nothing hides under it: the home column and every page keep a clear strip at
+   the end that is exactly the bar plus its gap */
+body:has(#homeView.active) .app{padding-bottom:calc(114px + env(safe-area-inset-bottom))}
+#profileView .pv,#friendsView .pv,#chalView .pv,#achView .pv{
+  min-height:calc(100dvh - 28px);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+
+/* the two numbers on التحديات used to be told apart only by a hover title, which
+   a phone never shows: the chip now says whose rating it is, and the card says
+   the number next to the stars is the puzzle's difficulty */
+.chz-pl{font-size:10px;font-weight:800;color:#C6A768;letter-spacing:.01em;
+  margin-left:2px;padding-left:7px;border-left:1px solid rgba(214,168,74,.34);direction:rtl}
+.chz-rl{font-size:10px;font-weight:700;color:#8C7FA8;letter-spacing:.01em;margin-right:-2px}
+
+/* ---- challenges: look at the position first, then pick a side (2026-12-10) ----
+   the swap toggle is gone; the card offers «عرض الموقف» and «العب الآن» opens the
+   side picker, so the choice of colour is made in the open and the picker says
+   out loud when a side is not the one the puzzle asks for */
+.chz-view{grid-area:side;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;
+  border:1px solid rgba(185,139,255,.45);border-radius:11px;background:rgba(155,91,255,.10);
+  color:#C9B3FF;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.chz-view:active{background:rgba(155,91,255,.2)}
+
+.chs-opt{display:flex;align-items:center;gap:10px;width:100%;padding:12px;margin-bottom:8px;
+  border:1px solid rgba(160,120,255,.32);border-radius:14px;background:rgba(124,58,237,.10);
+  font-family:inherit;text-align:right;cursor:pointer}
+.chs-opt:last-child{margin-bottom:0}
+.chs-opt.own{border-color:rgba(214,168,74,.45);background:rgba(214,168,74,.10)}
+.chs-dot{width:18px;height:18px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(255,255,255,.38)}
+.chs-dot.w{background:#F4F1FA}
+.chs-dot.b{background:#1A1230}
+.chs-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chs-tx b{font-size:13.5px;font-weight:800;color:#fff}
+.chs-tx span{font-size:10.5px;font-weight:600;color:#A99BC8}
+.chs-opt.own .chs-tx span{color:#D9BE84}
+
+.chp-bd{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1/1;
+  border-radius:12px;overflow:hidden;border:1px solid rgba(150,120,230,.25)}
+.chp-sq{position:relative;display:flex;align-items:center;justify-content:center;background:var(--sq-light)}
+.chp-sq.d{background:var(--wood)}
+.chp-p{display:block;width:86%;height:86%}
+.chp-p svg{display:block;width:100%;height:100%}
+.chp-goal{margin-top:10px;text-align:center;font-size:12px;font-weight:800;color:#EFE9FF}
+
+/* the reward the card promises, sitting over the cup: the real rating points a
+   win would pay on this puzzle, not a decoration */
+.chz-art{flex-direction:column;gap:6px}
+.chz-pts{display:inline-flex;align-items:baseline;gap:4px;padding:2px 9px;border-radius:9px;
+  background:rgba(214,168,74,.14);border:1px solid rgba(214,168,74,.42);color:#F2C17C;
+  font-size:10.5px;font-weight:800;white-space:nowrap}
+.chz-pts b{font-size:12.5px;font-weight:900;color:#FFD98A}
+.chz-pts.off{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#9C8FBC;font-weight:700}
+
+/* today's challenge card is one big tap target: the whole card opens the
+   challenge page on the day tab, so nothing inside it may swallow the tap */
+.hm-day{cursor:pointer;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.hm-day>*{pointer-events:none}
+.hm-day:active,.hm-day.is-press{transform:scale(.972);border-color:rgba(214,168,74,.62);
+  box-shadow:0 10px 22px -18px #000,inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(214,168,74,.28)}
+.hm-day:focus-visible{outline:2px solid #B98BFF;outline-offset:2px}
+@media (hover:hover){.hm-day:hover{border-color:rgba(214,168,74,.42)}}
 /* ===== STAGE 2 THEMES (generated by gen_themes.py from themes_spec.py; do not edit by hand) ===== */
 svg[viewBox="0 0 45 45"] [fill="#F6F3FF" i],svg[viewBox="0 0 45 45"] [style*="fill:#F6F3FF" i]{fill:var(--pw-f,#F6F3FF)!important}
 svg[viewBox="0 0 45 45"] [stroke="#4A3A85" i],svg[viewBox="0 0 45 45"] [style*="stroke:#4A3A85" i]{stroke:var(--pw-s,#4A3A85)!important}
@@ -4951,7 +5028,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
         </section>
 
         <div class="hm-duo">
-          <section class="hm-card hm-day">
+          <section class="hm-card hm-day" id="hmDayCard" role="button" tabindex="0">
             <div class="hm-dhead"><span class="hm-dtitle" id="hmDayTitle"></span><span class="hm-dayIc" id="hmDayIc"></span></div>
             <div class="hm-cup"></div>
             <div class="hm-dtext" id="hmDayText"></div>
@@ -6512,7 +6589,8 @@ Object.assign(I18N.ar, {
   chalC_crown:'أكمل تحدي اليوم مرة واحدة', chalC_coin:'أكمل تحدي اليوم 3 مرات',
   chalC_gem:'أكمل التحدي الأسبوعي مرة واحدة', chalC_medal:'أكمل تحدي الموسم مرة واحدة',
   chalLocked:'مقفول', chalGot:'اتفتحت',
-  chalRating:'تقييم الألغاز', chalTier_easy:'سهل', chalTier_med:'متوسط', chalTier_hard:'صعب',
+  chalRating:'تقييم الألغاز', chalRatingShort:'تقييمك', chalDiffShort:'صعوبة',
+    chalViewPos:'عرض الموقف', chalPtsWin:'نقطة', chalPtsDone:'خلصت نقط الفترة', chalPickSide:'اختار جانبك', chalSideOwn:'الجانب اللي التحدي بيطلبه', chalSideOther:'نفس الموقف من الجانب التاني', chalStart:'ابدأ', chalTier_easy:'سهل', chalTier_med:'متوسط', chalTier_hard:'صعب',
   chalWinWhite:'اكسب الموقف بالأبيض', chalWinBlack:'اكسب الموقف بالأسود', chalGoalDraw:'اقبض التعادل',
   chalSideSwap:'بدّل الجانب', chalPlayAgain:'العب تاني', chalSolved:'حلّيت التحدي', chalFailed:'التحدي محلولش',
   achG6:'التحديات',
@@ -6533,7 +6611,8 @@ Object.assign(I18N.en, {
   chalC_crown:'Finish the daily challenge once', chalC_coin:'Finish the daily challenge 3 times',
   chalC_gem:'Finish the weekly challenge once', chalC_medal:'Finish the season challenge once',
   chalLocked:'Locked', chalGot:'Unlocked',
-  chalRating:'Puzzle rating', chalTier_easy:'Easy', chalTier_med:'Medium', chalTier_hard:'Hard',
+  chalRating:'Puzzle rating', chalRatingShort:'Your rating', chalDiffShort:'Difficulty',
+    chalViewPos:'Show position', chalPtsWin:'pts', chalPtsDone:'Points already earned', chalPickSide:'Pick your side', chalSideOwn:'The side the puzzle asks for', chalSideOther:'Same position, other side', chalStart:'Start', chalTier_easy:'Easy', chalTier_med:'Medium', chalTier_hard:'Hard',
   chalWinWhite:'Win the position as White', chalWinBlack:'Win the position as Black', chalGoalDraw:'Hold the draw',
   chalSideSwap:'Swap side', chalPlayAgain:'Play again', chalSolved:'Challenge solved', chalFailed:'Challenge failed',
   achG6:'Challenges',
@@ -9196,10 +9275,15 @@ window.hmi = function (n) {
     S.statDone = true;
     clearLive();
     if (isLocal()) return;
+    /* a challenge is a world of its own: it never moves the normal play numbers,
+       the normal achievements or the log. It only writes its own ledger. */
+    if (S.pz) {
+      if (S.result === 'win') chzWin(Date.now());
+      pzFinish();
+      return;
+    }
     bumpStats();
     recordGame();
-    /* a challenge is scored here too, so mate, resign, claim and agreement all
-       reach the same judge */
     pzFinish();
   }
 
@@ -13342,6 +13426,19 @@ window.hmi = function (n) {
     parts[3] = '-';
     return parts.join(' ');
   }
+  /* what a win on this puzzle is worth, in the same currency pzFinish() pays:
+     the rating points it would add. Same K, same expectation, so the card can
+     never promise a number the scoring does not deliver, and a harder puzzle is
+     always worth more than an easier one. */
+  function chzWinPoints(q) {
+    const p = S.profile || {};
+    const n = (typeof p.pzn === 'number') ? p.pzn : 0;
+    const K = n < 20 ? 32 : 16;
+    const ex = 1 / (1 + Math.pow(10, ((q.rate || 1000) - pzNow()) / 400));
+    const rated = !(p.pza && p.pza[chzKey(chzTab)]);
+    return { gain: Math.max(0, Math.round(K * (1 - ex))), rated: rated };
+  }
+
   /* the puzzle rating: its own number, nothing to do with the match rating */
   function pzNow() {
     const r = S.profile && S.profile.pzr;
@@ -13456,11 +13553,16 @@ window.hmi = function (n) {
   }
   /* start the current challenge: the position is the game, the engine is the
      opponent and the judge, and only the real result counts as a solve */
-  function chzPlay() {
+  /* A challenge that names a colour ("win with white") has one way in: the side
+     it names. Only a challenge whose condition names no side is open to either
+     colour, and only that one asks which side to play. */
+  function chzFreeSide(q) { return !q || !q.side || q.anySide === true; }
+
+  /* the side is chosen before every attempt, so the card no longer needs a
+     swap toggle: the position preview and the picker are the two doors in */
+  function chzStartWith(q, side) {
     const kind = chzTab;
-    const q = chzCurrent(kind);
-    const flipped = !!chzAlt[q.id];
-    const side = flipped ? (q.side === 'w' ? 'b' : 'w') : q.side;
+    const flipped = side !== q.side;
     const opts = {
       color: side,
       diff: 'medium',
@@ -13470,6 +13572,60 @@ window.hmi = function (n) {
     if (q.pre && q.pre.length) opts.preload = q.pre.slice();
     if (q.fen) opts.fen = flipped ? chzFlipFen(q.fen) : q.fen;
     newGame(opts);
+  }
+
+  /* pick a side: the puzzle's own side is named, and the other one says plainly
+     that it is the same position played from the other side */
+  function chzSideSheet(q) {
+    const own = q.side === 'w' ? 'w' : 'b';
+    const other = own === 'w' ? 'b' : 'w';
+    const canFlip = !!q.fen;
+    const row = function (s, sub, cls) {
+      return '<button class="chs-opt ' + cls + '" data-side="' + s + '" type="button">' +
+        '<span class="chs-dot ' + s + '"></span>' +
+        '<span class="chs-tx"><b>' + t(s === 'w' ? 'white' : 'black') + '</b>' +
+        '<span>' + sub + '</span></span></button>';
+    };
+    let body = row(own, t('chalSideOwn'), 'own');
+    if (canFlip) body += row(other, t('chalSideOther'), 'other');
+    openModal(t('chalPickSide'), body, '', function (root) {
+      root.querySelectorAll('[data-side]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          closeModal();
+          chzStartWith(q, b.getAttribute('data-side'));
+        });
+      });
+    });
+  }
+
+  /* look at the position first: a still board, no clock, nothing started */
+  function chzPreviewSheet(q) {
+    const pos = E.parseFen(q.fen || E.START);
+    let cells = '';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const i = sqFromRC(r, c);
+        const p = pos.board[i];
+        const dark = ((Math.floor(i / 8) + (i % 8)) % 2 === 1);
+        cells += '<div class="chp-sq' + (dark ? ' d' : '') + '">' +
+          (p ? '<span class="chp-p">' + pieceMarkup(p.toLowerCase(), p === p.toUpperCase() ? 'w' : 'b') + '</span>' : '') +
+          '</div>';
+      }
+    }
+    const body = '<div class="chp-bd">' + cells + '</div>' +
+      '<div class="chp-goal">' + t(q.goal === 'draw' ? 'chalGoalDraw' : (q.side === 'w' ? 'chalWinWhite' : 'chalWinBlack')) + '</div>';
+    const free = chzFreeSide(q);
+    openModal(t('chalViewPos'), body,
+      '<button class="btn ghost" data-close="1" type="button">' + t('cancel') + '</button>' +
+      '<button class="btn primary" id="chpGo" type="button">' + t(free ? 'chalPickSide' : 'chalPlay') + '</button>',
+      function (root) {
+        root.querySelector('#chpGo').addEventListener('click', function () {
+          closeModal();
+          setTimeout(function () {
+            if (free) chzSideSheet(q); else chzStartWith(q, q.side);
+          }, 150);
+        });
+      });
   }
   function chzDayKeyAt(ts) {
     const d = new Date(ts);
@@ -13540,11 +13696,11 @@ window.hmi = function (n) {
     const q = per.q;
     const done = per.solved;
     const got = S.profile.chalGot || {};
-    const flipped = !!chzAlt[q.id];
     const tier = chzTierOf(q.rate);
     root.innerHTML =
       '<div class="chz-head"><div class="chz-title">' + t('chalTitle') + '</div>' +
-        '<span class="chz-prate" title="' + t('chalRating') + '">' + pvi('star') + '<b>' + pzNow() + '</b></span></div>' +
+        '<span class="chz-prate" title="' + t('chalRating') + '">' + pvi('star') + '<b>' + pzNow() + '</b>' +
+          '<i class="chz-pl">' + t('chalRatingShort') + '</i></span></div>' +
       '<div class="chz-tabs">' +
         ['day', 'week', 'season'].map(function (k) {
           return '<button class="chz-tab' + (chzTab === k ? ' on' : '') + '" type="button" data-ct="' + k + '">' +
@@ -13556,17 +13712,24 @@ window.hmi = function (n) {
           '<div class="chz-badges">' +
             '<span class="chz-tier ' + tier + '">' + t('chalTier_' + tier) + '</span>' +
             '<span class="chz-stars">' + pzStarsHtml(q.rate) + '</span>' +
+            '<span class="chz-rl">' + t('chalDiffShort') + '</span>' +
             '<span class="chz-rate">' + q.rate + '</span>' +
             (done ? '<i class="chz-ok">' + icon('check') + '</i>' : '') +
           '</div>' +
           '<div class="chz-ct">' + esc(chzPzName(q)) + '</div>' +
-          '<div class="chz-cs">' + t(q.goal === 'draw' ? 'chalGoalDraw' : (flipped ? (q.side === 'w' ? 'chalWinBlack' : 'chalWinWhite') : (q.side === 'w' ? 'chalWinWhite' : 'chalWinBlack'))) + '</div>' +
+          '<div class="chz-cs">' + t(q.goal === 'draw' ? 'chalGoalDraw' : (q.side === 'w' ? 'chalWinWhite' : 'chalWinBlack')) + '</div>' +
           '<div class="chz-src">' + esc(chzPzSrc(q)) + '</div>' +
           '<div class="chz-left">' + t('chalLeft') + '</div>' +
           '<div class="chz-time"><span id="chzClock">' + chzClock(per.end - Date.now()) + '</span>' + icon('clock') + '</div>' +
         '</div>' +
-        '<div class="chz-art"><span class="chz-cup"></span></div>' +
-        (q.alt ? '<button class="chz-side" id="chzSide" type="button">' + pvi('matches') + '<span>' + t('chalSideSwap') + '</span></button>' : '') +
+        '<div class="chz-art">' +
+          (function () {
+            const wp = chzWinPoints(q);
+            return '<span class="chz-pts' + (wp.rated ? '' : ' off') + '">' +
+              (wp.rated ? '<b>+' + wp.gain + '</b> ' + t('chalPtsWin') : t('chalPtsDone')) + '</span>';
+          })() +
+          '<span class="chz-cup"></span></div>' +
+        '<button class="chz-view" id="chzView" type="button">' + t('chalViewPos') + '</button>' +
         '<button class="chz-play" id="chzPlay" type="button">' + (done ? t('chalPlayAgain') : t('chalPlay')) + '</button>' +
       '</div>' +
       '<div class="chz-rhead"><span class="chz-rh">' + t('chalRewards') + '</span>' +
@@ -13580,9 +13743,12 @@ window.hmi = function (n) {
       b.addEventListener('click', function () { chzRewardsSheet(); });
     });
     root.querySelector('#chzAll').addEventListener('click', function () { chzRewardsSheet(); });
-    root.querySelector('#chzPlay').addEventListener('click', function () { chzPlay(); });
-    const sideBtn = root.querySelector('#chzSide');
-    if (sideBtn) sideBtn.addEventListener('click', function () { chzAlt[q.id] = !chzAlt[q.id]; chzPaint(); });
+    root.querySelector('#chzPlay').addEventListener('click', function () {
+      if (chzFreeSide(q)) { chzSideSheet(q); return; }
+      chzStartWith(q, q.side);
+    });
+    const viewBtn = root.querySelector('#chzView');
+    if (viewBtn) viewBtn.addEventListener('click', function () { chzPreviewSheet(q); });
     root.querySelector('#chzNavHome').addEventListener('click', function () { showView('home'); });
     root.querySelector('#chzNavFriends').addEventListener('click', function () { showFriendsPage(); });
     root.querySelector('#chzNavAcc').addEventListener('click', function () { showProfilePage(); });
@@ -13590,7 +13756,8 @@ window.hmi = function (n) {
     chzTimer = setInterval(chzTick, 1000);
   }
   function renderChalPage() { chzPaint(); }
-  function showChalPage() {
+  function showChalPage(tab) {
+    if (tab === 'day' || tab === 'week' || tab === 'season') chzTab = tab;
     chzPaint();
     showView('chal');
   }
@@ -15318,6 +15485,24 @@ window.hmi = function (n) {
       }
       on('hmNavHome', function () { if (S.view !== 'home') showView('home'); });
       on('hmNavMatch', function () { showChalPage(); });
+      const dayCard = el('hmDayCard');
+      if (dayCard) {
+        /* the whole card is the button: it opens the challenge page on the day
+           tab, exactly like the trophy item in the bottom bar (which is not
+           gated either, so browsing the challenge needs no account) */
+        const goDay = function () { showChalPage('day'); };
+        dayCard.addEventListener('click', goDay);
+        dayCard.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goDay(); }
+        });
+        const press = function (on) {
+          if (on) dayCard.classList.add('is-press'); else dayCard.classList.remove('is-press');
+        };
+        dayCard.addEventListener('pointerdown', function () { press(true); });
+        dayCard.addEventListener('pointerup', function () { press(false); });
+        dayCard.addEventListener('pointercancel', function () { press(false); });
+        dayCard.addEventListener('pointerleave', function () { press(false); });
+      }
       on('hmNavFriends', function () { gated(showFriendsPage); });
       on('hmNavAcc', function () { gated(showProfilePage); });
       const achCard = el('hmAchCard');
