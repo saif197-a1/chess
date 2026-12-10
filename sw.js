@@ -1,5 +1,5 @@
-/* build c8aecb6204fa96343695e59070258df6 */
-const CACHE = 'legend-chess-c8aecb6204fa96343695e59070258df6';
+/* build d96748fb89a964b50e04f14e8deb0c79 */
+const CACHE = 'legend-chess-d96748fb89a964b50e04f14e8deb0c79';
 /* the install precache is the shell only. og.png (378 KB) is never used by the app
    and theme.ogg (543 KB) is only needed once the music starts, so both stay out:
    they are cached by the fetch handler on first real use instead. */
@@ -7,16 +7,13 @@ const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon
   'home-header.webp', 'home-logo.webp', 'home-hero.webp', 'home-trophy.webp',
   'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp',
   'end-bg.webp',
-  'end-crown.webp','end-crown-ref.webp','end-win.webp','end-draw.webp','end-lose.webp',
-  'end-broken.webp',
-  'end-scale.webp',
+  'end-win.webp','end-draw.webp','end-lose.webp',
   'end-wreath-gold.webp',
   'end-wreath-silver.webp',
   'end-wreath-copper.webp',
   'end-house.png',
   'end-play.png',
-  'end-replay.png',
-  'end-share.png'];
+  'end-replay.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
