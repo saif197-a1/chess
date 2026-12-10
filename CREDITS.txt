@@ -1,0 +1,284 @@
+CREDITS — شطرنج الأسطورة / Legend Chess — الأصوات والأيقونات
+آخر تحديث: 2026-12-10
+
+=====================================================================
+الملفات النهائية المعتمدة في اللعبة (أربعة)
+=====================================================================
+sounds/final/move-click4.mp3  — صوت النقلة
+  التسجيل: "Piece Placement.mp3" (freesound 546119) — el_boss
+  الرابط: https://freesound.org/people/el_boss/sounds/546119
+  الترخيص: CC0 1.0 (Creative Commons Zero — ملكية عامة، استخدام تجاري مسموح، بدون شرط إسناد)
+  التاريخ: 2026-12-10
+
+sounds/final/cap2.mp3  — صوت الأكل
+  التسجيل: "Piece Capture.mp3" (546120) + "Piece Placement.mp3" (546119) — el_boss
+  الروابط: https://freesound.org/people/el_boss/sounds/546120
+           https://freesound.org/people/el_boss/sounds/546119
+  الترخيص: CC0 1.0
+  التاريخ: 2026-12-10
+
+sounds/final/castle2.mp3  — صوت التبييت
+  التسجيل: "Piece Placement.mp3" (546119) — el_boss
+  الرابط: https://freesound.org/people/el_boss/sounds/546119
+  الترخيص: CC0 1.0
+  التاريخ: 2026-12-10
+
+sounds/final/check3.mp3  — صوت الكش
+  التسجيل: "Piece Placement.mp3" (546119) — el_boss
+  الرابط: https://freesound.org/people/el_boss/sounds/546119
+  الترخيص: CC0 1.0
+  التاريخ: 2026-12-10
+
+صوت بداية اللعبة: bell4.mp3 (الكريستال) — مُصنَّع بالكامل داخليًا، مفيش عيّنات خارجية،
+الحقوق للمشروع، مفيش إسناد مطلوب.
+
+كل الملفات النهائية: MP3 mono 44.1 kHz، 192 kbps، ذروة -3 dBFS، بدون clipping.
+مفيش أي ملف من chess.com أو lichess أو أي لعبة/تطبيق تجاري.
+
+قاعدة الترخيص:
+كل ملف صوتي في المشروع إما (أ) تسجيل CC0 / ملكية عامة، أو (ب) صوت مُصنَّع بالكامل داخليًا
+من غير أي مادة لطرف تالت. مفيش أي ملف مأخوذ من chess.com أو lichess أو أي لعبة/تطبيق تجاري،
+ومفيش أي تسجيل ترخيصه غير واضح.
+
+كل التسجيلات الحقيقية اتأكد ترخيصها CC0 من كتالوج Openverse (api.openverse.org، فلتر license=cc0)
+واللي بيفهرس تسجيلات Freesound المرخّصة CC0 صراحةً.
+
+ملاحظة عن CC0: الترخيص بيسمح بالاستخدام التجاري والتعديل وإعادة التوزيع من غير شرط إسناد.
+الإسناد هنا مذكور كأثر طيب وللتوثيق، مش التزام قانوني.
+
+=====================================================================
+١) عائلة أصوات النقل الحالية — moves/ (نسخ كليك جاف قصير)
+=====================================================================
+الأساس: تسجيل واحد حقيقي، وكل النسخ مشتقة منه (نفس الغرفة ونفس المسافة من المايك).
+
+ملف المشروع        | التسجيل الأصلي              | المؤلف        | الرابط                                              | الترخيص | التاريخ
+-------------------|-----------------------------|---------------|-----------------------------------------------------|---------|------------
+sounds/click1.mp3  | "Piece Placement.mp3" (546119) | el_boss    | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0 | 2026-12-10
+sounds/click2.mp3  | "Piece Placement.mp3" (546119) | el_boss    | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0 | 2026-12-10
+sounds/click3.mp3  | "Piece Placement.mp3" (546119) | el_boss    | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0 | 2026-12-10
+sounds/click4.mp3  | "Piece Placement.mp3" (546119) | el_boss    | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0 | 2026-12-10
+
+التعديلات على المصدر: قص، highpass خفيف تحت 110 هرتز، خفض ناعم فوق ~5.6 كيلوهرتز،
+تغيير سرعة/طبقة بسيط للنسخ ٢ و٤، رفع خفيف في الوسط لنسخة ٣. مفيش ريفيرب مضاف.
+
+=====================================================================
+٢) عائلة أصوات النقل السابقة — بدائل محفوظة (مستخدمة في demo-moves4.mp3)
+=====================================================================
+ملف                 | التسجيل الأصلي                    | المؤلف                | الرابط                                                  | الترخيص
+--------------------|-----------------------------------|-----------------------|---------------------------------------------------------|--------
+move1.mp3           | "Wood knock" (405549)             | Raclure               | https://freesound.org/people/Raclure/sounds/405549       | CC0 1.0
+move2.mp3           | "Wood Knock Clean Close.wav" (670316) | Geoff-Bremner-Audio | https://freesound.org/people/Geoff-Bremner-Audio/sounds/670316 | CC0 1.0
+move3.mp3           | "Thud1.wav" (146981)              | JWMalahy              | https://freesound.org/people/JWMalahy/sounds/146981      | CC0 1.0
+move4.mp3           | "Hollow Wood Knocking" (554916)   | Yellow434             | https://freesound.org/people/Yellow434/sounds/554916     | CC0 1.0
+
+
+=====================================================================
+٦) عائلة الأكل الحالية — captures/ (cap1..cap4)
+=====================================================================
+كلها من نفس جلسة التسجيل بتاعة el_boss (نفس الغرفة ونفس المايك) — عشان تفضل نفس عيلة صوت النقلة.
+
+ملف المشروع       | التسجيل الأصلي                    | المؤلف   | الرابط                                                | الترخيص
+------------------|-----------------------------------|----------|-------------------------------------------------------|--------
+sounds/cap1.mp3   | "Piece Capture.mp3" (546120)      | el_boss  | https://freesound.org/people/el_boss/sounds/546120     | CC0 1.0
+sounds/cap2.mp3   | "Piece Capture.mp3" (546120) + "Piece Placement.mp3" (546119) | el_boss | https://freesound.org/people/el_boss/sounds/546120 ، https://freesound.org/people/el_boss/sounds/546119 | CC0 1.0
+sounds/cap3.mp3   | "Piece Placement.mp3" (546119) + "Piece Slide.mp3" (546118) | el_boss | https://freesound.org/people/el_boss/sounds/546119 ، https://freesound.org/people/el_boss/sounds/546118 | CC0 1.0
+sounds/cap4.mp3   | "Piece Capture.mp3" (546120)      | el_boss  | https://freesound.org/people/el_boss/sounds/546120     | CC0 1.0
+
+التعديلات: قص، highpass خفيف، خفض ناعم فوق ~4.8 كيلوهرتز، تغيير سرعة/طبقة بسيط،
+ودمج طرقة تانية أو أثر انزلاق من نفس الجلسة. مفيش ريفيرب مضاف.
+
+
+=====================================================================
+٧) عائلة التبييت — castles/ (castle1..castle4)
+=====================================================================
+نفس جلسة el_boss. كل صوت عبارة عن طرقتين من نفس التسجيل، بفاصل قصير (قطعتين اتحركوا).
+
+ملف المشروع          | التسجيل الأصلي                       | المؤلف  | الرابط                                              | الترخيص
+---------------------|--------------------------------------|---------|-----------------------------------------------------|--------
+sounds/castle1.mp3   | "Piece Placement.mp3" (546119)        | el_boss | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0
+sounds/castle2.mp3   | "Piece Placement.mp3" (546119)        | el_boss | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0
+sounds/castle3.mp3   | "Piece Placement.mp3" (546119) + "Piece Slide.mp3" (546118) | el_boss | https://freesound.org/people/el_boss/sounds/546119 ، https://freesound.org/people/el_boss/sounds/546118 | CC0 1.0
+sounds/castle4.mp3   | "Piece Placement.mp3" (546119)        | el_boss | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0
+
+التعديلات: قص، highpass خفيف، خفض ناعم فوق ~4.8 كيلوهرتز، تغيير سرعة/طبقة، ودمج طرقتين
+بفاصل قصير. مفيش ريفيرب مضاف.
+
+
+=====================================================================
+٨) عائلة الكش — checks/ (check1..check4)
+=====================================================================
+الأساس: نفس تسجيل el_boss "Piece Placement" (546119) بسرعة أعلى (أحدّ وأعلى).
+الرنة القصيرة في check2 و check4 مُصنَّعة داخليًا (نغمة غير موسيقية + ضجيج مُرشَّح)
+— مفيش فيها أي عيّنة من طرف تالت.
+
+ملف المشروع         | التسجيل الأصلي                 | المؤلف  | الرابط                                              | الترخيص
+--------------------|--------------------------------|---------|-----------------------------------------------------|--------
+sounds/check1.mp3   | "Piece Placement.mp3" (546119) | el_boss | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0
+sounds/check2.mp3   | "Piece Placement.mp3" (546119) + رنة مُصنَّعة داخليًا | el_boss | https://freesound.org/people/el_boss/sounds/546119 | CC0 1.0
+sounds/check3.mp3   | "Piece Placement.mp3" (546119) | el_boss | https://freesound.org/people/el_boss/sounds/546119   | CC0 1.0
+sounds/check4.mp3   | "Piece Placement.mp3" (546119) + رنة مُصنَّعة داخليًا | el_boss | https://freesound.org/people/el_boss/sounds/546119 | CC0 1.0
+
+التعديلات: قص، highpass خفيف، خفض ناعم فوق ~5.2 كيلوهرتز، رفع طبقة بسيط، ومضاعفة الطرقة في check3.
+
+=====================================================================
+٣) أصوات الأكل والتبييت (capture / castle) وأصوات الكش (check)
+=====================================================================
+مُصنَّعة بالكامل داخليًا (تركيب رقمي من الصفر). مفيش أي عيّنة أو تسجيل لطرف تالت فيها.
+الحقوق: المشروع نفسه. لا يوجد إسناد مطلوب.
+
+=====================================================================
+٤) أصوات بداية اللعبة — الأجراس (bells)
+=====================================================================
+bell-a.mp3, bell-b.mp3, bell-c.mp3, bell1.mp3, bell2.mp3, bell3.mp3, bell4.mp3
+مُصنَّعة بالكامل داخليًا (تركيب رقمي). مفيش عيّنات خارجية. الحقوق: المشروع نفسه.
+
+ملاحظة: bell4.mp3 (الكريستال) هو الصوت المعتمد لبداية اللعبة.
+
+=====================================================================
+٥) ملفات الـ demo
+=====================================================================
+كل ملفات demo-*.mp3 مجرد تجميع لملفات المشروع نفسها + سكوت، مفيش فيها أي مادة جديدة.
+
+=====================================================================
+سجل التحقق
+=====================================================================
+- كل التسجيلات الحقيقية أعلاه ظهرت في نتائج Openverse تحت فلتر license=cc0.
+- تم استبعاد تسجيلات لم يتأكد ترخيصها (مثال: تسجيلات Freesound غير المرخّصة CC0).
+- مفيش أي ملف مأخوذ من أصول ألعاب تجارية.
+
+=====================================================================
+الأيقونات — Material Symbols Rounded (Google)
+=====================================================================
+المصدر: https://fonts.google.com/icons
+مكتبة الأصول: https://github.com/google/material-design-icons
+الترخيص: Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
+نص الترخيص الكامل: assets/icons/LICENSE-APACHE-2.0.txt
+النسخة: Material Symbols Rounded — weight 400 · optical size 24 · fill 0 · grade 0
+        viewBox "0 -960 960 960" · تلوين بـ currentColor (بدون stroke)
+التاريخ: 2026-12-10
+
+الملفات (assets/icons/) — 18 ملف SVG، منزّلة محلياً (مفيش CDN وقت التشغيل):
+  chess_king.svg · chess_queen.svg · chess_rook.svg · chess_bishop.svg
+  chess_knight.svg · chess_pawn.svg · trophy.svg · notifications.svg
+  settings.svg · schedule.svg · add.svg · search.svg · more_vert.svg
+  play_arrow.svg · edit.svg · chevron_left.svg · group.svg · person.svg
+
+الاستخدام: بار التنقّل 24px · أزرار الهيدر 20px · السهم 18px · الأفاتار 26px · الكأس 40px.
+
+=====================================================================
+الشاشة الرئيسية — أصول مولّدة خصيصاً للمشروع
+=====================================================================
+المصدر: الحزمة الأصلية من مولّد التصميم (shatranj-assets.zip) اللي سلّمها صاحب المشروع.
+الترخيص: أصول مولّدة للمشروع — مفيش حقوق طرف تالت، ومفيش أي ملف مأخوذ من لعبة تجارية.
+التاريخ: 2026-12-10
+
+الصور (الأصل 1170px بخلفية شفافة) — النسخ المحسّنة في web/a/ وتتنسخ لـ dist/a/:
+  home-header.webp  780x330   خلفية الهيدر (من img-header.png، مقصوصة على شريط 2.36:1)
+  home-logo.webp    320x224   اللوجو الكامل: الملك + «شطرنج الأسطورة» + الشعار (img-logo.png)
+  home-hero.webp    560x333   رسم كارت «حان وقت المباراة!» (img-hero.png)
+  home-trophy.webp  217x210   كأس «تحدي اليوم» (img-trophy.png)
+  avatar-1.webp     160x160   صورة البروفايل (avatar-1.png)
+  avatar-2.webp     160x160   صورة صديق (avatar-2.png)
+  avatar-3.webp     160x160   صورة صديق (avatar-3.png)
+
+الأيقونات: icon-*.svg بمقاس 24x24 (خط 1.8 · stroke · currentColor) من نفس الحزمة،
+مدمجة في src/hmicons.js كمسارات: home · friends · matches · profile · bell · settings ·
+calendar · clock · play · chevron · trophy · plus · edit · star · level.
+واتضاف اتنين مرسومين بنفس الأسلوب (24x24 · خط 1.8 · stroke) عشان الإنجازات:
+rook (التبييت) · arrow-up (ترقية البيدق) — مفيش لهم مقابل في الحزمة الأصلية.
+
+الاستخدام: الهيدر 390x165 · اللوجو 150px على الشمال · كارت اللعب 172x160 · الكأس 76x51 ·
+أفاتار البروفايل 66px · أفاتار الصديق 46px · أيقونات الناف بار 23px · أزرار الهيدر 19px.
+مجموع الأصول المحسّنة: 128 KB (WebP) بدل 5.4 MB من ملفات PNG الأصلية.
+
+## شاشات النهاية (2026-12-10)
+كل رسومات شاشة النهاية SVG مرسومة جوه المشروع، مفيش أي أصل منقول من تطبيق تاني:
+- CROWN_SVG: التاج الذهبي (كان موجود).
+- BROKEN_SVG: تاج مكسور بشرخ وقطعة ناقصة — جديد، رسم المشروع.
+- SCALE_SVG: ميزان فضوي — جديد، رسم المشروع.
+- LAUREL_SVG: غصن غار واحد بيتعكس للجنب التاني — جديد، رسم المشروع.
+أيقونات كارت الإحصائيات من مجموعتي المشروع: Lucide (ISC) للأربعة (zap/flip/flame/clock)، وأيقونات الأزرار من نفس المجموعة.
+
+------------------------------------------------------------
+End-screen 3D icons (added 2026-12-10)
+------------------------------------------------------------
+Origin:  project icon set, produced for this project and supplied as the source
+         artwork (shatranj-3d-icon-pack). All rights belong to the project.
+License: project asset — free to use and redistribute with the project.
+Files:   web/a/end-crown.webp       <- 01-crown-gold      (normalised: trimmed, centred on a
+         web/a/end-broken.webp      <- 03-crown-broken-copper  300x300 canvas at 80% fill, so all
+         web/a/end-scale.webp       <- 02-balance-scale-silver  three carry the same visual size)
+         web/a/end-play.png         <- 08-play-purple
+         web/a/end-replay.png       <- 09-replay-white
+         web/a/end-share.png        <- 10-share-white
+         web/a/end-house.png        <- 11-home-white
+Note:    the PNGs are used as supplied, with the transparent background kept;
+         they are only trimmed and scaled down in the build. Nothing was redrawn
+         by hand. Two of the supplied exports (03-crown-broken-copper and
+         09-replay-white) carry a soft dark shape behind the artwork; it is part
+         of the supplied file, not something added here.
+
+
+End-screen background (added 2026-12-10)
+------------------------------------------------------------
+Photo:   "Staunton chess set on a walnut and maple board" by Wilfredo Rodriguez (Wilfredor).
+License: CC0 1.0 Universal (public domain dedication).
+Source:  https://commons.wikimedia.org/wiki/File:Staunton_chess_set_on_a_walnut_and_maple_board.jpg
+File:    web/a/end-bg.webp — a 2079x4501 portrait crop of the 7041x4501 original, scaled to
+         780x1688, then violet duotone, edge rim light, centre glow and vignette in the build.
+         Nothing was blurred: the pieces stay sharp.
+
+End-screen laurel wreath (added 2026-12-10)
+------------------------------------------------------------
+Source:  the user's own reference screen REF-END-1 (supplied by the owner of the
+         project). The two gold branches were cut out of that image here: the purple
+         background was keyed out by hue/saturation, only the gold leaves were kept,
+         the stray gold of the crown and the title was dropped by masking the badge
+         disc and the bottom of the crop, and the edges were cleaned with a 3x3
+         close/dilate plus a 0.7px feather. Nothing was redrawn.
+Files:   web/a/end-wreath-gold.webp   the cut-out, as supplied in the reference
+         web/a/end-wreath-silver.webp hue-shifted copy for the draw screen
+         web/a/end-wreath-copper.webp hue-shifted copy for the loss screen
+Size:    re-cut 2026-12-10 from the original reference file (image-fd168e2f.jpg) at 4x before
+         downsampling, 208x80 source, drawn 207px wide (1.41x the circle diameter) under the ring.
+         The two branch ends are joined with a matching stem arc so the laurel reads as one piece,
+         and the leaves are filled to full opacity in the reference's own gold.
+         end-wreath-silver / -copper are recolours of that same cut (same shape, same alpha):
+         silver for the draw screen, copper for the loss screen.
+
+=====================================================================
+أيقونات شاشة النهاية (تُرسم من كود، مش صور)
+=====================================================================
+المصدر: game-icons.net — https://game-icons.net
+الترخيص: CC BY 3.0 (Creative Commons Attribution 3.0)
+         https://creativecommons.org/licenses/by/3.0/
+شرط الإسناد: اسم المؤلف + رابط game-icons.net (مذكورين تحت لكل أيقونة)
+
+lorc/scales                       — lorc       — https://game-icons.net/1x1/lorc/scales.html
+lorc/laurel-crown                 — lorc       — https://game-icons.net/1x1/lorc/laurel-crown.html
+lorc/trophy                       — lorc       — https://game-icons.net/1x1/lorc/trophy.html
+lorc/targeting                    — lorc       — https://game-icons.net/1x1/lorc/targeting.html
+lorc/stopwatch                    — lorc       — https://game-icons.net/1x1/lorc/stopwatch.html
+lorc/hazard-sign                  — lorc       — https://game-icons.net/1x1/lorc/hazard-sign.html
+lorc/magnifying-glass             — lorc       — https://game-icons.net/1x1/lorc/magnifying-glass.html
+lorc/cycle                        — lorc       — https://game-icons.net/1x1/lorc/cycle.html
+skoll/chess-king                  — skoll      — https://game-icons.net/1x1/skoll/chess-king.html
+skoll/chess-pawn                  — skoll      — https://game-icons.net/1x1/skoll/chess-pawn.html
+delapouite/anticlockwise-rotation — delapouite — https://game-icons.net/1x1/delapouite/anticlockwise-rotation.html
+delapouite/house                  — delapouite — https://game-icons.net/1x1/delapouite/house.html
+
+تاريخ الإضافة: 2026-12-10
+
+---------------------------------------------------------------------
+إضافة (شاشة النهاية — الشعارات + خلفية الهيرو)
+---------------------------------------------------------------------
+lorc/laurels                      — lorc       — https://game-icons.net/1x1/lorc/laurels.html
+lorc/crown                        — lorc       — https://game-icons.net/1x1/lorc/crown.html
+lorc/broken-shield                — lorc       — https://game-icons.net/1x1/lorc/broken-shield.html
+(الثلاثة: CC BY 3.0 — تم التحقق من صفحة كل أيقونة على game-icons.net)
+
+خلفية الهيرو في شاشة النهاية (الرقعة بمنظور + القطع المبلورة):
+  مش صورة من أي مكان — مرسومة بالكود بالكامل: تدرّج CSS للرقعة
+  (repeating-conic-gradient + تحويل منظور) وقطع الملك/البيدق مأخوذة من
+  نفس أيقونات game-icons.net المذكورة فوق (skoll/chess-king و skoll/chess-pawn،
+  CC BY 3.0)، مع blur وماسك تدرّج. مفيش أي أصل خارجي ولا طلب شبكة وقت التشغيل.
