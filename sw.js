@@ -1,5 +1,5 @@
-/* build 5d2db558218d560df045686fcca699f1 */
-const CACHE = 'legend-chess-5d2db558218d560df045686fcca699f1';
+/* build 68f37c4e2c7c540e9cf0897ed9545af4 */
+const CACHE = 'legend-chess-68f37c4e2c7c540e9cf0897ed9545af4';
 /* theme.ogg is the background music, ~531 KB: precached so it plays offline too */
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png', 'og.png', 'theme.ogg', 'intro-poster.jpg',
   'home-header.webp', 'home-logo.webp', 'home-hero.webp', 'home-trophy.webp',
