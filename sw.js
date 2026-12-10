@@ -1,5 +1,5 @@
-/* build a473fcf114d1aef301e7a9a904fedd9b */
-const CACHE = 'legend-chess-a473fcf114d1aef301e7a9a904fedd9b';
+/* build f637be37afee4fa4dc89c545de63d6ad */
+const CACHE = 'legend-chess-f637be37afee4fa4dc89c545de63d6ad';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png'];
 
 self.addEventListener('install', function (e) {
