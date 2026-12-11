@@ -3137,9 +3137,15 @@ window.hmi = function (n) {
   }
 
   /* ---------------- views ---------------- */
-  function setMore(on) {
+  function setMore(on, fromNav) {
     const s = $('moreSheet'), b = $('moreBtn');
     if (!s) return;
+    const was = s.classList.contains('show');
+    /* the sheet is a level of its own: back closes it before anything else */
+    if (!fromNav) {
+      if (on && !was) Nav.push(function () { setMore(false, true); });
+      else if (!on && was) Nav.drop();
+    }
     s.classList.toggle('show', !!on);
     s.setAttribute('aria-hidden', on ? 'false' : 'true');
     if (b) {
@@ -3203,7 +3209,17 @@ window.hmi = function (n) {
       busy = true;
       try { fn(); } catch (e) {} finally { busy = false; }
     });
-    return { push: push, replaceTop: replaceTop, drop: drop, depth: function () { return stack.length; } };
+    /* pop one level without touching history: used when the entry is already gone
+       (the wrapper consumed the back itself) or when history and the stack disagree */
+    function back() {
+      const fn = stack.pop();
+      if (!fn) return false;
+      busy = true;
+      try { fn(); } catch (e) {} finally { busy = false; }
+      return true;
+    }
+    return { push: push, replaceTop: replaceTop, drop: drop, back: back,
+             depth: function () { return stack.length; } };
   })();
 
   function showView(v) {
@@ -3247,10 +3263,16 @@ window.hmi = function (n) {
       /* no floating particles on the profile page */
       if (v === 'profile' || v === 'friends' || v === 'chal') FX.stop(); else FX.start();
     }
-    /* leaving home opens a screen; coming back home closes it */
+    /* leaving a screen opens the next one; back returns to the screen it came from */
     if (v !== prevView) {
       if (v === 'home') Nav.drop();
-      else Nav.push(function () { showView('home'); });
+      else {
+        const back = prevView || 'home';
+        Nav.push(function () {
+          if (back === 'chat') { S.view = 'game'; openChat(); }
+          else showView(back);
+        });
+      }
     }
   }
 
@@ -4793,6 +4815,7 @@ window.hmi = function (n) {
   /* the chat is its own page: the board steps aside while you write */
   function openChat() {
     if (!chatOn()) return;
+    if (!CHAT.open) Nav.push(closeChatRaw);
     CHAT.open = true; CHAT.unread = 0; chatPaintBadge();
     /* the chat page overlays the live view instead of switching views: showView()
        stops the match clock for anything that is not 'game', and opening chat
@@ -4805,6 +4828,10 @@ window.hmi = function (n) {
     chatMount();
   }
   function closeChat() {
+    Nav.drop();
+    closeChatRaw();
+  }
+  function closeChatRaw() {
     CHAT.open = false;
     const cv = $('chatView');
     if (cv) cv.classList.remove('active');
@@ -7057,6 +7084,8 @@ window.hmi = function (n) {
 
     es.classList.remove('card', 'mate', 'winner', 'loser', 'draw');
     es.classList.add(draw ? 'draw' : (win ? 'winner' : 'loser'));
+    /* the result is a level of its own: back closes it and returns to the board */
+    if (!es.classList.contains('show')) Nav.push(hideEnd);
 
     /* two different endings: a crown for the winner, a broken heart for the loser */
     $('endBadge').innerHTML = '';
@@ -10294,10 +10323,13 @@ window.hmi = function (n) {
       '</div>';
       root.appendChild(wrap);
       root.classList.add('show');
-      const shut = function () {
+      const shut = function (fromNav) {
+        if (!fromNav) Nav.drop();
         wrap.remove();
         if (!root.children.length) root.classList.remove('show');
       };
+      /* the gate is a level too: back closes it before it can leave the app */
+      Nav.push(function () { shut(true); });
       wrap.addEventListener('click', function (e) {
         const b = e.target.closest ? e.target.closest('[data-g]') : null;
         if (!b) { if (e.target === wrap) shut(); return; }
@@ -10377,6 +10409,21 @@ window.hmi = function (n) {
     return { init: init, refresh: refresh, start: start };
   })();
   window.Home = Home;
+
+  /* the app wrapper asks this before it closes the activity: true means the page
+     consumed the back and moved one level up its own hierarchy */
+  window.__appBack = function () {
+    try {
+      if (!Nav.depth()) return false;
+      let st = null;
+      try { st = history.state; } catch (e) {}
+      /* one history entry per level, so a real back traversal is the normal path;
+         if history and the stack ever disagree, pop the stack directly instead of
+         letting the browser leave the app */
+      if (st && st.lc) history.back(); else Nav.back();
+      return true;
+    } catch (e) { return false; }
+  };
 
   boot();
 })();
