@@ -1,9 +1,9 @@
-/* build d96748fb89a964b50e04f14e8deb0c79 */
-const CACHE = 'legend-chess-d96748fb89a964b50e04f14e8deb0c79';
+/* build 973dcd7e4067c607f7e192f19170aafb */
+const CACHE = 'legend-chess-973dcd7e4067c607f7e192f19170aafb';
 /* the install precache is the shell only. og.png (378 KB) is never used by the app
    and theme.ogg (543 KB) is only needed once the music starts, so both stay out:
    they are cached by the fetch handler on first real use instead. */
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png', 'intro-poster.jpg',
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png',
   'home-header.webp', 'home-logo.webp', 'home-hero.webp', 'home-trophy.webp',
   'avatar-1.webp', 'avatar-2.webp', 'avatar-3.webp',
   'end-bg.webp',
@@ -40,6 +40,9 @@ self.addEventListener('fetch', function (e) {
   /* og.png is for link previews only: it is never fetched by the app, so it is
      never cached either, and it never rides along with an install */
   if (/\/og\.png$/i.test(url.pathname)) return;
+  /* the build id must always come from the network, never from the cache: the page
+     compares it with its own to notice a newer upload */
+  if (/\/build\.txt$/i.test(url.pathname)) return;
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
   if (isDoc) {
     /* network first: a fresh upload is picked up at once; the cache is the offline fallback */
