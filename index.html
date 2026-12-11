@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- the first paint is the open's own colour, inline and before anything else loads,
+     so the window never flashes white or black before the splash is drawn -->
+<style>html,body{margin:0;background:#08000F;color-scheme:dark}html{min-height:100%}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0014">
 <link rel="preload" as="image" href="./home-logo.webp" fetchpriority="high">
@@ -768,27 +771,33 @@ body{font-family:var(--font);font-weight:500}
 
 
 /* ===== intro splash: motion-graphics open ===== */
+/* the open composites: no backdrop-filter (a full-screen blur is the most expensive
+   thing on the page and it used to be animated), only opacity on the way out */
 .splash{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;overflow:hidden;pointer-events:none;
   background:radial-gradient(120% 85% at 50% 44%,rgb(var(--k-4a2096) / .5) 0%,rgb(var(--k-100322) / .95) 54%,var(--c-08000f) 100%);
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-  transition:opacity .8s ease,-webkit-backdrop-filter .8s ease,backdrop-filter .8s ease}
-.splash.out{opacity:0;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}
+  transition:opacity .8s ease;will-change:opacity}
+.splash.out{opacity:0}
+/* the ring and the drifting pieces belong to the open only: the moment it starts to
+   leave they are gone, so no empty ring is left spinning over the home screen */
+.splash.out .sp-arc,.splash.out .sp-pieces,.splash.out .sp-flash{display:none}
+.splash.out .sp-bg{opacity:0;transition:opacity .3s linear}
 .splash.done{display:none}
 
-.sp-bg{position:absolute;width:150vmax;height:150vmax;border-radius:50%;opacity:1;transform:scale(.94);
+.sp-bg{position:absolute;width:150vmax;height:150vmax;border-radius:50%;opacity:1;transform:scale(.94);will-change:transform;
   background:radial-gradient(circle,rgb(var(--k-8b5cf6) / .34) 0%,rgb(var(--k-8b5cf6) / .11) 34%,transparent 62%)}
 .splash.in .sp-bg{animation:spBreath 3.8s cubic-bezier(.3,.7,.3,1) forwards}
 @keyframes spBreath{from{transform:scale(.94)}to{transform:scale(1.07)}}
 
 .sp-pieces{position:absolute;inset:0;pointer-events:none}
 .sp-pc{position:absolute;display:block;width:var(--s,56px);height:var(--s,56px);opacity:0;
-  filter:blur(7px) drop-shadow(0 0 18px rgb(var(--k-8b5cf6) / .75))}
+  filter:blur(3px) drop-shadow(0 0 18px rgb(var(--k-8b5cf6) / .75));
+  will-change:transform,opacity}
 .sp-pc svg{width:100%;height:100%;display:block}
 .splash.in .sp-pc{animation:spDrift 2.7s cubic-bezier(.2,.8,.3,1) forwards;animation-delay:var(--d,0s)}
 @keyframes spDrift{
-  0%{opacity:0;transform:translate3d(0,30px,0) scale(.65) rotate(var(--r,-8deg));filter:blur(10px)}
+  0%{opacity:0;transform:translate3d(0,30px,0) scale(.65) rotate(var(--r,-8deg))}
   28%{opacity:.30}
-  100%{opacity:0;transform:translate3d(var(--dx,0px),-52px,0) scale(1.15) rotate(calc(var(--r,-8deg) * -1));filter:blur(3px)}}
+  100%{opacity:0;transform:translate3d(var(--dx,0px),-52px,0) scale(1.15) rotate(calc(var(--r,-8deg) * -1))}}
 
 .sp-arc{position:absolute;width:min(76vw,336px);height:min(76vw,336px);overflow:visible;opacity:0}
 .sp-arc circle{fill:none;stroke-linecap:round;transform-origin:100px 100px}
@@ -806,7 +815,8 @@ body{font-family:var(--font);font-weight:500}
 
 .sp-logo-wrap{position:relative;display:inline-grid;place-items:center}
 .splash-logo{display:block;width:min(52vw,230px);height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:0;
-  transform:scale(.34) rotate(-14deg);opacity:0;filter:blur(12px);will-change:transform,opacity,filter}
+  transform:scale(.34) rotate(-14deg);opacity:0;
+  filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5));will-change:transform,opacity}
 .sp-flash{position:absolute;width:min(64vw,280px);height:min(64vw,280px);border-radius:50%;opacity:0;
   background:radial-gradient(circle,rgb(var(--k-fff4d6) / .95) 0%,rgb(var(--k-f6d365) / .55) 34%,rgb(var(--k-8b5cf6) / .35) 58%,transparent 74%);
   filter:blur(6px);pointer-events:none}
@@ -821,13 +831,15 @@ body{font-family:var(--font);font-weight:500}
    the time boot finishes, so the logo can never be missing from the first frame */
 .splash-logo{animation:spLogoIn 1.15s cubic-bezier(.16,.92,.28,1) forwards}
 .splash.in .splash-logo{animation-name:spLogoIn}
+/* the logo used to animate blur and drop-shadow every frame; that repaints a 230px
+   image and its shadow on every tick. now it only moves and fades. */
 @keyframes spLogoIn{
-  0%{opacity:0;transform:scale(.52) rotate(-7deg);filter:blur(9px) brightness(1.15)}
-  18%{opacity:1;transform:scale(1.13) rotate(1deg);filter:blur(0) brightness(1.45) drop-shadow(0 18px 54px rgb(var(--k-965aff) / .8))}
-  32%{opacity:1;transform:scale(.988) rotate(-.3deg);filter:blur(0) brightness(1.1) drop-shadow(0 10px 34px rgb(var(--k-8246ff) / .5))}
-  46%{opacity:1;transform:scale(1.018) rotate(0deg);filter:blur(0) brightness(1.04) drop-shadow(0 13px 38px rgb(var(--k-8246ff) / .52))}
-  60%{opacity:1;transform:scale(1.006) rotate(0deg);filter:blur(0) brightness(1.02) drop-shadow(0 11px 34px rgb(var(--k-783cff) / .46))}
-  100%{opacity:1;transform:scale(1.026) rotate(0deg);filter:blur(0) brightness(1) drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5))}}
+  0%{opacity:0;transform:scale(.52) rotate(-7deg)}
+  18%{opacity:1;transform:scale(1.13) rotate(1deg)}
+  32%{opacity:1;transform:scale(.988) rotate(-.3deg)}
+  46%{opacity:1;transform:scale(1.018) rotate(0deg)}
+  60%{opacity:1;transform:scale(1.006) rotate(0deg)}
+  100%{opacity:1;transform:scale(1.026) rotate(0deg)}}
 
 .splash.in @keyframes spSheen{to{left:135%}}
 
@@ -4942,7 +4954,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="شطرنج الأسطورة">
 <meta name="twitter:image" content="https://saif197-a1.github.io/chess/og.png">
-<meta name="lc-build" content="10b7fd4dd900f69039cf31449e51ad7f">
+<meta name="lc-build" content="1df55f9aa6364c11338b3faabc49ed3b">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -14535,10 +14547,9 @@ window.hmi = function (n) {
         const s = b.width / a.width;
         const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
         const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-        logo.style.transition = 'transform .92s cubic-bezier(.34,.02,.2,1),opacity .7s ease .18s,filter .8s ease';
+        logo.style.transition = 'transform .92s cubic-bezier(.34,.02,.2,1),opacity .7s ease .18s';
         logo.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
         logo.style.opacity = '0';
-        logo.style.filter = 'drop-shadow(0 2px 10px rgba(120,60,255,.2))';
       } else {
         logo.style.transition = 'transform 1s ease,opacity .8s ease';
         logo.style.transform = 'scale(.4)';
