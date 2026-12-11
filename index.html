@@ -773,38 +773,32 @@ body{font-family:var(--font);font-weight:500}
 .hbtn{width:65%;min-width:190px;max-width:300px;min-height:36px;padding:6px 10px;font-size:12.5px;gap:7px}
 
 
-/* ===== intro splash: motion-graphics open ===== */
-/* the open composites: no backdrop-filter (a full-screen blur is the most expensive
-   thing on the page and it used to be animated), only opacity on the way out */
+/* ===== intro splash ===== */
+/* the open is a handoff, not a show: the first painted frame has to be the exact frame the
+   system splash left on screen (solid #08000F, logo at the same size and centre), then one
+   continuous move and a short fade. everything here is transform/opacity on one image. */
 .splash{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;overflow:hidden;pointer-events:none;
-  /* a solid base first: the gradient stops are translucent, and over the home that is
-     already parsed behind the open they used to show it through as a double image */
   background-color:var(--c-08000f);
-  /* the purple glow is a static gradient painted once with the background: it used to be a
-     1266x1266 element with its own compositor layer and a 3.8s scale animation */
+  transition:opacity .16s linear;will-change:opacity}
+/* the purple glow is a static gradient that arrives a beat after the first frame: painting
+   it with the first frame is what put a colour step between the system splash and the page */
+.splash::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s ease;
   background-image:radial-gradient(circle 522px at 50% 50%,rgb(var(--k-8b5cf6) / .34) 0%,rgb(var(--k-8b5cf6) / .11) 55%,transparent 100%),
-    radial-gradient(120% 85% at 50% 44%,rgb(var(--k-4a2096) / .5) 0%,rgb(var(--k-100322) / .95) 54%,var(--c-08000f) 100%);
-  transition:opacity .8s ease;will-change:opacity}
+    radial-gradient(120% 85% at 50% 44%,rgb(var(--k-4a2096) / .5) 0%,rgb(var(--k-100322) / .95) 54%,var(--c-08000f) 100%)}
+.splash.play::before{opacity:1}
 .splash.out{opacity:0}
 .splash.done{display:none}
-
-.sp-logo-wrap{position:relative;display:inline-grid;place-items:center}
+.sp-logo-wrap{position:relative;z-index:1;display:inline-grid;place-items:center}
 .splash-logo{display:block;width:min(52vw,230px);height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:0;
-  transform:scale(.34) rotate(-14deg);opacity:0;
-  filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5));will-change:transform,opacity}
-/* the logo is in the markup with its src, and this animation runs from first paint
-   instead of waiting for the script: on a slow phone the open is already composed by
-   the time boot finishes, so the logo can never be missing from the first frame */
-.splash-logo{animation:spLogoIn 1.15s cubic-bezier(.16,.92,.28,1) forwards}
-/* the logo used to animate blur and drop-shadow every frame; that repaints a 230px
-   image and its shadow on every tick. now it only moves and fades. */
+  transform:none;opacity:1;
+  filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5));will-change:transform}
+/* one move, no hold: the boot adds .play on the first frame that is actually on screen, so
+   the motion is always seen from its first millisecond. scale only. */
+.splash.play .splash-logo{animation:spLogoIn .42s cubic-bezier(.25,.8,.3,1) forwards}
 @keyframes spLogoIn{
-  0%{opacity:0;transform:scale(.52) rotate(-7deg)}
-  18%{opacity:1;transform:scale(1.13) rotate(1deg)}
-  32%{opacity:1;transform:scale(.988) rotate(-.3deg)}
-  46%{opacity:1;transform:scale(1.018) rotate(0deg)}
-  60%{opacity:1;transform:scale(1.006) rotate(0deg)}
-  100%{opacity:1;transform:scale(1.026) rotate(0deg)}}
+  0%{transform:scale(1)}
+  50%{transform:scale(1.075)}
+  100%{transform:scale(1.03)}}
 
 
 /* home content rising in behind the dissolving blur */
@@ -3848,12 +3842,25 @@ body:has(#authView.active) .topbar{position:relative;z-index:5}
 /* ---------- reduced motion: the open still plays, it just does not move ---------- */
 @media (prefers-reduced-motion: reduce){
   .splash-logo{animation:none!important;opacity:1!important;transform:none!important;filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5))!important}
+  .splash.play .splash-logo{animation:none!important}
   body.intro-in .home-hero,body.intro-in .home-actions .hbtn,body.intro-in .home-foot{animation:none!important}
 }
 
 /* the home and everything after it is parsed and laid out before the open finishes, so it
    must not paint under it: hidden until the boot reveals it on the way out */
 body.boot .app{visibility:hidden}
+/* no open: the first frame is the plain colour the system splash left, and the home rises
+   over it in a fifth of a second. the home is static markup, so it is laid out in that same
+   first frame and nothing moves afterwards. */
+html.nointro .splash{display:none}
+/* no open: a sheet of exactly the colour the system splash leaves behind sits over the app,
+   so the first painted frame is that flat colour - not a gradient - and the home, already
+   laid out and painted underneath, is uncovered by one 220 ms fade. nothing moves. */
+.bootveil{display:none}
+html.nointro .bootveil{display:block;position:fixed;inset:0;z-index:2147483000;pointer-events:none;
+  background:#08000F;opacity:1}
+html.nointro.veil-out .bootveil{animation:veilOut .22s ease-out forwards}
+@keyframes veilOut{from{opacity:1}to{opacity:0;visibility:hidden}}
 /* ===== STAGE 2 THEMES (generated by gen_themes.py from themes_spec.py; do not edit by hand) ===== */
 svg[viewBox="0 0 45 45"] [fill="#F6F3FF" i],svg[viewBox="0 0 45 45"] [style*="fill:#F6F3FF" i]{fill:var(--pw-f,#F6F3FF)!important}
 svg[viewBox="0 0 45 45"] [stroke="#4A3A85" i],svg[viewBox="0 0 45 45"] [style*="stroke:#4A3A85" i]{stroke:var(--pw-s,#4A3A85)!important}
@@ -4909,6 +4916,413 @@ html[data-theme="makhtuta"] body,html[data-theme="makhtuta"] body.fx-on .fx-bg{b
   radial-gradient(120% 80% at 50% 40%,transparent 55%,rgba(120,84,40,.22) 100%),#EDE3CE}
 html[data-theme="makhtuta"] body.fx-on{background:transparent}
 html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{display:none}
+/* ===== المخطوطة: the manuscript skin =====
+   Two layers, because the app paints in two currencies:
+   - the panel below (from the user's corrected palette) defines every --k-* (rgb triplet) and
+     --c-* (hex) token, which is what the surfaces, gradients and borders actually read;
+   - the rules after it repaint the few surfaces that were written with literal night colours
+     (home cards, challenges, profile, nav, the sheets), using the same --mk-* palette.
+   night is untouched: every rule here is scoped to html[data-theme="makhtuta"]. */
+/* ===== المخطوطة — لوحة ألوان مصحّحة، جاهزة للكود =====
+   الاستخدام: html[data-theme="makhtuta"]
+   ليه طبقتين؟ لأن الواجهة بترسم بالتدرجات بالمتغيرات --k-* (ثلاثيات RGB)،
+   بينما الثيمات القديمة كانت بتغيّر --c-* (hex) اللي الواجهة مش بتقرأها.
+   فالنتيجة إن "المخطوطة" الحالية بتفضل شكلها ليلي. هنا الاتنين متظبطين. */
+
+/* ===== المخطوطة — لوحة ألوان مصقولة، جاهزة للكود =====
+   html[data-theme="makhtuta"]
+   ليه طبقتين؟ الواجهة بترسم بالتدرجات بالمتغيرات --k-* (ثلاثيات RGB)،
+   والثيم القديم كان بيغيّر --c-* (hex) اللي الواجهة مش بتقرأها، فكان بيطلع شكله ليلي.
+   هنا الاتنين متظبطين + طبقة تدرجات ولمعان (--mk-*-bg). */
+
+html[data-theme="makhtuta"] {
+  /* ---- أسطح ونص ---- */
+  --mk-paper:        #EDE1C6;
+  --mk-paper-hi:     #F8F0DC;
+  --mk-card:         #FCF6E8;
+  --mk-card-2:       #F7EFDA;
+  --mk-line:         #D9C6A0;
+  --mk-line-strong:  #BFA87C;
+  --mk-ink:          #2A2018;
+  --mk-ink-2:        #54452F;
+  --mk-ink-3:        #71603F;
+
+  /* ---- ذهبي ---- */
+  --mk-gold:         #8B6B2F;
+  --mk-gold-hi:      #A8813A;
+  --mk-gold-mid:     #8C692B;
+  --mk-gold-deep:    #63481D;
+  --mk-gold-soft:    rgba(139,107,47,.11);
+
+  /* ---- حالات ---- */
+  --mk-ok:           #2E6B4A;   --mk-ok-soft: rgba(46,107,74,.12);
+  --mk-err:          #8C1C24;   --mk-err-soft: rgba(140,28,36,.10);
+
+  /* ---- رقعة ---- */
+  --mk-sq-light:     #F6EEDC;
+  --mk-sq-dark:      #B49B72;
+  --mk-frame:        #8B6B2F;
+  --mk-coord:        #6E5F49;
+  --mk-piece-w:      #FBF4E3;
+  --mk-piece-b:      #2A2018;
+
+  /* ---- تدرجات ولمعان (CSS خالص، مفيش صور ولا فلاتر) ---- */
+  /* خلفية الشاشة: ورق بميل هادي، أفتح في النص وأغمق عند الأطراف */
+  --mk-paper-bg: radial-gradient(120% 62% at 50% -10%, rgba(176,138,46,.18) 0%, rgba(176,138,46,0) 58%),
+                 radial-gradient(128% 88% at 50% 26%, #F8F1DD 0%, #EDE1C6 52%, #DED0AE 100%);
+  /* الكروت: تدرج خفيف + خط إضاءة علوي + ظل دافي */
+  --mk-card-bg: linear-gradient(180deg, #FDF8EC 0%, #F6EDD7 58%, #F4EAD2 100%);
+  --mk-card-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 8px 18px rgba(120,90,40,.10);
+  /* الذهبي المعدني: من فاتح لفوق لغامق لتحت + حافة مضيئة + حافة سفلية غامقة */
+  --mk-gold-bg: linear-gradient(180deg, #A8813A 0%, #8C692B 22%, #7E5E26 60%, #63481D 100%);
+  --mk-gold-shadow: inset 0 1px 0 rgba(255,255,255,.40), inset 0 -1px 0 rgba(40,26,6,.45), 0 6px 14px rgba(120,90,40,.18);
+  /* شريط اللمعان القطري — حطه فوق أول 34% من ارتفاع الزر بس (عشان ما يلمسش النص) */
+  --mk-sheen: linear-gradient(105deg, rgba(255,255,255,0) 6%, rgba(255,255,255,.30) 34%, rgba(255,255,255,0) 66%);
+  /* شريط التنقل والتبويب النشط */
+  --mk-nav-bg: linear-gradient(180deg, #FDF8EC 0%, #F5EBD6 100%);
+  --mk-nav-shadow: inset 0 1px 0 rgba(255,255,255,.70), 0 8px 18px rgba(120,90,40,.10);
+  --mk-nav-active-bg: linear-gradient(180deg, #F5E6C2 0%, #E7D1A0 100%);
+  /* الرقعة */
+  --mk-sq-light-bg: linear-gradient(160deg, #FCF7E9 0%, #F2E8D0 100%);
+  --mk-sq-dark-bg:  linear-gradient(160deg, #BCA47C 0%, #AB9168 100%);
+  --mk-frame-bg:    linear-gradient(150deg, #B08A3E 0%, #8B6B2F 52%, #6E5323 100%);
+  --mk-frame-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(58,38,10,.45), 0 10px 22px rgba(120,90,40,.22);
+
+  /* ---- تباين متقاس (WCAG) ----
+     نص على الورق 12.3:1 · على الكارت 14.8:1 · نص ثانوي 8.6:1 · ثالثي 5.1:1
+     أبيض على الزر المعدني: 4.7:1 عند بداية النص و 5.2:1 في نصه (اللمعان فوق النص فقط)
+     خطأ 7.0:1 · نجاح 4.9:1 · إحداثيات على الخانة الغامقة 5.3:1 */
+
+  /* ---- طبقة --k- (RGB) اللي الواجهة بتقرأها فعلاً ---- */
+
+  --k-000000: 58 44 30;
+  --k-080410: 216 200 166;
+  --k-080512: 216 200 166;
+  --k-080706: 216 200 166;
+  --k-100322: 216 200 166;
+  --k-130a22: 216 200 166;
+  --k-14002d: 216 200 166;
+  --k-18224a: 228 216 189;
+  --k-1b0f2e: 216 200 166;
+  --k-1f9d55: 46 107 74;
+  --k-231046: 228 216 189;
+  --k-281646: 228 216 189;
+  --k-2ad4b4: 46 107 74;
+  --k-3a146e: 110 83 35;
+  --k-3a1a6a: 110 83 35;
+  --k-3ecf8e: 46 107 74;
+  --k-401c78: 110 83 35;
+  --k-4a2096: 139 107 47;
+  --k-4ade80: 46 107 74;
+  --k-520e1c: 228 216 189;
+  --k-5b21b6: 139 107 47;
+  --k-5c3c0e: 110 83 35;
+  --k-5ed08a: 46 107 74;
+  --k-608cff: 91 120 131;
+  --k-6a00f4: 139 107 47;
+  --k-6d3be0: 156 122 51;
+  --k-6f9b70: 46 107 74;
+  --k-783cff: 156 122 51;
+  --k-7850c8: 139 107 47;
+  --k-7896ff: 91 120 131;
+  --k-78a0ff: 91 120 131;
+  --k-7c3aed: 156 122 51;
+  --k-7ce38b: 61 125 90;
+  --k-808080: 113 96 63;
+  --k-8b5cf6: 156 122 51;
+  --k-8b80a8: 113 96 63;
+  --k-8caaff: 91 120 131;
+  --k-96b4ff: 91 120 131;
+  --k-9b5bff: 156 122 51;
+  --k-a3e635: 46 107 74;
+  --k-a78bfa: 156 122 51;
+  --k-a855f7: 156 122 51;
+  --k-a878ff: 156 122 51;
+  --k-b278ff: 156 122 51;
+  --k-b98a2e: 139 107 47;
+  --k-b98bff: 156 122 51;
+  --k-c47cff: 156 122 51;
+  --k-c7cbd1: 84 69 47;
+  --k-c9b3ff: 156 122 51;
+  --k-c9c4d6: 113 96 63;
+  --k-d4a73a: 139 107 47;
+  --k-d4af37: 139 107 47;
+  --k-d6a84a: 139 107 47;
+  --k-d6ad42: 139 107 47;
+  --k-d9534f: 140 28 36;
+  --k-e0576b: 140 28 36;
+  --k-e7be62: 156 122 51;
+  --k-e9dfff: 42 32 24;
+  --k-ef4444: 140 28 36;
+  --k-f5c453: 156 122 51;
+  --k-facc15: 139 107 47;
+  --k-fb923c: 139 107 47;
+  --k-ff3b30: 140 28 36;
+  --k-ff6b6b: 168 53 60;
+  --k-ffd678: 156 122 51;
+  --k-fff4d6: 42 32 24;
+  --k-ffffff: 42 32 24;
+
+  /* ---- طبقة --c- (hex) — 104 توكن بنفس الأدوار ---- */
+  --c-000000: #3A2C1E;
+  --c-04241f: #D8C8A6;
+  --c-08000f: #D8C8A6;
+  --c-0a0414: #D8C8A6;
+  --c-0b0908: #D8C8A6;
+  --c-0d0619: #D8C8A6;
+  --c-0d0b14: #D8C8A6;
+  --c-110b21: #D8C8A6;
+  --c-120a22: #D8C8A6;
+  --c-120c22: #D8C8A6;
+  --c-150c2b: #D8C8A6;
+  --c-150f24: #D8C8A6;
+  --c-160f2b: #D8C8A6;
+  --c-1a1030: #D8C8A6;
+  --c-1a1330: #D8C8A6;
+  --c-1a1509: #D8C8A6;
+  --c-1a1510: #D8C8A6;
+  --c-1f8a4c: #2E6B4A;
+  --c-1f9d55: #2E6B4A;
+  --c-211738: #D8C8A6;
+  --c-221c17: #D8C8A6;
+  --c-231846: #E4D8BD;
+  --c-241a05: #D8C8A6;
+  --c-241d18: #D8C8A6;
+  --c-262019: #D8C8A6;
+  --c-2a1b45: #E4D8BD;
+  --c-2a1b52: #6E5323;
+  --c-2a1f45: #E4D8BD;
+  --c-2a231c: #D8C8A6;
+  --c-2ad4b4: #2E6B4A;
+  --c-2b2050: #C9B48A;
+  --c-3a3129: #E4D8BD;
+  --c-3a3320: #E4D8BD;
+  --c-3b2a63: #C9B48A;
+  --c-3ecf8e: #2E6B4A;
+  --c-4ade80: #2E6B4A;
+  --c-5a2e2b: #8C1C24;
+  --c-5ed08a: #2E6B4A;
+  --c-6321de: #8B6B2F;
+  --c-6a2be0: #8B6B2F;
+  --c-6b6258: #71603F;
+  --c-6d3be0: #9C7A33;
+  --c-6e3531: #8C1C24;
+  --c-7ce38b: #3D7D5A;
+  --c-7e7466: #8B6B2F;
+  --c-7fd1a0: #3D7D5A;
+  --c-8b5cf6: #9C7A33;
+  --c-8b80a8: #71603F;
+  --c-8e7ec8: #71603F;
+  --c-8f86a8: #71603F;
+  --c-9ad89b: #3D7D5A;
+  --c-9b1340: #8C1C24;
+  --c-9b6bff: #9C7A33;
+  --c-9c8eb9: #71603F;
+  --c-9c92b8: #71603F;
+  --c-9fb6ff: #5B7883;
+  --c-a175ff: #9C7A33;
+  --c-a3e635: #2E6B4A;
+  --c-a79dbf: #71603F;
+  --c-a8852c: #8B6B2F;
+  --c-b97e1c: #8B6B2F;
+  --c-b98a2e: #8B6B2F;
+  --c-b98bff: #9C7A33;
+  --c-b9b0f0: #9C7A33;
+  --c-c3b9dc: #71603F;
+  --c-c4b5fd: #9C7A33;
+  --c-c79a2e: #8B6B2F;
+  --c-c7cbd1: #54452F;
+  --c-c9b3ff: #9C7A33;
+  --c-c9b8f5: #9C7A33;
+  --c-c9bca2: #9C7A33;
+  --c-c9d6ff: #2A2018;
+  --c-cdbaff: #2A2018;
+  --c-cfc4e6: #71603F;
+  --c-d3cbe8: #71603F;
+  --c-d6cdea: #2A2018;
+  --c-d93a63: #8C1C24;
+  --c-d9534f: #8C1C24;
+  --c-d9cff2: #2A2018;
+  --c-e0576b: #8C1C24;
+  --c-e0b94f: #8B6B2F;
+  --c-e7be62: #9C7A33;
+  --c-e9dfff: #2A2018;
+  --c-ebd9a6: #9C7A33;
+  --c-ef4444: #8C1C24;
+  --c-efe9fa: #2A2018;
+  --c-f2a0ac: #A8353C;
+  --c-f3d27e: #9C7A33;
+  --c-f4eeff: #2A2018;
+  --c-f5c453: #9C7A33;
+  --c-f6f3ff: #2A2018;
+  --c-facc15: #8B6B2F;
+  --c-fb923c: #8B6B2F;
+  --c-fcf8ef: #2A2018;
+  --c-ff3b30: #8C1C24;
+  --c-ff6b6b: #A8353C;
+  --c-ff8496: #A8353C;
+  --c-ff8a8a: #A8353C;
+  --c-ff8a9c: #A8353C;
+  --c-ff9aa8: #A8353C;
+  --c-ffb4bc: #A8353C;
+  --c-ffd3d9: #2A2018;
+  --c-fff6d6: #2A2018;
+  --c-ffffff: #2A2018;
+}
+/* semantic aliases the rest of the sheet reads, set to the panel's own values */
+html[data-theme="makhtuta"]{
+  --bg:#EDE1C6; --bg-top:#F8F0DC; --surface:#FCF6E8; --surface-2:#F7EFDA; --surface-3:#EFE4CC;
+  --surface-top:#F8F0DC;
+  --text:#2A2018; --muted:#7A684C; --line:#D9C6A0;
+  --gold:#8B6B2F; --gold-dim:rgba(139,107,47,.45); --ivory:#2A2018;
+  --sq-light:#F6EEDC; --wood:#B49B72; --wood-d:#9C855E;
+  --pw-f:#FBF4E3; --pw-s:#2A2018; --pb-f:#2A2018; --pb-s:#2A2018; --pd-f:#C9B48A; --pd-s:#C9B48A;
+  --ok:#2E6B4A; --danger:#8C1C24;
+  /* the seven --k- keys the app reads that the panel did not define */
+  --k-6a24d6:110 83 35; --k-8246ff:156 122 51; --k-965aff:156 122 51;
+  --k-9c8eb9:122 104 76; --k-d3cbe8:42 32 24; --k-efe9fa:42 32 24; --k-f6d365:156 122 51;
+}
+html[data-theme="makhtuta"] body{background:
+  repeating-linear-gradient(0deg,transparent 0 31px,rgba(58,44,30,.045) 31px 32px),
+  radial-gradient(120% 80% at 50% 40%,transparent 55%,rgba(139,107,47,.16) 100%),#EDE1C6}
+
+/* ---------- الرئيسية ---------- */
+html[data-theme="makhtuta"] .hm{color:var(--mk-ink);background:
+  radial-gradient(140% 62% at 50% -8%, var(--mk-paper-hi) 0%, var(--mk-paper) 62%, #E7D9B9 100%)}
+html[data-theme="makhtuta"] .hm-hero{background:
+  linear-gradient(180deg, rgba(248,240,220,.90) 0%, rgba(237,225,198,.94) 100%),
+  var(--hm-header) center top/cover no-repeat;border-bottom:1px solid var(--mk-line)}
+html[data-theme="makhtuta"] .hm-hero::after{background:linear-gradient(180deg,
+  rgba(237,225,198,0) 0%, rgba(237,225,198,.6) 52%, rgba(237,225,198,.98) 100%)}
+html[data-theme="makhtuta"] .hm-ic{background:var(--mk-card);border-color:var(--mk-line);color:var(--mk-ink)}
+html[data-theme="makhtuta"] .hm-card{background:linear-gradient(180deg,var(--mk-card),var(--mk-card-2));
+  border-color:var(--mk-line);color:var(--mk-ink);
+  box-shadow:0 12px 24px -20px rgba(58,44,30,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="makhtuta"] .hm-play{background:linear-gradient(115deg,#FDF8EC 0%,var(--mk-card) 45%,var(--mk-card-2) 100%);
+  border-color:var(--mk-line-strong)}
+html[data-theme="makhtuta"] .hm-art{opacity:.18}
+html[data-theme="makhtuta"] .hm-pav{background:radial-gradient(72% 72% at 50% 28%,#FDF8EC,#E9DBBB);color:var(--mk-ink)}
+html[data-theme="makhtuta"] .hm-pstat2,html[data-theme="makhtuta"] .hm-psub,html[data-theme="makhtuta"] .hm-dtext,
+html[data-theme="makhtuta"] .hm-orow,html[data-theme="makhtuta"] .hm-orow2{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .hm-pstat2 b{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .hm-pstat2 svg,html[data-theme="makhtuta"] .hm-orow2 svg{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .hm-chev{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .hm-badge{background:var(--mk-ok-soft);border-color:rgba(46,107,74,.42);color:var(--mk-ok)}
+html[data-theme="makhtuta"] .hm-badge i{background:var(--mk-ok);box-shadow:0 0 7px rgba(46,107,74,.7)}
+html[data-theme="makhtuta"] .hm-bar{background:rgba(58,44,30,.12)}
+html[data-theme="makhtuta"] .hm-bar i{background:linear-gradient(90deg,var(--mk-gold-hi),var(--mk-gold-deep));box-shadow:none}
+html[data-theme="makhtuta"] .hm-pdiv{background:var(--mk-line)}
+html[data-theme="makhtuta"] .hm-cta{color:#FDF8EC;background:linear-gradient(180deg,var(--mk-gold-hi) 0%,var(--mk-gold) 50%,var(--mk-gold-deep) 100%);
+  box-shadow:0 10px 20px -10px rgba(110,83,35,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+html[data-theme="makhtuta"] .hm-cta svg{color:#FDF8EC}
+html[data-theme="makhtuta"] .hm-nav{background:var(--mk-nav);border-color:var(--mk-line);
+  box-shadow:0 -8px 22px -14px rgba(58,44,30,.5),inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="makhtuta"] .hm-n{color:var(--mk-nav-idle)}
+html[data-theme="makhtuta"] .hm-n.on{color:var(--mk-nav-active-ink);background:var(--mk-nav-active);box-shadow:none}
+html[data-theme="makhtuta"] .hm-all{color:var(--mk-gold)}
+
+/* ---------- التحديات ---------- */
+html[data-theme="makhtuta"] .chz-title{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .chz-tr{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .chz-tabs{background:var(--mk-card);border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .chz-tab{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .chz-tab.on{color:var(--mk-nav-active-ink);background:var(--mk-nav-active)}
+html[data-theme="makhtuta"] .chz-card{background:linear-gradient(160deg,var(--mk-card),var(--mk-card-2) 60%,#F3E9D2);
+  border-color:var(--mk-line);box-shadow:0 14px 28px -22px rgba(58,44,30,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-theme="makhtuta"] .chz-ct{color:var(--mk-gold-deep)}
+html[data-theme="makhtuta"] .chz-cs{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .chz-left,html[data-theme="makhtuta"] .chz-num,html[data-theme="makhtuta"] .chz-src,
+html[data-theme="makhtuta"] .chz-rate,html[data-theme="makhtuta"] .chz-lst{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .chz-time{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .chz-time svg{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .chz-bar{background:rgba(58,44,30,.12)}
+html[data-theme="makhtuta"] .chz-bar i{background:linear-gradient(90deg,var(--mk-gold-hi),var(--mk-gold-deep))}
+html[data-theme="makhtuta"] .chz-play{color:#FDF8EC;background:linear-gradient(180deg,var(--mk-gold-hi),var(--mk-gold) 50%,var(--mk-gold-deep));
+  box-shadow:0 10px 20px -10px rgba(110,83,35,.8),inset 0 1px 0 rgba(255,255,255,.28)}
+html[data-theme="makhtuta"] .chz-rh{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .chz-all{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .chz-rw{background:linear-gradient(180deg,var(--mk-card),var(--mk-card-2));border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .chz-rwb.off{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .chz-st{color:rgba(58,44,30,.22)}
+html[data-theme="makhtuta"] .chz-st.on{color:var(--mk-gold-hi)}
+html[data-theme="makhtuta"] .chz-li{background:linear-gradient(180deg,var(--mk-card),var(--mk-card-2));border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .chz-ltx b{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .chz-ltx span{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .chz-li.on .chz-lst{color:var(--mk-ok)}
+html[data-theme="makhtuta"] .chz-lwi.crown,html[data-theme="makhtuta"] .chz-lwi.gem{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .chz-prate{background:var(--mk-gold-soft);border-color:var(--mk-line-strong);color:var(--mk-gold-deep)}
+html[data-theme="makhtuta"] .chz-side{background:var(--mk-gold-soft);border-color:var(--mk-line-strong);color:var(--mk-gold-deep)}
+
+/* ---------- حسابي ---------- */
+html[data-theme="makhtuta"] .pvx-top::before{background:linear-gradient(180deg,var(--mk-paper-hi) 0%,rgba(237,225,198,.55) 62%,rgba(237,225,198,0) 100%);opacity:1}
+html[data-theme="makhtuta"] .pvx-cam{background:var(--mk-card);border-color:var(--mk-line);color:var(--mk-ink)}
+html[data-theme="makhtuta"] .pvx-av{background:#EFE3C8;border-color:var(--mk-line-strong);box-shadow:0 10px 22px -16px rgba(58,44,30,.7)}
+html[data-theme="makhtuta"] .pvx-dot{border-color:var(--mk-paper)}
+html[data-theme="makhtuta"] .pvx-name{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .pvx-on,html[data-theme="makhtuta"] .pvx-lr{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .pvx-lr b{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .pvx-lvl svg{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .pvx-sep{background:var(--mk-line)}
+html[data-theme="makhtuta"] .pvx-tab{color:var(--mk-ink-3);background:var(--mk-card);border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .pvx-tab.on{color:var(--mk-nav-active-ink);background:var(--mk-nav-active);border-color:var(--mk-line-strong)}
+html[data-theme="makhtuta"] .pvx-card,html[data-theme="makhtuta"] .pvx-chart,html[data-theme="makhtuta"] .pvx-row,
+html[data-theme="makhtuta"] .pvx-tri,html[data-theme="makhtuta"] .pvx-kvs{background:linear-gradient(180deg,var(--mk-card),var(--mk-card-2));border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .pvx-cardTx span,html[data-theme="makhtuta"] .pvx-tri span,html[data-theme="makhtuta"] .pvx-kv span,
+html[data-theme="makhtuta"] .pvx-when,html[data-theme="makhtuta"] .pvx-empty{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .pvx-cardTx b,html[data-theme="makhtuta"] .pvx-sec span,html[data-theme="makhtuta"] .pvx-kv b,
+html[data-theme="makhtuta"] .pvx-tri.d b{color:var(--mk-ink)}
+html[data-theme="makhtuta"] .pvx-nm{color:var(--mk-ink-2)}
+html[data-theme="makhtuta"] .pvx-av2{background:#EFE3C8;border-color:var(--mk-line-strong);color:var(--mk-ink)}
+html[data-theme="makhtuta"] .pvx-all{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .pvx-kv+.pvx-kv{border-top-color:var(--mk-line)}
+html[data-theme="makhtuta"] .pvx-grid line{stroke:rgba(58,44,30,.12)}
+html[data-theme="makhtuta"] .pvx-line{stroke:var(--mk-gold);filter:none}
+html[data-theme="makhtuta"] .pvx-line.flat{stroke:rgba(139,107,47,.4)}
+html[data-theme="makhtuta"] .pvx-dots circle{fill:var(--mk-gold);stroke:rgba(139,107,47,.4)}
+html[data-theme="makhtuta"] .pvx-rd.up,html[data-theme="makhtuta"] .pvx-res.win,html[data-theme="makhtuta"] .pvx-tri.w b{color:var(--mk-ok)}
+html[data-theme="makhtuta"] .pvx-rd.dn,html[data-theme="makhtuta"] .pvx-res.lose,html[data-theme="makhtuta"] .pvx-tri.l b{color:var(--mk-err)}
+html[data-theme="makhtuta"] .pvx-res.draw{color:var(--mk-ink-3)}
+
+/* ---------- the sheets and the sign-in card ---------- */
+html[data-theme="makhtuta"] .hm-gate-card{background:linear-gradient(180deg,var(--mk-card),var(--mk-card-2));border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .hm-gate-s{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .hm-gate-b{background:var(--mk-card-2);border-color:var(--mk-line-strong);color:var(--mk-ink)}
+html[data-theme="makhtuta"] .hm-gate-b.pri{color:#FDF8EC;background:linear-gradient(180deg,var(--mk-gold-hi),var(--mk-gold-deep));border-color:transparent}
+html[data-theme="makhtuta"] .hm-gate-x{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] #authView .home-hero::before{background:linear-gradient(180deg,var(--mk-paper-hi) 0%,rgba(237,225,198,.6) 60%,rgba(237,225,198,0) 100%);opacity:1}
+/* the end-of-game screen is a painted plate (end-*.webp): the plate keeps its own artwork,
+   so its text layer is forced light instead of following the paper ink */
+html[data-theme="makhtuta"] .ec-code{color:#F3EEE5}
+html[data-theme="makhtuta"] .ec-code .cc-title,html[data-theme="makhtuta"] .ec-code .cc-row-i i,
+html[data-theme="makhtuta"] .ec-code .cc-row-i b,html[data-theme="makhtuta"] .ec-code .cc-btn,
+html[data-theme="makhtuta"] .ec-code .cc-sec span{color:#F3EEE5}
+html[data-theme="makhtuta"] .ec-code .cc-sub,html[data-theme="makhtuta"] .ec-code .cc-last,
+html[data-theme="makhtuta"] .ec-code .cc-row-i .cc-ic,html[data-theme="makhtuta"] .ec-code .cc-btn .cc-bic{color:#C9BFAE}
+html[data-theme="makhtuta"] .ec-code .cc-row-i b.cc-gold{color:#E7BE62}
+
+/* the toggles paint from --purple/--purple-d, which the panel does not remap */
+html[data-theme="makhtuta"]{--purple:#9C7A33;--purple-d:#6E5323}
+html[data-theme="makhtuta"] .switch.on{background:linear-gradient(180deg,var(--mk-gold-hi),var(--mk-gold-deep));border-color:transparent}
+html[data-theme="makhtuta"] .switch.on::after{background:#FDF8EC}
+html[data-theme="makhtuta"] .seg{background:var(--mk-card-2);border-color:var(--mk-line)}
+
+/* the last lavender leftovers: every one of these took its colour from a purple literal */
+html[data-theme="makhtuta"] .hm-pstat{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .hm-frow.is-empty,html[data-theme="makhtuta"] .hm-frow.is-empty *{color:var(--mk-ink-3)}
+html[data-theme="makhtuta"] .hm-fname{color:var(--mk-ink-2)}
+html[data-theme="makhtuta"] .pen-chip{background:var(--mk-gold-soft);border-color:var(--mk-line-strong);color:var(--mk-gold-deep);
+  box-shadow:none}
+html[data-theme="makhtuta"] .pen-chip svg{color:var(--mk-gold-deep)}
+html[data-theme="makhtuta"] .hm-achb{color:var(--mk-gold);background:var(--mk-card-2);border-color:var(--mk-line)}
+html[data-theme="makhtuta"] .hm-achb svg{color:var(--mk-gold)}
+html[data-theme="makhtuta"] .hm-achb.off,html[data-theme="makhtuta"] .hm-achb:disabled{color:var(--mk-ink-3)}
+/* the header art carries purple shadows in its pixels: in the manuscript theme the header is
+   plain paper instead, so no purple washes over the page */
+html[data-theme="makhtuta"] .hm-hero{background:linear-gradient(180deg,#FCF5E4 0%,#F2E7CC 58%,#EDE1C6 100%);
+  border-bottom:1px solid var(--mk-line)}
+html[data-theme="makhtuta"] .hm-hero::after{background:linear-gradient(180deg,rgba(237,225,198,0) 0%,rgba(237,225,198,.5) 55%,rgba(237,225,198,.96) 100%)}
+html[data-theme="makhtuta"] #authView .home-hero::before{background:linear-gradient(180deg,#FCF5E4 0%,rgba(237,225,198,.65) 60%,rgba(237,225,198,0) 100%)}
+html[data-theme="makhtuta"] .pvx-top::before{background:linear-gradient(180deg,#FCF5E4 0%,rgba(237,225,198,.6) 62%,rgba(237,225,198,0) 100%)}
 
 </style>
 <meta property="og:type" content="website">
@@ -4922,9 +5336,10 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="شطرنج الأسطورة">
 <meta name="twitter:image" content="https://saif197-a1.github.io/chess/og.png">
-<meta name="lc-build" content="4e4ad6c492284a62654839d6840101a6">
+<meta name="lc-build" content="ffef28ab64c830ff73eb88d7cd4abefe">
 </head>
-<body class="boot">
+<body>
+<div class="bootveil" id="bootVeil" aria-hidden="true"></div>
 <!-- the open is one image and one animation. The drifting pieces, the drawing ring and
      the flash that used to sit here were gated on a class the boot no longer adds, so they
      have been invisible since the script moved after the open; they only cost layers and
@@ -4938,45 +5353,87 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <script>
 (function () {
   var sp = document.getElementById('splash');
-  var t0 = performance.now(), left = false, started = false;
-  function startApp() {
-    if (started) return; started = true;
+  var left = false, started = false, warmed = false;
+  /* No open by default: the page draws its first frame as the solid colour the system splash
+     leaves behind, and the home fades in over it. ?intro=1 brings the old open back. */
+  if (!/(^|[?&#])intro=1(&|$|#)/.test(location.search + location.hash)) {
+    document.documentElement.className += ' nointro';
+    window.__noIntro = 1;
+    window.__splashDone = true; left = true; started = true;
+    startApp(reveal);
+    setTimeout(reveal, 1500);
+    return;
+  }
+  document.body.className += ' boot';
+  function startApp(cb) {
     var s = document.createElement('script');
     s.src = 'app.js'; s.async = true;
+    if (cb) s.onload = function () { cb(); };
     document.body.appendChild(s);
+  }
+  /* the sheet lifts only once the home can be drawn whole: its fonts and its above-fold art
+     are in, so nothing pops after the fade. a cap keeps a slow or broken asset from holding
+     the page hostage. */
+  var revealed = false, unveiled = false;
+  function reveal() {
+    if (revealed) return; revealed = true;
+    function go() {
+      if (unveiled) return; unveiled = true;
+      document.documentElement.className += ' veil-out';
+      if (window.__mark) window.__mark('veil:out');
+    }
+    var cap = setTimeout(go, 600), wait = [];
+    try { if (document.fonts && document.fonts.ready) wait.push(document.fonts.ready); } catch (e) {}
+    var imgs = document.querySelectorAll('#homeView img, .topbar img'), i;
+    for (i = 0; i < imgs.length; i++) {
+      try {
+        if (imgs[i].decode && imgs[i].currentSrc) wait.push(imgs[i].decode().catch(function () {}));
+      } catch (e) {}
+    }
+    if (!wait.length) { clearTimeout(cap); go(); return; }
+    Promise.all(wait).then(function () { clearTimeout(cap); go(); },
+                            function () { clearTimeout(cap); go(); });
+  }
+  /* the network half of the game script overlaps the open; its compile and its run do not */
+  function warm() {
+    if (warmed) return; warmed = true;
+    try { fetch('app.js', { cache: 'force-cache' }); } catch (e) {}
   }
   function leave() {
     if (left) return; left = true;
-    window.__splashDone = true;
-    /* the home has been hidden (body.boot) so nothing paints under the open: it comes
-       back at the same moment the open starts to fade, which is what makes the fade
-       reveal the screen instead of a dark page */
+    /* the home is hidden until here (body.boot), so nothing paints under the open */
     document.body.classList.remove('boot');
-    if (sp) { sp.classList.add('out'); setTimeout(function () { sp.classList.add('done'); }, 700); }
+    if (sp) {
+      sp.classList.add('out');
+      setTimeout(function () { sp.classList.add('done'); window.__splashDone = true; }, 150);
+    } else { window.__splashDone = true; }
     startApp();
     if (typeof window.__afterSplash === 'function') {
       var go = window.__afterSplash; window.__afterSplash = null; setTimeout(go, 120);
     }
   }
   window.__splashLeave = leave;
-  var target = 1450, warmed = false;
-  /* the network part of app.js is warmed near the end of the open, so the download is
-     already done when the open leaves, but the compile and the run still happen after
-     it: a weak phone spends the open drawing, not parsing a 532 KB script */
-  function warm() {
-    if (warmed) return; warmed = true;
-    try { fetch('app.js', { cache: 'force-cache' }); } catch (e) {}
+  /* the clock starts at the first frame that is really on screen, not at parse: on a phone
+     the window can spend half a second before it shows anything, and a clock started at
+     parse spends the motion where nobody can see it. 500 ms of motion, 160 ms of fade. */
+  function play() {
+    if (started) return; started = true;
+    if (sp) sp.classList.add('play');
+    warm();
+    /* 460 ms of motion, then 150 ms of fade: the whole open is under 700 ms from the first
+       frame that is actually painted, which is what the phone shows */
+    setTimeout(leave, 460);
   }
-  (function tick() {
-    var el = performance.now() - t0;
-    if (el >= target) leave();
-    else { if (el >= 850) warm(); requestAnimationFrame(tick); }
-  })();
-  /* if anything above ever fails the app must still be shown */
-  setTimeout(function () { document.body.classList.remove('boot'); }, 4000);
+  /* two rAFs: the first one can run a whole slow frame before anything is on screen, and a
+     motion started there would be half over before the first visible frame. waiting for the
+     second one means the handoff frame is always the one the system splash left behind */
+  requestAnimationFrame(function () { requestAnimationFrame(play); });
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
     window.addEventListener(ev, leave, { once: true, passive: true });
   });
+  /* if anything above ever fails the app must still be shown */
+  setTimeout(function () { document.body.classList.remove('boot'); if (!started) play(); }, 3000);
+  setTimeout(leave, 4000);
 })();
 </script>
 <div class="app">

@@ -9171,8 +9171,10 @@ window.hmi = function (n) {
     if (window.__splashDone) {
       window.__introHold = false;
       if (window.Music && window.Music.gate) { try { window.Music.gate(200, 2200); } catch (e) {} }
-      document.body.classList.add('intro-in');
-      setTimeout(function () { document.body.classList.remove('intro-in'); }, 1100);
+      if (!window.__noIntro) {
+        document.body.classList.add('intro-in');
+        setTimeout(function () { document.body.classList.remove('intro-in'); }, 1100);
+      }
       return;
     }
     const q = new URLSearchParams(location.hash.slice(1));
