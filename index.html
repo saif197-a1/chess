@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0014">
+<link rel="preload" as="image" href="./home-logo.webp" fetchpriority="high">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -815,7 +816,11 @@ body{font-family:var(--font);font-weight:500}
   14%{opacity:1;transform:scale(.74)}
   40%{opacity:.55;transform:scale(1.18)}
   100%{opacity:0;transform:scale(1.62)}}
-.splash.in .splash-logo{animation:spLogoIn 1.15s cubic-bezier(.16,.92,.28,1) forwards .1s}
+/* the logo is in the markup with its src, and this animation runs from first paint
+   instead of waiting for the script: on a slow phone the open is already composed by
+   the time boot finishes, so the logo can never be missing from the first frame */
+.splash-logo{animation:spLogoIn 1.15s cubic-bezier(.16,.92,.28,1) forwards}
+.splash.in .splash-logo{animation-name:spLogoIn}
 @keyframes spLogoIn{
   0%{opacity:0;transform:scale(.52) rotate(-7deg);filter:blur(9px) brightness(1.15)}
   18%{opacity:1;transform:scale(1.13) rotate(1deg);filter:blur(0) brightness(1.45) drop-shadow(0 18px 54px rgb(var(--k-965aff) / .8))}
@@ -2420,16 +2425,18 @@ body:not(.chrome-off) .app{gap:0;padding:0;justify-content:flex-start}
 .hm-pwho{flex:1 1 auto;min-width:0;display:block;direction:ltr}
 .hm-pname{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap}
 .hm-pname>span:first-child{overflow:hidden;text-overflow:ellipsis}
-/* the edit mark sits in its own small frame so it reads as part of the card
-   instead of floating on the name: purple plate, gold glyph to echo the avatar ring */
-.hm-pencil{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;
-  color:#E7C87A;
+/* the edit chip: one component, used wherever a pencil appears (home card, profile
+   and any sheet that adds an edit mark). purple plate, gold glyph to echo the avatar
+   ring, 28px so it is a comfortable target */
+.pen-chip{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;color:#E7C87A;
   background:linear-gradient(180deg,rgba(167,139,250,.30),rgba(167,139,250,.09));
   border:1px solid rgba(167,139,250,.42);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px -5px #000;
   transition:border-color .18s,background .18s}
-.hm-pencil svg{width:14px;height:14px;stroke-width:2}
-.hm-profile:active .hm-pencil{border-color:rgba(201,162,75,.55);background:linear-gradient(180deg,rgba(167,139,250,.34),rgba(167,139,250,.12))}
+.pen-chip svg{width:14px;height:14px;stroke-width:2;display:block}
+.pen-chip:active,.hm-profile:active .pen-chip,.pvx-name .pen-chip:active{border-color:rgba(201,162,75,.55);
+  background:linear-gradient(180deg,rgba(167,139,250,.38),rgba(167,139,250,.14))}
 .hm-prow{display:flex;align-items:center;direction:ltr;gap:7px;margin-top:7px;white-space:nowrap}
 .hm-pstat{display:flex;align-items:center;direction:rtl;gap:5px;font-size:11px;font-weight:600;color:#C9BCE6}
 .hm-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#2FD16B}
@@ -2632,9 +2639,6 @@ body:not(.chrome-off) .app{gap:0;padding:0;justify-content:flex-start}
 .pvx-dot{position:absolute;right:5px;bottom:5px;width:15px;height:15px;border-radius:50%;
   background:#2FD16B;border:2.5px solid #150d26}
 .pvx-name{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:21px;font-weight:800;color:#fff;letter-spacing:.01em}
-.pvx-nameEdit{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
-  color:#D9CCFF;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);cursor:pointer}
-.pvx-nameEdit svg{width:12px;height:12px}
 .pvx-on{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:12px;font-weight:600;color:#B7A9D6}
 .pvx-on i{width:7px;height:7px;border-radius:50%;background:#2FD16B}
 .pvx-lr{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:12.5px;font-weight:600;color:#A99BC8}
@@ -3859,6 +3863,17 @@ body:has(#authView.active) .topbar{position:relative;z-index:5}
 #authView .auth-field .tin{padding:12px;border-radius:14px}
 #authView #authGo{height:48px;margin-top:2px;border-radius:14px;font-size:14.5px}
 #authView #authSwap{margin-top:2px;padding:8px 4px}
+
+/* ---------- reduced motion: the open still plays, it just does not move ---------- */
+@media (prefers-reduced-motion: reduce){
+  .splash-logo{animation:none!important;opacity:1!important;transform:none!important;filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5))!important}
+  .sp-bg,.sp-pc,.sp-flash{animation:none!important}
+  .sp-pc{opacity:.22}
+  .sp-arc{opacity:1!important;animation:none!important}
+  .sp-arc .c1{stroke-dashoffset:0!important;animation:none!important}
+  .sp-arc .c2{opacity:.9!important;animation:none!important}
+  body.intro-in .home-hero,body.intro-in .home-actions .hbtn,body.intro-in .home-foot{animation:none!important}
+}
 /* ===== STAGE 2 THEMES (generated by gen_themes.py from themes_spec.py; do not edit by hand) ===== */
 svg[viewBox="0 0 45 45"] [fill="#F6F3FF" i],svg[viewBox="0 0 45 45"] [style*="fill:#F6F3FF" i]{fill:var(--pw-f,#F6F3FF)!important}
 svg[viewBox="0 0 45 45"] [stroke="#4A3A85" i],svg[viewBox="0 0 45 45"] [style*="stroke:#4A3A85" i]{stroke:var(--pw-s,#4A3A85)!important}
@@ -4927,7 +4942,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="شطرنج الأسطورة">
 <meta name="twitter:image" content="https://saif197-a1.github.io/chess/og.png">
-<meta name="lc-build" content="973dcd7e4067c607f7e192f19170aafb">
+<meta name="lc-build" content="10b7fd4dd900f69039cf31449e51ad7f">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -4939,7 +4954,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
   </svg>
   <div class="sp-logo-wrap">
     <span class="sp-flash"></span>
-    <img class="splash-logo" id="splashLogo" alt="">
+    <img class="splash-logo" id="splashLogo" src="home-logo.webp" alt="" fetchpriority="high" decoding="sync">
   </div>
 </div>
 <script>window.__splashT0 = performance.now();</script>
@@ -4970,7 +4985,7 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
         <button class="hm-card hm-profile" id="homeProfile" type="button">
           <span class="hm-pav" id="hmPav" aria-hidden="true"></span>
           <span class="hm-pwho">
-            <span class="hm-pname"><span id="hmName"></span><span class="hm-pencil" id="hmPencil"></span></span>
+            <span class="hm-pname"><span id="hmName"></span><span class="pen-chip" id="hmPencil"></span></span>
             <span class="hm-prow">
               <span class="hm-pstat"><span class="hm-dot"></span><span id="hmState"></span></span>
               <span class="hm-pstat2"><span id="hmRankLbl"></span><b id="hmRank">—</b><span id="hmRankIc"></span></span>
@@ -11379,7 +11394,7 @@ window.hmi = function (n) {
         '</label>' +
         '<input type="file" id="pvFile" accept="image/*" class="hidden-file">' +
         '<div class="pvx-name"><span>' + esc(name) + '</span>' +
-          '<button class="pvx-nameEdit" id="pvEdit" type="button" aria-label="' + t('pvxEditName') + '">' + icon('pencil') + '</button></div>' +
+          '<button class="pen-chip" id="pvEdit" type="button" aria-label="' + t('pvxEditName') + '">' + (window.hmi ? window.hmi('pencil-simple-fill') : icon('pencil')) + '</button></div>' +
         '<div class="pvx-on"><i></i>' + t('pvxOnline') + '</div>' +
         '<div class="pvx-lr"><span class="pvx-rank">' + t('hmRank') + ' <b>' + pvRating() + '</b></span></div>' +
       '</div>' +
@@ -14421,11 +14436,18 @@ window.hmi = function (n) {
   function runIntro() {
     window.__introT0 = performance.now();
     const splash = $('splash'), logo = $('splashLogo'), mark = $('homeMark');
-    if (!splash || !logo || !mark) return;
+    if (!splash || !logo || !mark) { window.__splashDone = true; return; }
     const q = new URLSearchParams(location.hash.slice(1));
     const force = q.get('intro') === '1';
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!force && (reduce || q.has('demo'))) { splash.classList.add('done'); return; }
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    /* the open plays on every app open. The one case it is skipped is the reload the
+       update check makes for us, which would otherwise play it twice in a row. */
+    let afterReload = false;
+    try {
+      afterReload = sessionStorage.getItem('lc_intro_skip') === '1';
+      if (afterReload) sessionStorage.removeItem('lc_intro_skip');
+    } catch (e) {}
+    if (q.has('demo')) { splash.classList.add('done'); window.__splashDone = true; return; }
 
     logo.src = (window.HM_LOGO || LOGO_SRC);
 
@@ -14489,28 +14511,27 @@ window.hmi = function (n) {
       return;
     }
 
-    /* The intro never adds to the wait. Its clock starts when the splash first
-       paints (window.__splashT0), so on a slow connection the animation has
-       already played by the time boot finishes and the splash leaves at once.
-       Any touch leaves immediately, and the leftover wait is capped at 900ms. */
-    const introStart = window.__splashT0 || performance.now();
-    /* first open of the session gets the whole thing; later loads inside the same
-       session get a quick logo beat instead of the full animation */
-    let firstOpen = true;
-    try { firstOpen = sessionStorage.getItem('cc_intro_v1') !== '1'; } catch (e) {}
-    const target = firstOpen ? 1500 : 550;
+    /* The clock starts here, not at first paint. On a slow phone the script alone
+       can take longer than the whole animation, and counting that time used to eat
+       the splash completely: it vanished the instant boot finished, which is why
+       nothing but a flash of the ring ever reached the screen. The splash is now
+       guaranteed a visible stretch after boot, whatever the load took.
+       Any touch still leaves immediately. */
+    const introStart = performance.now();
+    const target = afterReload ? 260 : (reduce ? 900 : 1500);
     const introLeft = Math.max(0, target - (performance.now() - introStart));
     let gone = false;
     const leave = function () {
       if (gone) return;
       gone = true;
       window.__introHold = false;
-      try { sessionStorage.setItem('cc_intro_v1', '1'); } catch (e) {}
       if (window.Music && window.Music.gate) { try { window.Music.gate(200, 2200); } catch (e) {} }
       const a = logo.getBoundingClientRect();
       const b = mark.getBoundingClientRect();
       logo.style.animation = 'none';
-      if (b.width > 4 && a.width > 4) {
+      if (reduce) {
+        logo.style.opacity = '0';
+      } else if (b.width > 4 && a.width > 4) {
         const s = b.width / a.width;
         const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
         const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
@@ -14530,9 +14551,16 @@ window.hmi = function (n) {
         document.body.classList.remove('intro-in');
         logo.removeAttribute('style');
       }, 1000);
+      /* the update check waits for this flag, so its reload can never cut the open */
+      window.__splashDone = true;
+      if (typeof window.__afterSplash === 'function') {
+        const go = window.__afterSplash;
+        window.__afterSplash = null;
+        setTimeout(go, 120);
+      }
     };
     if (introLeft <= 0) leave();
-    else setTimeout(leave, Math.min(introLeft, 900));
+    else setTimeout(leave, Math.min(introLeft, 1100));
     ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
       window.addEventListener(ev, leave, { once: true, passive: true });
     });
@@ -15640,8 +15668,17 @@ window.hmi = function (n) {
       var remote = String(t || '').trim();
       if (!remote || remote === own) return;
       var key = 'lc_build_try';
-      try { if (sessionStorage.getItem(key) === remote) return; sessionStorage.setItem(key, remote); } catch (e) {}
-      location.reload();
+      try { if (sessionStorage.getItem(key) === remote) return; } catch (e) { return; }
+      var go = function () {
+        try { sessionStorage.setItem(key, remote); sessionStorage.setItem('lc_intro_skip', '1'); } catch (e) {}
+        location.reload();
+      };
+      /* never reload in the middle of the open: it cuts the splash down to a flash.
+         wait for the splash to finish, and skip the open on the reloaded page so the
+         two loads do not play it twice. */
+      if (window.__splashDone) { go(); return; }
+      window.__afterSplash = go;
+      setTimeout(function () { if (!window.__splashDone) go(); }, 9000);
     }).catch(function () {});
   } catch (e) {}
 })();
