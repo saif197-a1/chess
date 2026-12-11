@@ -2288,6 +2288,7 @@ const Match = (function () {
   let lastStatus = '';
   let errors = 0;
   let rt = null;                // realtime doorbell
+  let chatRt = null;
   let rtTries = 0;
 
   function on(fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (x) { return x !== fn; }); }; }
@@ -2651,40 +2652,60 @@ const Match = (function () {
   function startRealtime() {
     if (!cfg.realtimeUrl || typeof RealtimeChannel === 'undefined') return;
     if (usingOverride()) return;
-    if (rt) return;
     const p = pointer();
     if (!p || !p.id) return;
     const tok = token();
     if (!tok) return;
-    try {
-      rt = RealtimeChannel.open({
-        url: cfg.realtimeUrl,
-        apikey: apiKey(),
-        token: tok,
-        channel: 'chat:' + p.id,
-        table: 'matches',
-        filter: 'id=eq.' + p.id,
-        onEvent: function () { pull().catch(function () {}); },
-        onBroadcast: function (pl) {
-          if (!pl || pl.event !== 'chat') return;
-          chatHandlers.forEach(function (cb) { try { cb(pl.payload); } catch (e) {} });
-        },
-        onState: function (st) {
-          if (st === 'error' || st === 'closed') { rt = null; rtTries++; }
-        }
-      });
-    } catch (e) { rt = null; }
+    /* two channels, because they need different things: the doorbell watches the match
+       row (postgres_changes) and can fail on a row it is not allowed to see, while chat
+       is pure broadcast and must not care whether that row exists at all. sharing one
+       topic meant a failed subscription took the chat down with it. */
+    if (!rt) {
+      try {
+        rt = RealtimeChannel.open({
+          url: cfg.realtimeUrl,
+          apikey: apiKey(),
+          token: tok,
+          channel: 'match:' + p.id,
+          table: 'matches',
+          filter: 'id=eq.' + p.id,
+          onEvent: function () { pull().catch(function () {}); },
+          onState: function (st) {
+            /* only a closed socket is fatal: a rejected subscription must not stop the app */
+            if (st === 'closed') { rt = null; rtTries++; }
+          }
+        });
+      } catch (e) { rt = null; }
+    }
+    if (!chatRt) {
+      try {
+        chatRt = RealtimeChannel.open({
+          url: cfg.realtimeUrl,
+          apikey: apiKey(),
+          token: tok,
+          channel: 'chat:' + p.id,
+          onBroadcast: function (pl) {
+            if (!pl || pl.event !== 'chat') return;
+            chatHandlers.forEach(function (cb) { try { cb(pl.payload); } catch (e) {} });
+          },
+          onState: function (st) { if (st === 'closed') chatRt = null; }
+        });
+      } catch (e) { chatRt = null; }
+    }
   }
   /* live chat: a broadcast on chat:<match id>. Nothing is stored, so there is
      no history and no delivery to someone who is not connected right now. */
   let chatHandlers = [];
   function onChat(cb) { if (typeof cb === 'function') chatHandlers.push(cb); }
-  function chatReady() { return !!(rt && rt.isJoined()); }
+  function chatReady() { return !!(chatRt && chatRt.isJoined()); }
   function chatSend(payload) {
-    if (!rt || !rt.isJoined()) return false;
-    try { return rt.send('chat', payload || {}); } catch (e) { return false; }
+    if (!chatRt || !chatRt.isJoined()) return false;
+    try { return chatRt.send('chat', payload || {}); } catch (e) { return false; }
   }
-  function stopRealtime() { if (rt) { try { rt.close(); } catch (e) {} rt = null; } }
+  function stopRealtime() {
+    if (rt) { try { rt.close(); } catch (e) {} rt = null; }
+    if (chatRt) { try { chatRt.close(); } catch (e) {} chatRt = null; }
+  }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', function () {
@@ -3048,6 +3069,13 @@ window.hmi = function (n) {
   const E = window.Chess;
   const $ = function (id) { return document.getElementById(id); };
 
+  /* boot must survive a missing node. one absent id used to throw on addEventListener
+     and abort everything wired after it, which is how the home came up with empty
+     labels: every lookup below goes through one of these instead of a bare $(). */
+  function on(id, ev, fn, opts) { const e = $(id); if (e) e.addEventListener(ev, fn, opts); }
+  function txt(id, v) { const e = $(id); if (e) e.textContent = v; }
+  function htm(id, v) { const e = $(id); if (e) e.innerHTML = v; }
+
   const DIFF_MS = { easy: 200, mid: 800, hard: 1600 };
   const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
   const PREF_KEY = 'cc_prefs_v1';
@@ -3086,15 +3114,15 @@ window.hmi = function (n) {
     document.documentElement.lang = S.lang;
     document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     if ($('brandText')) $('brandText').textContent = t('brand');
-    $('langBtn').textContent = S.lang === 'ar' ? 'EN' : 'ع';
-    $('histTitle').textContent = t('moveHistory');
+    txt('langBtn', S.lang === 'ar' ? 'EN' : 'ع');
+    txt('histTitle', t('moveHistory'));
     if (S.view === 'profile') renderProfile();
     if ($('moreTitle')) $('moreTitle').textContent = t('moreTitle');
     if ($('moreDangerLbl')) $('moreDangerLbl').textContent = t('dangerZone');
     if ($('moreClose')) $('moreClose').innerHTML = icon('close');
     toolLabels();
-    $('reviewText').textContent = t('reviewing');
-    $('liveBtn').textContent = t('backToLive');
+    txt('reviewText', t('reviewing'));
+    txt('liveBtn', t('backToLive'));
     if ($('revPrev')) {
       $('revPrev').textContent = S.lang === 'ar' ? '›' : '‹';
       $('revNext').textContent = S.lang === 'ar' ? '‹' : '›';
@@ -4826,15 +4854,15 @@ window.hmi = function (n) {
   }
 
   function chatBind() {
-    if ($('chatBack')) $('chatBack').addEventListener('click', function () { closeChat(); });
+    if ($('chatBack')) on('chatBack', 'click', function () { closeChat(); });
     const go = function () { const i = $('chatIn'); const v = i ? i.value : ''; if (i) i.value = ''; chatDoSend(v); };
-    if ($('chatGo')) $('chatGo').addEventListener('click', go);
-    if ($('chatIn')) $('chatIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    if ($('chatEmoji')) $('chatEmoji').addEventListener('click', function (e) {
+    if ($('chatGo')) on('chatGo', 'click', go);
+    if ($('chatIn')) on('chatIn', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    if ($('chatEmoji')) on('chatEmoji', 'click', function (e) {
       const b = e.target && e.target.closest ? e.target.closest('.cemo') : null;
       if (b) chatDoSend(b.dataset.e);
     });
-    if ($('chatEmoT')) $('chatEmoT').addEventListener('click', function () {
+    if ($('chatEmoT')) on('chatEmoT', 'click', function () {
       const er = $('chatEmoji');
       if (!er) return;
       er.hidden = !er.hidden;
@@ -7360,7 +7388,7 @@ window.hmi = function (n) {
       showView('home');
       refreshHome();
     };
-    $('authGo').addEventListener('click', function () {
+    on('authGo', 'click', function () {
       const m = ($('authMail').value || '').trim();
       const pw = $('authPass').value || '';
       if (!m || !pw) { toast(t('acctNeed')); return; }
@@ -7377,7 +7405,7 @@ window.hmi = function (n) {
         }).catch(function () { busy(false); toast(t('acctErr')); });
       }
     });
-    $('authSwap').addEventListener('click', function () {
+    on('authSwap', 'click', function () {
       authMode = authMode === 'in' ? 'up' : 'in';
       paintAuth();
     });
@@ -9702,7 +9730,7 @@ window.hmi = function (n) {
     };
   })();
 
-  function boot() {
+  function bootInner() {
     /* the sound pack is ~2.4 MB of base64 audio inlined in this page. Reading it
        is not part of the cold start: SoundSystem parses it on first play. */
     setTimeout(function () { try { SoundSystem.init(window.SOUND_PACK); } catch (e) {} }, 1800);
@@ -9729,38 +9757,38 @@ window.hmi = function (n) {
     toolLabels();
     $('histChev').innerHTML = icon('chevron', 'chev');
 
-    $('langBtn').addEventListener('click', function () {
+    on('langBtn', 'click', function () {
       S.lang = S.lang === 'ar' ? 'en' : 'ar';
       savePrefs(); applyLang(); render();
     });
-    $('flipBtn').addEventListener('click', function () {
+    on('flipBtn', 'click', function () {
       S.flipped = !S.flipped;
       if (isLocal()) S.playerColor = S.flipped ? 'b' : 'w';
       render();
     });
-    $('newBtn').addEventListener('click', function () {
+    on('newBtn', 'click', function () {
       /* starting a new game from inside one abandons the game on the board */
       if (S.started && !S.over) { askLeaveGame(function () { leaveLiveGame(); showNewGame(); }); return; }
       showNewGame();
     });
-    $('undoBtn').addEventListener('click', undo);
-    $('redoBtn').addEventListener('click', redo);
-    $('drawBtn').addEventListener('click', offerDraw);
-    $('resignBtn').addEventListener('click', showResign);
-    $('settingsBtn').addEventListener('click', showSettings);
-    $('moreBtn').addEventListener('click', function () { setMore(!$('moreSheet').classList.contains('show')); });
-    $('chatBtn').addEventListener('click', function () { openChat(); });
+    on('undoBtn', 'click', undo);
+    on('redoBtn', 'click', redo);
+    on('drawBtn', 'click', offerDraw);
+    on('resignBtn', 'click', showResign);
+    on('settingsBtn', 'click', showSettings);
+    on('moreBtn', 'click', function () { setMore(!$('moreSheet').classList.contains('show')); });
+    on('chatBtn', 'click', function () { openChat(); });
     chatBind();
-    $('moreClose').addEventListener('click', function () { setMore(false); });
-    $('moreScrim').addEventListener('click', function () { setMore(false); });
-    $('moreSheet').addEventListener('click', function (ev) {
+    on('moreClose', 'click', function () { setMore(false); });
+    on('moreScrim', 'click', function () { setMore(false); });
+    on('moreSheet', 'click', function (ev) {
       if (ev.target.closest('.mrow')) setMore(false);
     });
-    $('liveBtn').addEventListener('click', exitReview);
+    on('liveBtn', 'click', exitReview);
     bindHold($('revPrev'), function () { reviewStep(-1); });
     bindHold($('revNext'), function () { reviewStep(1); });
-    $('histToggle').addEventListener('click', function () { $('history').classList.toggle('open'); });
-    $('histBody').addEventListener('click', function (ev) {
+    on('histToggle', 'click', function () { $('history').classList.toggle('open'); });
+    on('histBody', 'click', function (ev) {
       const el = ev.target.closest('.hmove[data-ply]');
       if (!el) return;
       enterReview(Number(el.dataset.ply));
@@ -9768,7 +9796,7 @@ window.hmi = function (n) {
 
     $('homeBtn').innerHTML = icon('home');
     syncMusicBtn();
-    $('musicBtn').addEventListener('click', function () {
+    on('musicBtn', 'click', function () {
       S.music = !S.music;
       savePrefs();
       Music.setEnabled(S.music);
@@ -9776,11 +9804,11 @@ window.hmi = function (n) {
       syncMusicBtn();
       toast(S.music ? t('musicPlayed') : t('musicMuted'));
     });
-    $('homePlay').addEventListener('click', function () { Home.start(); });
+    on('homePlay', 'click', function () { Home.start(); });
     Home.init();
-    if ($('homeLogin')) $('homeLogin').addEventListener('click', showAuth);
+    if ($('homeLogin')) on('homeLogin', 'click', showAuth);
     loadGuest();
-    if ($('homeGuest')) $('homeGuest').addEventListener('click', function () {
+    if ($('homeGuest')) on('homeGuest', 'click', function () {
       setGuest(true); applyGate(); refreshHome();
     });
     wireAuth();
@@ -9796,31 +9824,31 @@ window.hmi = function (n) {
       pushPresence();
       setInterval(pushPresence, 45000);
     } catch (e) {}
-    $('homeProfile').addEventListener('click', showProfilePage);
-    $('homeExit').addEventListener('click', showExit);
-    $('byeBtn').addEventListener('click', function () { location.reload(); });
+    on('homeProfile', 'click', showProfilePage);
+    on('homeExit', 'click', showExit);
+    on('byeBtn', 'click', function () { location.reload(); });
     $('byeLogo').src = LOGO_SRC;
-    $('homeSettings').addEventListener('click', showSettings);
-    $('homeBtn').addEventListener('click', function () {
+    on('homeSettings', 'click', showSettings);
+    on('homeBtn', 'click', function () {
       if (S.started && !S.over) { askLeaveGame(); return; }
       if (S.net) Online.leave();
       showView('home');
     });
 
-    $('endRematch').addEventListener('click', function () {
+    on('endRematch', 'click', function () {
       hideEnd();
       if (S.net) { Online.rematch(); return; }
       newGame({ color: S.playerColor, diff: S.diff, clockMin: S.clockMin });
     });
-    $('endAnalyze').addEventListener('click', function () {
+    on('endAnalyze', 'click', function () {
       /* the game that just finished is games[0]; the review screen is the one
          analysis surface, so this only opens it */
       hideEnd();
       if (S.net) Online.leave();
       if (games.length) openSavedGame(0);
     });
-    $('endNew').addEventListener('click', function () { hideEnd(); if (S.net) Online.leave(); showNewGame(); });
-    $('endHome').addEventListener('click', function () { hideEnd(); if (S.net) Online.leave(); showView('home'); });
+    on('endNew', 'click', function () { hideEnd(); if (S.net) Online.leave(); showNewGame(); });
+    on('endHome', 'click', function () { hideEnd(); if (S.net) Online.leave(); showView('home'); });
     [['ccAnalyze', 'endAnalyze'], ['ccNew', 'endNew'], ['ccRematch', 'endRematch'], ['ccHome', 'endHome']]
       .forEach(function (p) {
         const a1 = $(p[0]), b1 = $(p[1]);
@@ -9829,7 +9857,7 @@ window.hmi = function (n) {
 
     /* back: a normal match returns to the board with the last position still on
        it, a puzzle or challenge returns to the challenges page it came from */
-    $('endBack').addEventListener('click', function () {
+    on('endBack', 'click', function () {
       const fromChal = (endOrigin === 'chal');
       hideEnd();
       if (fromChal) { showView('chal'); return; }
@@ -9924,6 +9952,14 @@ window.hmi = function (n) {
 
     // demo hooks for automated visual checks
     try { demo(); } catch (e) { window.__demoErr = String((e && e.stack) || e); }
+  }
+
+
+  /* one bad step must not take the page down with it: if anything inside the wiring
+     throws, the app is still rendered instead of staying a blank shell */
+  function boot() {
+    try { bootInner(); } catch (e) { try { console.error('boot failed:', e); } catch (_) {} }
+    try { render(); } catch (e) { try { console.error('render failed:', e); } catch (_) {} }
   }
 
   function demo() {

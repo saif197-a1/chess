@@ -1,5 +1,5 @@
-/* build ffef28ab64c830ff73eb88d7cd4abefe */
-const CACHE = 'legend-chess-ffef28ab64c830ff73eb88d7cd4abefe';
+/* build bfdc22502df26588c3841b0c9c8774cb */
+const CACHE = 'legend-chess-bfdc22502df26588c3841b0c9c8774cb';
 /* the install precache is the shell only. og.png (378 KB) is never used by the app
    and theme.ogg (543 KB) is only needed once the music starts, so both stay out:
    they are cached by the fetch handler on first real use instead. */
@@ -31,6 +31,10 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+/* a document served from the cache must bring its own script with it: a cached page
+   paired with a fresh app.js is exactly the mismatch that aborted boot */
+let docFromCache = false;
+
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -45,15 +49,24 @@ self.addEventListener('fetch', function (e) {
      compares it with its own to notice a newer upload */
   if (/\/build\.txt$/i.test(url.pathname)) return;
   /* app.js follows index.html: a fresh index.html with a stale script is a mismatch */
-  const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0 ||
-    /\/app\.js$/.test(url.pathname);
+  const isApp = /\/app\.js$/.test(url.pathname);
+  /* the page we are serving came out of the cache, so its script must too */
+  if (isApp && docFromCache) {
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || fetch(req);
+    }).catch(function () { return fetch(req); }));
+    return;
+  }
+  const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0 || isApp;
   if (isDoc) {
     /* network first: a fresh upload is picked up at once; the cache is the offline fallback */
     e.respondWith(fetch(req).then(function (res) {
+      docFromCache = false;
       const copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
       return res;
     }).catch(function () {
+      docFromCache = true;
       return caches.match(req).then(function (hit) { return hit || caches.match('index.html'); });
     }));
     return;
