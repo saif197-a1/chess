@@ -8,9 +8,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0014">
 <link rel="preload" as="image" href="./home-logo.webp" fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="./cairo-arabic.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="./cairo-latin.woff2" crossorigin>
-<link rel="preload" as="script" href="./app.js" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="./cairo-arabic.woff2" crossorigin fetchpriority="low">
+<link rel="preload" as="font" type="font/woff2" href="./cairo-latin.woff2" crossorigin fetchpriority="low">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -781,63 +780,22 @@ body{font-family:var(--font);font-weight:500}
   /* a solid base first: the gradient stops are translucent, and over the home that is
      already parsed behind the open they used to show it through as a double image */
   background-color:var(--c-08000f);
-  background-image:radial-gradient(120% 85% at 50% 44%,rgb(var(--k-4a2096) / .5) 0%,rgb(var(--k-100322) / .95) 54%,var(--c-08000f) 100%);
+  /* the purple glow is a static gradient painted once with the background: it used to be a
+     1266x1266 element with its own compositor layer and a 3.8s scale animation */
+  background-image:radial-gradient(circle 522px at 50% 50%,rgb(var(--k-8b5cf6) / .34) 0%,rgb(var(--k-8b5cf6) / .11) 55%,transparent 100%),
+    radial-gradient(120% 85% at 50% 44%,rgb(var(--k-4a2096) / .5) 0%,rgb(var(--k-100322) / .95) 54%,var(--c-08000f) 100%);
   transition:opacity .8s ease;will-change:opacity}
 .splash.out{opacity:0}
-/* the ring and the drifting pieces belong to the open only: the moment it starts to
-   leave they are gone, so no empty ring is left spinning over the home screen */
-.splash.out .sp-arc,.splash.out .sp-pieces,.splash.out .sp-flash{display:none}
-.splash.out .sp-bg{opacity:0;transition:opacity .3s linear}
 .splash.done{display:none}
-
-.sp-bg{position:absolute;width:150vmax;height:150vmax;border-radius:50%;opacity:1;transform:scale(.94);will-change:transform;
-  background:radial-gradient(circle,rgb(var(--k-8b5cf6) / .34) 0%,rgb(var(--k-8b5cf6) / .11) 34%,transparent 62%)}
-.splash.in .sp-bg{animation:spBreath 3.8s cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes spBreath{from{transform:scale(.94)}to{transform:scale(1.07)}}
-
-.sp-pieces{position:absolute;inset:0;pointer-events:none}
-.sp-pc{position:absolute;display:block;width:var(--s,56px);height:var(--s,56px);opacity:0;
-  filter:blur(3px) drop-shadow(0 0 18px rgb(var(--k-8b5cf6) / .75));
-  will-change:transform,opacity}
-.sp-pc svg{width:100%;height:100%;display:block}
-.splash.in .sp-pc{animation:spDrift 2.7s cubic-bezier(.2,.8,.3,1) forwards;animation-delay:var(--d,0s)}
-@keyframes spDrift{
-  0%{opacity:0;transform:translate3d(0,30px,0) scale(.65) rotate(var(--r,-8deg))}
-  28%{opacity:.30}
-  100%{opacity:0;transform:translate3d(var(--dx,0px),-52px,0) scale(1.15) rotate(calc(var(--r,-8deg) * -1))}}
-
-.sp-arc{position:absolute;width:min(76vw,336px);height:min(76vw,336px);overflow:visible;opacity:0}
-.sp-arc circle{fill:none;stroke-linecap:round;transform-origin:100px 100px}
-.sp-arc .c1{stroke:rgb(var(--k-a78bfa) / .9);stroke-width:1.1;stroke-dasharray:553;stroke-dashoffset:553;
-  filter:drop-shadow(0 0 5px rgb(var(--k-8b5cf6) / .95))}
-.sp-arc .c2{stroke:rgb(var(--k-f6d365) / .75);stroke-width:1.6;stroke-dasharray:46 507;stroke-dashoffset:0;opacity:0;
-  filter:drop-shadow(0 0 6px rgb(var(--k-f6d365) / .6))}
-.splash.in .sp-arc{animation:spFadeIn .6s ease forwards}
-.splash.in .sp-arc .c1{animation:spDraw 1.2s cubic-bezier(.35,0,.15,1) forwards .2s}
-.splash.in .sp-arc .c2{animation:spFadeIn .8s ease forwards 1s,spSpin 4.5s linear infinite 1s}
-.splash.out .sp-arc{transition:opacity .45s ease;opacity:0}
-@keyframes spFadeIn{to{opacity:1}}
-@keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spSpin{to{transform:rotate(360deg)}}
 
 .sp-logo-wrap{position:relative;display:inline-grid;place-items:center}
 .splash-logo{display:block;width:min(52vw,230px);height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:0;
   transform:scale(.34) rotate(-14deg);opacity:0;
   filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5));will-change:transform,opacity}
-.sp-flash{position:absolute;width:min(64vw,280px);height:min(64vw,280px);border-radius:50%;opacity:0;
-  background:radial-gradient(circle,rgb(var(--k-fff4d6) / .95) 0%,rgb(var(--k-f6d365) / .55) 34%,rgb(var(--k-8b5cf6) / .35) 58%,transparent 74%);
-  filter:blur(6px);pointer-events:none}
-.splash.in .sp-flash{animation:spFlash .82s cubic-bezier(.14,.92,.3,1) forwards .26s}
-@keyframes spFlash{
-  0%{opacity:0;transform:scale(.22)}
-  14%{opacity:1;transform:scale(.74)}
-  40%{opacity:.55;transform:scale(1.18)}
-  100%{opacity:0;transform:scale(1.62)}}
 /* the logo is in the markup with its src, and this animation runs from first paint
    instead of waiting for the script: on a slow phone the open is already composed by
    the time boot finishes, so the logo can never be missing from the first frame */
 .splash-logo{animation:spLogoIn 1.15s cubic-bezier(.16,.92,.28,1) forwards}
-.splash.in .splash-logo{animation-name:spLogoIn}
 /* the logo used to animate blur and drop-shadow every frame; that repaints a 230px
    image and its shadow on every tick. now it only moves and fades. */
 @keyframes spLogoIn{
@@ -848,7 +806,6 @@ body{font-family:var(--font);font-weight:500}
   60%{opacity:1;transform:scale(1.006) rotate(0deg)}
   100%{opacity:1;transform:scale(1.026) rotate(0deg)}}
 
-.splash.in @keyframes spSheen{to{left:135%}}
 
 /* home content rising in behind the dissolving blur */
 body.intro-in .home-hero{animation:spRise .9s cubic-bezier(.22,.9,.3,1) backwards .1s}
@@ -3891,13 +3848,12 @@ body:has(#authView.active) .topbar{position:relative;z-index:5}
 /* ---------- reduced motion: the open still plays, it just does not move ---------- */
 @media (prefers-reduced-motion: reduce){
   .splash-logo{animation:none!important;opacity:1!important;transform:none!important;filter:drop-shadow(0 12px 36px rgb(var(--k-783cff) / .5))!important}
-  .sp-bg,.sp-pc,.sp-flash{animation:none!important}
-  .sp-pc{opacity:.22}
-  .sp-arc{opacity:1!important;animation:none!important}
-  .sp-arc .c1{stroke-dashoffset:0!important;animation:none!important}
-  .sp-arc .c2{opacity:.9!important;animation:none!important}
   body.intro-in .home-hero,body.intro-in .home-actions .hbtn,body.intro-in .home-foot{animation:none!important}
 }
+
+/* the home and everything after it is parsed and laid out before the open finishes, so it
+   must not paint under it: hidden until the boot reveals it on the way out */
+body.boot .app{visibility:hidden}
 /* ===== STAGE 2 THEMES (generated by gen_themes.py from themes_spec.py; do not edit by hand) ===== */
 svg[viewBox="0 0 45 45"] [fill="#F6F3FF" i],svg[viewBox="0 0 45 45"] [style*="fill:#F6F3FF" i]{fill:var(--pw-f,#F6F3FF)!important}
 svg[viewBox="0 0 45 45"] [stroke="#4A3A85" i],svg[viewBox="0 0 45 45"] [style*="stroke:#4A3A85" i]{stroke:var(--pw-s,#4A3A85)!important}
@@ -4966,18 +4922,15 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="شطرنج الأسطورة">
 <meta name="twitter:image" content="https://saif197-a1.github.io/chess/og.png">
-<meta name="lc-build" content="39b168763fade76686054d077027251a">
+<meta name="lc-build" content="4e4ad6c492284a62654839d6840101a6">
 </head>
-<body>
+<body class="boot">
+<!-- the open is one image and one animation. The drifting pieces, the drawing ring and
+     the flash that used to sit here were gated on a class the boot no longer adds, so they
+     have been invisible since the script moved after the open; they only cost layers and
+     paint on a weak GPU. The glow they provided is now a static background gradient. -->
 <div class="splash" id="splash" aria-hidden="true">
-  <div class="sp-bg"></div>
-  <div class="sp-pieces" id="spPieces"></div>
-  <svg class="sp-arc" viewBox="0 0 200 200" aria-hidden="true">
-    <circle class="c1" cx="100" cy="100" r="88"/>
-    <circle class="c2" cx="100" cy="100" r="88"/>
-  </svg>
   <div class="sp-logo-wrap">
-    <span class="sp-flash"></span>
     <img class="splash-logo" id="splashLogo" src="home-logo.webp" alt="" fetchpriority="high" decoding="sync">
   </div>
 </div>
@@ -4995,6 +4948,10 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
   function leave() {
     if (left) return; left = true;
     window.__splashDone = true;
+    /* the home has been hidden (body.boot) so nothing paints under the open: it comes
+       back at the same moment the open starts to fade, which is what makes the fade
+       reveal the screen instead of a dark page */
+    document.body.classList.remove('boot');
     if (sp) { sp.classList.add('out'); setTimeout(function () { sp.classList.add('done'); }, 700); }
     startApp();
     if (typeof window.__afterSplash === 'function') {
@@ -5002,8 +4959,21 @@ html[data-theme="makhtuta"] .fx-canvas,html[data-theme="makhtuta"] .fx-glow{disp
     }
   }
   window.__splashLeave = leave;
-  var target = 1450;
-  (function tick() { if (performance.now() - t0 >= target) leave(); else requestAnimationFrame(tick); })();
+  var target = 1450, warmed = false;
+  /* the network part of app.js is warmed near the end of the open, so the download is
+     already done when the open leaves, but the compile and the run still happen after
+     it: a weak phone spends the open drawing, not parsing a 532 KB script */
+  function warm() {
+    if (warmed) return; warmed = true;
+    try { fetch('app.js', { cache: 'force-cache' }); } catch (e) {}
+  }
+  (function tick() {
+    var el = performance.now() - t0;
+    if (el >= target) leave();
+    else { if (el >= 850) warm(); requestAnimationFrame(tick); }
+  })();
+  /* if anything above ever fails the app must still be shown */
+  setTimeout(function () { document.body.classList.remove('boot'); }, 4000);
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
     window.addEventListener(ev, leave, { once: true, passive: true });
   });
