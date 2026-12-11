@@ -3527,7 +3527,8 @@ window.hmi = function (n) {
     function put(cls, i, extra) {
       const v = viewPos(i);
       const d = document.createElement('div');
-      d.className = cls + (extra ? ' ' + extra : '');
+      const par = ((Math.floor(i / 8) + (i % 8)) % 2 === 1) ? 'd' : 'l';
+      d.className = cls + (extra ? ' ' + extra : '') + ' ' + par;
       d.style.left = (v.c * cs) + 'px'; d.style.top = (v.r * cs) + 'px';
       d.style.width = cs + 'px'; d.style.height = cs + 'px';
       ov.appendChild(d);
@@ -5192,7 +5193,10 @@ window.hmi = function (n) {
      ends or a new one starts. */
   const LIVE_KEY = 'cc_live_v1';
   function saveLive() {
-    if (S.net || S.reviewGameId || !S.started || S.over) return;
+    /* a game that has a result is not resumable: clear instead of saving, so there is
+       no window where a finished game sits in storage waiting to be offered back */
+    if (S.over || S.result) { clearLive(); return; }
+    if (S.net || S.reviewGameId || !S.started) return;
     if (!S.history.length) { clearLive(); return; }
     const rec = {
       v: 1,
@@ -5216,7 +5220,7 @@ window.hmi = function (n) {
   function loadLive() {
     try {
       const r = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
-      return (r && r.v === 1 && r.plies && r.plies.length) ? r : null;
+      return (r && r.v === 1 && r.plies && r.plies.length && !r.over) ? r : null;
     } catch (e) { return null; }
   }
 
@@ -5278,6 +5282,14 @@ window.hmi = function (n) {
   function askResume() {
     const rec = loadLive();
     if (!rec) return;
+    /* the record existing is not enough: the position has to still have a move in it,
+       and a timed game must still have time on at least one clock */
+    try {
+      const posList = buildPositions(rec.plies.map(function (p) { return { f: p.f, t: p.t, pr: p.pr || '' }; }));
+      const last = posList[posList.length - 1];
+      if (!last || posList.length < 2 || !E.legalMoves(last).length) { clearLive(); return; }
+      if (rec.clockMin > 0 && !(rec.w > 0) && !(rec.b > 0)) { clearLive(); return; }
+    } catch (e) { clearLive(); return; }
     const foot = '<button class="btn ghost" id="rsNew" type="button">' + t('resumeNew') + '</button>' +
                  '<button class="btn primary" id="rsGo" type="button">' + t('resumeYes') + '</button>';
     openModal(t('resumeTitle'), '', foot, function (root) {
@@ -7073,6 +7085,9 @@ window.hmi = function (n) {
 
   function showGameOver() {
     if (!S.over) return;
+    /* the result is final the moment it is recorded: drop the resumable session here,
+       on the same path for mate, resign, draw, agreement and a flag fall */
+    clearLive();
     if (!isLocal()) recordGame();
     const es = $('endScreen');
     if (!es) return;

@@ -1,5 +1,5 @@
-/* build 9714cf5664ed4f070a21bbd9c7501561 */
-const CACHE = 'legend-chess-9714cf5664ed4f070a21bbd9c7501561';
+/* build daa4d37407a4a3fdf2df8c1b1aa6e0b8 */
+const CACHE = 'legend-chess-daa4d37407a4a3fdf2df8c1b1aa6e0b8';
 /* the install precache is the shell only. og.png (378 KB) is never used by the app
    and theme.ogg (543 KB) is only needed once the music starts, so both stay out:
    they are cached by the fetch handler on first real use instead. */
